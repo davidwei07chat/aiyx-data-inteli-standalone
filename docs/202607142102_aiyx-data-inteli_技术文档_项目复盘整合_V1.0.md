@@ -616,7 +616,61 @@ python -m compileall backend/ayx_growth_intel
 - 修改采集或数据库字段时必须同步 `/overview`、`/articles` 和前端 `Article` 类型。
 - Docker 变更后使用 `docker compose up --build -d` 重建，并验证 `15179` 与 `18088` 两个入口。
 
-## 15. 整合结论 / Consolidated Conclusion
+## 15. 2026-07-16 更新记录 / Daily Update Log
+
+### 15.1 AI 增长情报报告生成链路调整
+
+- **背景**: 生成报告一度表现为围绕单一品牌或少数事件展开，缺少对全部采集数据源的总结归纳。
+- **调整范围**:
+  - `backend/ayx_growth_intel/analysis/report_generator.py`: 压缩给模型的上下文时增加去重后的 `event_catalog`、`source_wide_overview` 和 `analysis_requirements`。
+  - `frontend/src/main.tsx`: 前端报告渲染适配新的 `GrowthIntelReport` 字段，优先展示“竞品战情与增长机会、消费者态度与购买阻力、舆情发展与风险信号、专业来源与产业增量、利弊分析、增长建议、决策摘要”等结构化内容。
+  - `backend/tests/test_daily_report_api.py`: 补充模型上下文去重、schema 契约和报告字段测试。
+- **结果**: 报告从“单点品牌解读”改为“全量数据源信号归纳 + 增长机会 + 风险提示”的分析框架。
+- **验证**: `pytest -q backend/tests/test_daily_report_api.py`、`npm run build`、`docker compose up -d --build backend frontend`。
+
+### 15.2 热点词云模块新增
+
+- **背景**: 前端需要在每次同步数据源后，根据全量来源热度展示动态交互式热点词云，而不是静态图片。
+- **新增能力**:
+  - `GET /api/hot-words`: 后端输出热词、热度、出现次数、来源、行业和样例标题。
+  - 前端新增 `HotWordCloud` 组件，使用 SVG 原生文本渲染，不新增第三方词云依赖。
+  - 词大小与热度相关；颜色与行业相关；鼠标 hover 显示热度、条数、行业和来源；点击热词会写入搜索词并跳转到证据流。
+  - 样式增加入场动画、hover 缩放、描边和浮层 tooltip。
+- **涉及文件**:
+  - `backend/ayx_growth_intel/api/main.py`
+  - `backend/ayx_growth_intel/storage.py`
+  - `frontend/src/main.tsx`
+  - `frontend/src/styles/app.css`
+  - `backend/tests/test_daily_report_api.py`
+- **验证**: `pytest` 7 passed、`npm run build` 通过，前后端容器已重建。
+
+### 15.3 热点词云性能与容错修复
+
+- **问题**: 初版 `/api/hot-words` 复用 `latest_articles`，会带出正文聚合和 content chunk 查询；在较大数据量下触发 SQLite 查询异常或超时，前端又将词云请求与核心概览请求放在同一个 `Promise.all` 中，导致附加模块失败被误报成“无法连接后端”。
+- **修复**:
+  - `backend/ayx_growth_intel/storage.py`: 新增 `latest_article_signals()` 轻量查询，只读取词云需要的字段，不聚合正文。
+  - `backend/ayx_growth_intel/api/main.py`: `/api/hot-words` 改用轻量查询，并对 `limit`、`days` 做上限保护。
+  - `frontend/src/main.tsx`: `refreshOverview()` 拆分核心请求和词云请求；词云失败只清空词云，不再影响概览、文章和报告区域。
+  - `backend/tests/test_daily_report_api.py`: 增加接口回归测试，确保词云接口走轻量 signals 查询。
+- **结果**: 后端服务未启动与附加模块失败不再混淆；首页核心数据不会因词云接口异常整体失败。
+
+### 15.4 热度解析修正
+
+- **问题**: 部分热榜数据的 `heat_score` 和 metrics 为 0，但原始 `raw_json.summary` 中有 `10.0万` 等热度文本；同时初版解析会误吃 URL 中的长数字，导致异常巨大的热度值。
+- **修复**:
+  - `article_hot_word_heat()` 增加从 `summary` 和 `raw_json.summary/hot/value` 兜底解析热度。
+  - `parse_heat_text()` 只接受带 `万/亿` 的热度文本或纯数字指标，避免把 URL、文章 ID、路径数字当热度。
+  - 增加 `test_hot_word_heat_uses_raw_summary_fallback()` 覆盖 `10.0万` 和 URL 长数字场景。
+
+### 15.5 今日错误复盘索引
+
+本日错误复盘已单独沉淀为：
+
+- `docs/202607161650_aiyx-data-inteli_错误复盘_热点词云与报告链路_V1.0.md`
+
+后续涉及新增前端附加模块、AI 报告上下文、SQLite 查询或首页刷新链路时，应优先参考该错误复盘中的“防复发规则”。
+
+## 16. 整合结论 / Consolidated Conclusion
 
 AiYX Data Inteli 当前已经从单纯的数据源配置与文章展示，升级为前端情报舱加后端可视化配置中心的双页面系统。前端负责高密度情报浏览、筛选、关系关键词和报告触发；后端负责配置文件、数据源、标签、关键词、时间线、方案、默认配置和大模型运行环境。
 

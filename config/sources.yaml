@@ -117,6 +117,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: baidu
   name: 百度热搜
   type: hotlist
@@ -127,6 +128,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: wallstreetcn-hot
   name: 华尔街见闻
   type: hotlist
@@ -137,6 +139,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: thepaper
   name: 澎湃新闻
   type: hotlist
@@ -147,6 +150,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: bilibili-hot-search
   name: bilibili 热搜
   type: hotlist
@@ -157,6 +161,7 @@ sources:
   - 文旅
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: cls-hot
   name: 财联社热门
   type: hotlist
@@ -167,6 +172,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: ifeng
   name: 凤凰网
   type: hotlist
@@ -177,6 +183,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: tieba
   name: 贴吧
   type: hotlist
@@ -187,6 +194,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: weibo
   name: 微博
   type: hotlist
@@ -197,6 +205,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: douyin
   name: 抖音
   type: hotlist
@@ -207,6 +216,7 @@ sources:
   - 文旅
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: zhihu
   name: 知乎
   type: hotlist
@@ -217,6 +227,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: hacker-news
   name: Hacker News
   type: rss
@@ -227,6 +238,7 @@ sources:
   - 科技
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: Hacker News Launches
   name: Hacker News Launches
   type: rss
@@ -237,6 +249,7 @@ sources:
   - 科技
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: baiduhot
   name: 百度实时热点
   type: rss
@@ -247,6 +260,7 @@ sources:
   - 其他
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: ftchinese
   name: FT中文网 - 今日焦点
   type: rss
@@ -258,6 +272,7 @@ sources:
   - 国际
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: 36kr
   name: 36氪
   type: rss
@@ -268,6 +283,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: huxiu
   name: 虎嗅
   type: rss
@@ -278,6 +294,7 @@ sources:
   - 科技
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: gzh
   name: 小绿文
   type: rss
@@ -288,6 +305,7 @@ sources:
   - 热榜
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: eocnomist
   name: 经济学人最新报道
   type: rss
@@ -298,6 +316,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: crazycapital
   name: 疯投圈
   type: rss
@@ -308,6 +327,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: shbendibao
   name: 上海本地宝焦点资讯
   type: rss
@@ -318,6 +338,7 @@ sources:
   - 地区
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: chinaventurenews116
   name: 投中网 新消费
   type: rss
@@ -328,6 +349,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: 36krrenqi
   name: 36KR人气
   type: rss
@@ -338,6 +360,7 @@ sources:
   - 热榜
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: 36krlife
   name: 36KR生活
   type: rss
@@ -348,6 +371,7 @@ sources:
   - 热榜
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: caixinlatest
   name: 财新最新文章
   type: rss
@@ -358,6 +382,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: 36krcontact
   name: 36KR创投
   type: rss
@@ -368,6 +393,7 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: 36krccs
   name: 36kr财经
   type: rss
@@ -378,16 +404,19 @@ sources:
   - 财经
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: cbndata2362
-  name: cbndata食品饮料
+  name: CBNData消费热点
   type: rss
-  platform: 热榜
+  platform: RSS
   url: https://www.aiyxdatatest.cn/rsshub/cbndata/information/2362?limit=50
   tags:
   - RSS源
-  - 热榜
+  - 消费
+  - 餐饮美食
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: hongcan
   name: 红餐网
   type: rss
@@ -396,13 +425,74 @@ sources:
   tags:
   - RSS源
   - 财经
+  - 餐饮美食
   max_items: 50
   enabled: true
+  show_frontend: true
 - id: social-intel-json
   name: 本地社媒数据导入
   type: social_intel
   platform: 社媒
-  max_items: 100
-  enabled: false
+  url: ''
   tags:
   - 其他
+  max_items: 100
+  enabled: false
+  show_frontend: true
+- id: www-aiyxdatatest-cn
+  name: 新浪旅游热榜
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/sina/travel/search
+  tags:
+  - RSS源
+  - 文旅
+  max_items: 50
+  enabled: true
+  show_frontend: true
+- id: www-aiyxdatatest-cn-2
+  name: CBNData消费热点
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/cbndata/information/2362
+  tags:
+  - RSS源
+  - 消费
+  max_items: 50
+  enabled: false
+  show_frontend: false
+- id: www-aiyxdatatest-cn-3
+  name: CBNData餐饮
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/cbndata/information/167
+  tags:
+  - RSS源
+  - 消费
+  - 餐饮美食
+  max_items: 50
+  enabled: true
+  show_frontend: true
+- id: tmtpost3882530
+  name: 消费-钛媒体
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/tmtpost/column/3882530
+  tags:
+  - RSS源
+  - 消费
+  max_items: 50
+  enabled: true
+  show_frontend: true
+- id: tmtpost.com4974294
+  name: 红餐网
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/tmtpost/user/4974294
+  tags:
+  - RSS源
+  - 其他
+  - 餐饮美食
+  max_items: 50
+  enabled: true
+  show_frontend: true

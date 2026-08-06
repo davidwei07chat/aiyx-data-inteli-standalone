@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import time
 from pathlib import Path
+from threading import Event, Thread
 from typing import Any
 
 import requests
@@ -21,7 +24,7 @@ from ayx_growth_intel.pipeline import CollectionPipeline
 from ayx_growth_intel.storage import Repository
 
 
-SOURCE_MANUAL_TAGS = ["热榜", "地区", "财经", "科技", "文旅", "教育", "军事", "国际", "消费", "其他"]
+SOURCE_MANUAL_TAGS = ['热榜', '地区', '财经', '科技', '文旅', '教育', '军事', '国际', '消费', '餐饮美食', '其他']
 SOURCE_FIXED_TAGS = {"hotlist": "热榜", "rss": "RSS源"}
 CONFIG_FILE_MAP = {
     "config": ("AYX 主配置", "config.yaml"),
@@ -56,6 +59,7 @@ class DailyReportRequest(BaseModel):
     keywords: list[str] = Field(default_factory=list)
     core_terms: list[str] = Field(default_factory=list)
     limit: int = 120
+    days: int = 2
 
 
 def create_app(config_path: str | None = None) -> FastAPI:
@@ -65,7 +69,15 @@ def create_app(config_path: str | None = None) -> FastAPI:
     pipeline = CollectionPipeline(config, repo)
     report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
 
+    def reload_runtime() -> None:
+        nonlocal config, repo, pipeline, report_generator
+        config = load_config(config_file)
+        repo = Repository(resolve_path(config.database_path))
+        pipeline = CollectionPipeline(config, repo)
+        report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
+
     app = FastAPI(title="AiYX DATA INTELI", version="0.1.0")
+    stop_auto_collect = Event()
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -77,6 +89,26 @@ def create_app(config_path: str | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.on_event("startup")
+    def start_auto_collect() -> None:
+        if os.environ.get("AYX_AUTO_COLLECT", "").lower() not in {"1", "true", "yes", "on"}:
+            return
+        interval = max(300, int(os.environ.get("AYX_AUTO_COLLECT_INTERVAL_SECONDS", "1800")))
+        start_delay = max(0, int(os.environ.get("AYX_AUTO_COLLECT_START_DELAY_SECONDS", "30")))
+
+        def loop() -> None:
+            if stop_auto_collect.wait(start_delay):
+                return
+            while not stop_auto_collect.is_set():
+                pipeline.run_all(job_query="auto_collect")
+                stop_auto_collect.wait(interval)
+
+        Thread(target=loop, name="auto-collect", daemon=True).start()
+
+    @app.on_event("shutdown")
+    def stop_auto_collect_loop() -> None:
+        stop_auto_collect.set()
 
     @app.get("/", response_class=HTMLResponse)
     def root() -> HTMLResponse:
@@ -162,9 +194,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
             Path(config_file).write_text(yaml.safe_dump(normalized, allow_unicode=True, sort_keys=False), encoding="utf-8")
         except OSError as exc:
             raise HTTPException(status_code=500, detail=f"failed to save config: {exc}") from exc
-        config = load_config(config_file)
-        pipeline = CollectionPipeline(config, repo)
-        report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
+        reload_runtime()
         return {"saved": True, "taxonomy": source_taxonomy(), "runtime": runtime_settings()}
 
     @app.get("/config-files")
@@ -203,12 +233,15 @@ def create_app(config_path: str | None = None) -> FastAPI:
         if not isinstance(content, str):
             raise HTTPException(status_code=400, detail="content must be a string")
         path = config_file_path(config_file, file_key)
+        if path.suffix in {".yaml", ".yml"}:
+            try:
+                yaml.safe_load(content) if content.strip() else None
+            except yaml.YAMLError as exc:
+                raise HTTPException(status_code=400, detail=f"invalid YAML: {exc}") from exc
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-        if file_key == "sources":
-            config = load_config(config_file)
-            pipeline = CollectionPipeline(config, repo)
-            report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
+        if file_key in {"sources", "analysis_prompt"} or path.resolve() == Path(config_file).resolve():
+            reload_runtime()
         return {"success": True, "saved": True, "file": file_key, "updated_at": file_mtime(path)}
 
     @app.get("/api/profiles/list")
@@ -216,7 +249,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         profile_dir = config_root_dir(config_file) / "profiles"
         profile_dir.mkdir(parents=True, exist_ok=True)
         profiles = [
-            {"name": path.stem, "updated_at": file_mtime(path), "size": path.stat().st_size}
+            {"name": path.stem, "updated_at": file_mtime(path), "mtime": int(path.stat().st_mtime), "size": path.stat().st_size}
             for path in sorted(profile_dir.glob("*.yaml"))
         ]
         return {"success": True, "profiles": profiles}
@@ -239,7 +272,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
                 for key in ["config", "sources", "frequency", "timeline", "analysis_prompt", "translation_prompt", "industry_packs", "skills"]:
                     if key in parsed and isinstance(parsed[key], str):
                         files[normalize_profile_file_key(key)] = parsed[key]
-        return {"success": True, "name": path.stem, "content": content, "files": files, "updated_at": file_mtime(path)}
+        return {"success": True, "type": "bundle", "name": path.stem, "content": content, "files": files, "updated_at": file_mtime(path), "mtime": int(path.stat().st_mtime)}
 
     @app.post("/api/profiles/save")
     def api_profiles_save(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
@@ -261,6 +294,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
 
     @app.post("/api/refresh")
     def api_refresh() -> dict[str, Any]:
+        reload_runtime()
         return pipeline.run_all()
 
     @app.post("/api/check_ai_connection")
@@ -357,9 +391,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
             os.environ["AI_MODEL"] = model
             os.environ["AI_TIMEOUT"] = str(timeout)
             update_sources_ai_settings(config_file, api_base, model, timeout)
-            config = load_config(config_file)
-            pipeline = CollectionPipeline(config, repo)
-            report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
+            reload_runtime()
         return {"success": True, "saved": True, "runtime": runtime_settings()}
 
     def ai_models_response(selected: str, api_base: str = "", api_key: str = "") -> dict[str, Any]:
@@ -421,26 +453,41 @@ def create_app(config_path: str | None = None) -> FastAPI:
         return repo.overview()
 
     @app.get("/articles")
-    def articles(limit: int = 100) -> list[dict[str, Any]]:
-        return repo.latest_articles(limit)
+    def articles(limit: int = 100, days: int = 15, offset: int = 0, q: str = "") -> list[dict[str, Any]]:
+        return repo.latest_articles(limit, days, offset, q)
+
+    @app.get("/api/hot-words")
+    def hot_words(limit: int = 500, days: int = 15) -> list[dict[str, Any]]:
+        safe_limit = max(1, min(limit, 500))
+        safe_days = max(1, min(days, 60))
+        return build_hot_words(repo.latest_article_signals(safe_limit, safe_days), {source.id: source.tags for source in config.all_sources})
 
     @app.post("/collect/run")
     def run_collection(payload: SearchTaskRequest) -> dict[str, Any]:
-        job_id = repo.create_job(payload.model_dump())
-        result = pipeline.run_all(keywords=[payload.query], core_terms=payload.core_terms)
-        return {"job_id": job_id, **result}
+        return pipeline.run_all(keywords=[payload.query], core_terms=payload.core_terms, job_query=payload.query)
 
     @app.post("/collect/run-all")
     def run_all() -> dict[str, Any]:
         return pipeline.run_all()
 
+    @app.get("/collect/status")
+    def collect_status(limit: int = 10) -> dict[str, Any]:
+        return {
+            "auto_collect": os.environ.get("AYX_AUTO_COLLECT", "").lower() in {"1", "true", "yes", "on"},
+            "interval_seconds": max(300, int(os.environ.get("AYX_AUTO_COLLECT_INTERVAL_SECONDS", "1800"))),
+            "jobs": repo.latest_jobs(max(1, min(limit, 50))),
+        }
+
     @app.post("/reports/daily")
     def daily_report(payload: DailyReportRequest) -> dict[str, Any]:
-        articles = repo.latest_articles(payload.limit)
+        source_tags = {source.id: source.tags for source in config.all_sources}
+        articles = attach_source_tags(repo.latest_articles(payload.limit, days=payload.days), source_tags)
         industries = payload.industries or [
             IndustryRequest(name=industry.name, keywords=industry.keywords, core_terms=industry.core_terms)
             for industry in config.report_defaults.industries
         ] or [IndustryRequest(name="综合市场", keywords=payload.keywords, core_terms=payload.core_terms)]
+        if not payload.industries:
+            industries = with_source_tag_industries(industries, source_tags)
         sections = [
             build_industry_section(
                 article_rows=articles,
@@ -529,7 +576,7 @@ def build_industry_section(
 def row_matches(row: dict[str, Any], keywords: list[str]) -> bool:
     if not keywords:
         return True
-    text = f"{row.get('title', '')} {row.get('summary', '')} {row.get('platform', '')}".lower()
+    text = f"{row.get('title', '')} {row.get('summary', '')} {row.get('content', '')} {row.get('platform', '')} {' '.join(row.get('source_tags', []))}".lower()
     return any(keyword.lower() in text for keyword in keywords if keyword.strip())
 
 
@@ -538,13 +585,17 @@ def risk_rank(risk_level: str) -> int:
 
 
 def event_from_row(row: dict[str, Any], core_terms: list[str]) -> dict[str, Any]:
-    text = f"{row.get('title', '')} {row.get('summary', '')}".lower()
+    text = f"{row.get('title', '')} {row.get('summary', '')} {row.get('content', '')}".lower()
     matched_terms = [term for term in core_terms if term.lower() in text]
+    tags = [tag for tag in row.get("source_tags", []) if tag not in {"热榜", "RSS源"}]
+    summary = str(row.get("summary", "")) or str(row.get("content", ""))[:360]
+    if tags:
+        summary = f"来源标签：{'、'.join(tags)}。{summary}"
     return {
         "title": row.get("title", ""),
         "source": row.get("platform", ""),
         "url": row.get("url", ""),
-        "summary": row.get("summary", ""),
+        "summary": summary,
         "risk_level": normalize_risk_level(str(row.get("risk_level", "low"))),
         "sentiment": normalize_sentiment(str(row.get("sentiment", "neutral"))),
         "heat_score": float(row.get("heat_score") or 0),
@@ -553,6 +604,25 @@ def event_from_row(row: dict[str, Any], core_terms: list[str]) -> dict[str, Any]
         "share_count": int(row.get("share_count") or 0),
         "matched_core_terms": matched_terms,
     }
+
+
+def attach_source_tags(rows: list[dict[str, Any]], source_tags: dict[str, list[str]]) -> list[dict[str, Any]]:
+    return [{**row, "source_tags": source_tags.get(str(row.get("source_id", "")), [])} for row in rows]
+
+
+def with_source_tag_industries(industries: list[IndustryRequest], source_tags: dict[str, list[str]]) -> list[IndustryRequest]:
+    existing = {industry.name for industry in industries}
+    tags = {
+        tag
+        for values in source_tags.values()
+        for tag in values
+        if tag not in {"热榜", "RSS源", "其他"} and tag in SOURCE_MANUAL_TAGS
+    }
+    return industries + [
+        IndustryRequest(name=tag, keywords=[tag], core_terms=[])
+        for tag in SOURCE_MANUAL_TAGS
+        if tag in tags and tag not in existing
+    ]
 
 
 def normalize_risk_level(value: str) -> str:
@@ -602,6 +672,112 @@ def build_recommendations(
             "保留今日高热内容进入周报候选池。",
         ]
     return ["暂不需要专项动作，保持日常监控。"]
+
+
+STOP_WORDS = {
+    "一个", "一种", "一样", "不是", "什么", "为什么", "如何", "这个", "那个", "这些", "那些",
+    "今日", "今天", "最新", "回应", "表示", "发现", "相关", "内容", "热搜", "话题", "新闻",
+    "公司", "市场", "行业", "中国", "网友", "媒体", "视频", "平台", "可能", "已经", "正在",
+}
+
+
+def build_hot_words(rows: list[dict[str, Any]], source_tags: dict[str, list[str]], max_words: int = 60) -> list[dict[str, Any]]:
+    words: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        heat = article_hot_word_heat(row)
+        source = str(row.get("platform") or row.get("source_id") or "")
+        source_id = str(row.get("source_id") or "")
+        industry = hot_word_industry(row, source_tags.get(source_id, []))
+        terms = set(parse_json_terms(row.get("matched_keywords")))
+        terms.update(parse_json_terms(row.get("matched_core_terms")))
+        terms.update(extract_hot_terms(str(row.get("title", ""))))
+        for term in terms:
+            if not is_hot_word(term):
+                continue
+            item = words.setdefault(
+                term,
+                {"term": term, "heat": 0.0, "count": 0, "sources": set(), "sample_title": "", "industries": {}},
+            )
+            item["heat"] += heat
+            item["count"] += 1
+            if source:
+                item["sources"].add(source)
+            item["industries"][industry] = item["industries"].get(industry, 0.0) + heat
+            if not item["sample_title"]:
+                item["sample_title"] = str(row.get("title") or "")
+    result = sorted(words.values(), key=lambda item: (item["heat"], item["count"]), reverse=True)[:max_words]
+    return [
+        {
+            "term": item["term"],
+            "heat": round(item["heat"], 2),
+            "count": item["count"],
+            "sources": sorted(item["sources"]),
+            "industry": max(item["industries"], key=item["industries"].get),
+            "sample_title": item["sample_title"],
+        }
+        for item in result
+    ]
+
+
+def article_hot_word_heat(row: dict[str, Any]) -> float:
+    scored = float(row.get("heat_score") or 0)
+    if scored > 0:
+        return scored
+    engagement = (
+        float(row.get("read_count") or 0) * 0.001
+        + float(row.get("comment_count") or 0) * 0.5
+        + float(row.get("share_count") or 0) * 0.8
+    )
+    if engagement <= 0:
+        engagement = parse_heat_text(row.get("summary")) or raw_json_heat(row.get("raw_json"))
+    return max(engagement, 1.0)
+
+
+def raw_json_heat(value: Any) -> float:
+    try:
+        payload = json.loads(str(value or "{}"))
+    except json.JSONDecodeError:
+        return 0.0
+    return parse_heat_text(payload.get("hot")) or parse_heat_text(payload.get("summary")) or parse_heat_text(payload.get("value"))
+
+
+def parse_heat_text(value: Any) -> float:
+    text = str(value or "").strip().replace(",", "")
+    match = re.search(r"(\d+(?:\.\d+)?)\s*([万亿])", text)
+    if match:
+        multiplier = {"万": 10000, "亿": 100000000}[match.group(2)]
+        return float(match.group(1)) * multiplier * 0.001
+    if not re.fullmatch(r"\d+(?:\.\d+)?", text):
+        return 0.0
+    return float(text) * 0.001
+
+
+def hot_word_industry(row: dict[str, Any], tags: list[str]) -> str:
+    candidates = parse_json_terms(row.get("matched_keywords")) + tags
+    fixed_tags = set(SOURCE_FIXED_TAGS.values())
+    for value in candidates:
+        if value in SOURCE_MANUAL_TAGS and value not in fixed_tags:
+            return value
+    return "其他"
+
+
+def parse_json_terms(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [str(item) for item in value]
+    try:
+        parsed = json.loads(str(value or "[]"))
+    except json.JSONDecodeError:
+        return []
+    return [str(item) for item in parsed] if isinstance(parsed, list) else []
+
+
+def extract_hot_terms(text: str) -> list[str]:
+    return re.findall(r"[A-Za-z][A-Za-z0-9.+#-]{1,24}|[\u4e00-\u9fff]{2,8}", text)
+
+
+def is_hot_word(term: str) -> bool:
+    value = term.strip()
+    return 2 <= len(value) <= 8 and value not in STOP_WORDS and not value.isdigit()
 
 
 def source_taxonomy() -> dict[str, Any]:

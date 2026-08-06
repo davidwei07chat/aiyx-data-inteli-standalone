@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any
 
 import requests
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from ayx_growth_intel.config import AppConfig
 
@@ -15,8 +15,8 @@ class ReportEvent(BaseModel):
     source: str = Field(description="Source platform or channel")
     url: str = Field(description="Original evidence URL")
     summary: str = Field(description="Concise evidence-backed event summary")
-    risk_level: Literal["low", "medium", "high", "critical"] = Field(description="Event risk level")
-    sentiment: Literal["positive", "neutral", "negative"] = Field(description="Event sentiment")
+    risk_level: str = Field(description="Event risk level")
+    sentiment: str = Field(description="Event sentiment")
     heat_score: float = Field(description="Heat score computed by the system")
     read_count: int = Field(description="Latest read count")
     comment_count: int = Field(description="Latest comment count")
@@ -35,16 +35,15 @@ class IndustryReportSection(BaseModel):
     recommendations: list[str] = Field(description="Actionable recommendations for business users")
 
 
-class DailyReport(BaseModel):
-    title: str = Field(description="Report title")
-    report_date: str = Field(description="Report date")
-    executive_summary: str = Field(description="Overall executive summary in Chinese")
-    total_events: int = Field(description="Total matched events")
-    high_risk: int = Field(description="Total high risk events")
-    negative: int = Field(description="Total negative events")
-    industries: list[IndustryReportSection] = Field(description="Industry sections")
-    ai_status: Literal["disabled", "generated", "fallback", "failed"] = Field(description="AI generation status")
-    model: str = Field(description="Model used for report generation")
+class GrowthIntelReport(BaseModel):
+    core_trends: str = Field(description="Competitor intelligence and growth opportunities in Chinese")
+    sentiment_controversy: str = Field(description="Consumer attitudes, purchase barriers, and controversies in Chinese")
+    signals: str = Field(description="Sentiment development and risk signals in Chinese")
+    rss_insights: str = Field(description="Professional-source and industry increment insights in Chinese")
+    pros_cons: str = Field(description="Opportunities, risks, constraints, and misjudgment costs in Chinese")
+    growth_recommendations: str = Field(description="Concrete growth recommendations in Chinese")
+    outlook_strategy: str = Field(description="Backward-compatible decision summary in Chinese")
+    standalone_summaries: list[str] = Field(default_factory=list, description="Standalone source summaries")
 
 
 class AIReportGenerator:
@@ -57,29 +56,25 @@ class AIReportGenerator:
             return self._with_status(base_report, "disabled")
 
         try:
-            generated = self._call_model(base_report)
-            return generated.model_dump()
+            return self._call_model(base_report)
         except Exception as exc:
             fallback = self._with_status(base_report, "failed")
             fallback["ai_error"] = str(exc)
             return fallback
 
-    def _call_model(self, base_report: dict[str, Any]) -> DailyReport:
-        schema = make_strict_json_schema(DailyReport.model_json_schema())
+    def _call_model(self, base_report: dict[str, Any]) -> dict[str, Any]:
+        schema = make_strict_json_schema(GrowthIntelReport.model_json_schema())
         payload = {
             "model": self.config.ai_report_model,
             "messages": [
-                {
-                    "role": "system",
-                    "content": self._analysis_prompt(),
-                },
+                {"role": "system", "content": self._analysis_prompt()},
                 {"role": "user", "content": json.dumps(compact_report_for_model(base_report), ensure_ascii=False)},
             ],
             "temperature": 0.2,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "daily_industry_intelligence_report",
+                    "name": "ayx_growth_intel_report",
                     "strict": True,
                     "schema": schema,
                 },
@@ -88,14 +83,23 @@ class AIReportGenerator:
         response = self._post_chat(payload)
         if response.status_code in {400, 422}:
             payload.pop("response_format", None)
-            payload["messages"][0]["content"] += "\n\n只输出有效 JSON，字段必须符合日报结构，不要输出 Markdown。"
+            payload["messages"][0]["content"] += "\n\n只输出有效 JSON，字段必须符合报告结构，不要输出 Markdown。"
             response = self._post_chat(payload)
         response.raise_for_status()
         content = response.json()["choices"][0]["message"]["content"]
-        parsed = json.loads(clean_json_content(content))
-        parsed["ai_status"] = "generated"
-        parsed["model"] = self.config.ai_report_model
-        return DailyReport.model_validate(parsed)
+        parsed = GrowthIntelReport.model_validate(json.loads(clean_json_content(content))).model_dump()
+        parsed.update({
+            "title": base_report.get("title", "大消费数据洞察分析"),
+            "report_date": base_report.get("report_date", "latest"),
+            "executive_summary": parsed["outlook_strategy"],
+            "total_events": base_report.get("total_events", 0),
+            "high_risk": base_report.get("high_risk", 0),
+            "negative": base_report.get("negative", 0),
+            "industries": base_report.get("industries", []),
+            "ai_status": "generated",
+            "model": self.config.ai_report_model,
+        })
+        return parsed
 
     def _post_chat(self, payload: dict[str, Any]) -> requests.Response:
         return requests.post(
@@ -112,34 +116,25 @@ class AIReportGenerator:
         if self.analysis_prompt_path and self.analysis_prompt_path.exists():
             return self.analysis_prompt_path.read_text(encoding="utf-8").strip()
         return (
-            "你是企业级商业情报和舆情分析系统。"
-            "你的任务是基于输入证据生成结构化中文日报。"
-            "必须保留每个事件的原始链接，不要编造未出现的事实。"
-            "输出必须符合 JSON Schema。"
+            "你是企业级大消费增长情报分析师。基于输入证据生成结构化中文报告，"
+            "所有判断必须来自输入数据，不得编造事实，只输出符合 JSON Schema 的 JSON。"
         )
 
-    def _with_status(self, base_report: dict[str, Any], status: Literal["disabled", "failed"]) -> dict[str, Any]:
+    def _with_status(self, base_report: dict[str, Any], status: str) -> dict[str, Any]:
         enriched = dict(base_report)
-        enriched["ai_status"] = status
-        enriched["model"] = self.config.ai_report_model if status != "disabled" else ""
-        return self._validate_or_fallback(enriched)
-
-    def _validate_or_fallback(self, report: dict[str, Any]) -> dict[str, Any]:
-        try:
-            return DailyReport.model_validate(report).model_dump()
-        except ValidationError:
-            normalized = {
-                "title": str(report.get("title") or "大消费数据洞察分析"),
-                "report_date": str(report.get("report_date") or "latest"),
-                "executive_summary": str(report.get("executive_summary") or "暂无摘要。"),
-                "total_events": int(report.get("total_events") or 0),
-                "high_risk": int(report.get("high_risk") or 0),
-                "negative": int(report.get("negative") or 0),
-                "industries": report.get("industries") or [],
-                "ai_status": report.get("ai_status") or "fallback",
-                "model": report.get("model") or "",
-            }
-            return DailyReport.model_validate(normalized).model_dump()
+        enriched.update({
+            "ai_status": status,
+            "model": self.config.ai_report_model if status != "disabled" else "",
+            "core_trends": "暂无 AI 竞品战情与增长机会分析。",
+            "sentiment_controversy": "暂无 AI 消费者态度与购买阻力分析。",
+            "signals": "暂无 AI 舆情发展与风险信号分析。",
+            "rss_insights": "暂无 AI 专业来源与产业增量分析。",
+            "pros_cons": "暂无 AI 利弊分析。",
+            "growth_recommendations": "暂无 AI 增长建议。",
+            "outlook_strategy": base_report.get("executive_summary", "暂无报告摘要。"),
+            "standalone_summaries": [],
+        })
+        return enriched
 
 
 def make_strict_json_schema(schema: dict[str, Any]) -> dict[str, Any]:
@@ -158,18 +153,72 @@ def clean_json_content(content: str) -> str:
 def compact_report_for_model(report: dict[str, Any]) -> dict[str, Any]:
     compact = dict(report)
     compact["industries"] = []
+    event_catalog: dict[str, dict[str, Any]] = {}
     for section in report.get("industries", []):
         next_section = dict(section)
         next_section["summary"] = truncate_text(str(next_section.get("summary", "")), 240)
+        top_events = next_section.get("top_events", [])[:4]
+        for event in top_events:
+            event_key = str(event.get("url") or event.get("title") or "")
+            if not event_key:
+                continue
+            existing = event_catalog.setdefault(
+                event_key,
+                {
+                    **event,
+                    "title": truncate_text(str(event.get("title", "")), 160),
+                    "summary": truncate_text(str(event.get("summary", "")), 420),
+                    "industries": [],
+                },
+            )
+            if section.get("industry") and section.get("industry") not in existing["industries"]:
+                existing["industries"].append(section["industry"])
         next_section["top_events"] = [
             {
-                **event,
                 "title": truncate_text(str(event.get("title", "")), 160),
-                "summary": truncate_text(str(event.get("summary", "")), 420),
+                "source": event.get("source", ""),
+                "url": event.get("url", ""),
+                "risk_level": event.get("risk_level", ""),
+                "sentiment": event.get("sentiment", ""),
+                "heat_score": event.get("heat_score", 0),
             }
-            for event in next_section.get("top_events", [])[:4]
+            for event in top_events
         ]
         compact["industries"].append(next_section)
+    compact["event_catalog"] = sorted(
+        event_catalog.values(),
+        key=lambda event: (float(event.get("heat_score") or 0), len(event.get("industries", []))),
+        reverse=True,
+    )[:30]
+    compact["source_wide_overview"] = {
+        "distinct_event_count": len(event_catalog),
+        "top_industries": [
+            {
+                "industry": section.get("industry", ""),
+                "event_count": section.get("event_count", 0),
+                "heat_index": section.get("heat_index", 0),
+            }
+            for section in sorted(
+                compact["industries"],
+                key=lambda item: (int(item.get("event_count") or 0), float(item.get("heat_index") or 0)),
+                reverse=True,
+            )[:8]
+        ],
+        "platforms": sorted({
+            str(event.get("source", ""))
+            for event in event_catalog.values()
+            if event.get("source")
+        }),
+    }
+    compact["analysis_requirements"] = [
+        "报告定位是采集数据源全局巡检和归纳分析，不是单品牌个案报告。",
+        "仅分析最近 2 天输入证据，重点输出变化分析、提升分析、新热点分析、风险变化和可执行增长建议。",
+        "outlook_strategy 和 executive summary 的第一句必须先概括整体数据结构、主要行业覆盖和多主题格局，不要以任何具体品牌或单一事件开头。",
+        "除非单一品牌占 distinct_event_count 的半数以上，否则不得让一个品牌或事件主导整份报告。",
+        "每个主要字段在数据允许时至少综合 3 个不同主题、品牌、品类或平台。",
+        "优先使用 event_catalog 作为去重证据清单；industries 只用于覆盖面和规模判断。",
+        "单个品牌可以作为案例出现，但应放在行业或主题段落内，不能替代全局结论。",
+    ]
     return compact
 
 
@@ -180,9 +229,9 @@ def truncate_text(value: str, limit: int) -> str:
 def _mark_objects_strict(node: Any) -> None:
     if isinstance(node, dict):
         if node.get("type") == "object":
-            node["additionalProperties"] = False
             properties = node.get("properties", {})
             if properties:
+                node["additionalProperties"] = False
                 node["required"] = list(properties.keys())
         for value in node.values():
             _mark_objects_strict(value)

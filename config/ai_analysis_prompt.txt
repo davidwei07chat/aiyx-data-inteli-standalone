@@ -79,7 +79,7 @@ RSS 数据:
   "pros_cons": "利弊分析。每个重点场景至少包含机会、风险、约束、误判成本。",
   "growth_recommendations": "增长建议。每个重点场景至少包含短期动作、验证指标、责任角色、下一步产出。",
   "outlook_strategy": "旧版兼容摘要。用 2-4 句话概括利弊分析和增长建议，不要为空。",
-  "standalone_summaries": {}
+  "standalone_summaries": []
 }
 
 执行要求：

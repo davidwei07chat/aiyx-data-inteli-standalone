@@ -5,6 +5,7 @@ from typing import Any
 import requests
 
 from ayx_growth_intel.config import SourceConfig
+from ayx_growth_intel.content_extractor import best_article_summary
 from ayx_growth_intel.models import Article, CollectionBatch, Metric
 
 from .base import Collector
@@ -41,7 +42,8 @@ class WebIntelCollector(Collector):
         url = item.get("url") or metadata.get("url") or source.url
         markdown = item.get("markdown") or item.get("fit_markdown") or ""
         title = metadata.get("title") or item.get("title") or _first_heading(markdown)
-        summary = metadata.get("description") or _summary_from_markdown(markdown)
+        content = _summary_from_markdown(markdown, limit=12_000)
+        summary = best_article_summary(title, metadata.get("description", ""), content)
         if not title:
             return None
         return Article(
@@ -50,8 +52,10 @@ class WebIntelCollector(Collector):
             title=title,
             url=url,
             summary=summary,
+            content=content,
             author=metadata.get("author", ""),
             published_at=metadata.get("published_time", "") or metadata.get("date", ""),
+            content_status="full" if content else "summary_only",
             raw={"metadata": metadata, "markdown_preview": markdown[:1200]},
         )
 
@@ -64,6 +68,6 @@ def _first_heading(markdown: str) -> str:
     return ""
 
 
-def _summary_from_markdown(markdown: str) -> str:
+def _summary_from_markdown(markdown: str, limit: int = 360) -> str:
     text = " ".join(line.strip("# ").strip() for line in markdown.splitlines() if line.strip())
-    return text[:360]
+    return text[:limit]

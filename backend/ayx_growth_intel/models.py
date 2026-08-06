@@ -16,6 +16,7 @@ class Article:
     title: str
     url: str
     summary: str = ""
+    content: str = ""
     author: str = ""
     published_at: str = ""
     content_status: str = "summary_only"

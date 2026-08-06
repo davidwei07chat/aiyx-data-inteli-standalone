@@ -39,7 +39,7 @@ def score_article(
 ) -> ScoreResult:
     keywords = keywords or []
     core_terms = core_terms or []
-    text = f"{article.title} {article.summary}".lower()
+    text = f"{article.title} {article.summary} {article.content}".lower()
     matched_keywords = [item for item in keywords if item.lower() in text]
     matched_core_terms = [item for item in core_terms if item.lower() in text]
 

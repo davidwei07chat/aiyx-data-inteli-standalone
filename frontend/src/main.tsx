@@ -60,6 +60,15 @@ type Article = {
   last_seen_at: string;
 };
 
+type HotWord = {
+  term: string;
+  heat: number;
+  count: number;
+  sources: string[];
+  industry: string;
+  sample_title: string;
+};
+
 type ReportEvent = {
   title: string;
   source: string;
@@ -96,6 +105,15 @@ type DailyReport = {
   ai_status?: "disabled" | "generated" | "fallback" | "failed";
   model?: string;
   industries: IndustrySection[];
+  core_trends?: string;
+  sentiment_controversy?: string;
+  signals?: string;
+  rss_insights?: string;
+  pros_cons?: string;
+  growth_recommendations?: string;
+  outlook_strategy?: string;
+  standalone_summaries?: Record<string, string>;
+  ai_error?: string;
 };
 
 type RuntimeSettings = {
@@ -190,11 +208,20 @@ const processSteps: ProcessStep[] = [
   { id: "report", label: "报告生成", detail: "输出热点总结与证据流" }
 ];
 
+const DISPLAY_ARTICLE_LIMIT = 350;
+const DISPLAY_ARTICLE_DAYS = 3;
+const SEARCH_ARTICLE_LIMIT = 200;
+const SEARCH_ARTICLE_DAYS = 30;
+const REPORT_ARTICLE_LIMIT = 350;
+const REPORT_ARTICLE_DAYS = 2;
+const AUTO_REFRESH_MS = 5 * 60 * 1000;
+
 function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [report, setReport] = useState<DailyReport | null>(null);
   const [runtime, setRuntime] = useState<RuntimeSettings | null>(null);
   const [articles, setArticles] = useState<Article[]>([]);
+  const [hotWords, setHotWords] = useState<HotWord[]>([]);
   const [industries, setIndustries] = useState<IndustryDraft[]>(defaultIndustries);
   const [globalKeywords, setGlobalKeywords] = useState("品牌,产品,竞品,用户反馈");
   const [globalCoreTerms, setGlobalCoreTerms] = useState("投诉,维权,故障,召回,涨价,差评");
@@ -213,14 +240,28 @@ function App() {
   const [configCenter, setConfigCenter] = useState<ConfigCenterPayload | null>(null);
   const [configSaving, setConfigSaving] = useState(false);
 
-  async function refreshOverview() {
+  async function refreshOverview(searchTerm = query) {
+    const articleParams = new URLSearchParams({
+      limit: String(searchTerm.trim() ? SEARCH_ARTICLE_LIMIT : DISPLAY_ARTICLE_LIMIT),
+      days: String(searchTerm.trim() ? SEARCH_ARTICLE_DAYS : DISPLAY_ARTICLE_DAYS)
+    });
+    if (searchTerm.trim()) {
+      articleParams.set("q", searchTerm.trim());
+    }
     const [overviewResponse, articleResponse] = await Promise.all([
       fetch(`${API_BASE}/overview`),
-      fetch(`${API_BASE}/articles?limit=240`)
+      fetch(`${API_BASE}/articles?${articleParams.toString()}`)
     ]);
     setOverview(await overviewResponse.json());
     const nextArticles = await articleResponse.json();
     setArticles(Array.isArray(nextArticles) ? nextArticles : nextArticles.value ?? []);
+    try {
+      const hotWordsResponse = await fetch(`${API_BASE}/api/hot-words?limit=500`);
+      const nextHotWords = await hotWordsResponse.json();
+      setHotWords(Array.isArray(nextHotWords) ? nextHotWords : []);
+    } catch {
+      setHotWords([]);
+    }
   }
 
   async function loadRuntimeSettings() {
@@ -332,7 +373,8 @@ function App() {
             keywords: splitTerms(industry.keywords),
             core_terms: splitTerms(industry.coreTerms)
           })),
-          limit: 160
+          limit: REPORT_ARTICLE_LIMIT,
+          days: REPORT_ARTICLE_DAYS
         })
       });
       setReport(await response.json());
@@ -355,6 +397,20 @@ function App() {
       )
       .catch(() => setMessage("无法连接后端，请确认 API 服务已启动。"));
   }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      refreshOverview(query).catch(() => setMessage("搜索失败，请确认 API 服务已启动。"));
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      refreshOverview(query).catch(() => setMessage("自动刷新失败，请确认 API 服务已启动。"));
+    }, AUTO_REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, [query]);
 
   const enabledSources = runtime?.sources.filter((source) => source.enabled) ?? [];
   const frontendSources = enabledSources.filter((source) => source.show_frontend !== false);
@@ -557,6 +613,15 @@ function App() {
 
       <GrowthReportPanel report={report} loading={loading} />
 
+      <HotWordCloud
+        words={hotWords}
+        activeTerm={query}
+        onSelect={(term) => {
+          setQuery(term);
+          document.getElementById("evidence-stream")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
+
       <section className="analysisTabs" id="industry">
         <div className="tabHeader">
           <div>
@@ -601,7 +666,7 @@ function App() {
         </div>
       </section>
 
-      <section className="workspaceGrid">
+      <section className="workspaceGrid" id="evidence-stream">
         <section className="contentStream">
           <div className="sectionBar">
             <div>
@@ -817,71 +882,116 @@ function TagChips({ tags }: { tags: string[] }) {
 
 function GrowthReportPanel({ report, loading }: { report: DailyReport | null; loading: boolean }) {
   const sections = report?.industries ?? [];
+  const intelBlocks = [
+    ["竞品战情与增长机会", report?.core_trends],
+    ["消费者态度与购买阻力", report?.sentiment_controversy],
+    ["舆情发展与风险信号", report?.signals],
+    ["专业来源与产业增量", report?.rss_insights],
+    ["利弊分析", report?.pros_cons],
+    ["增长建议", report?.growth_recommendations]
+  ].filter(([, value]) => value);
+  const hasIntel = intelBlocks.length > 0;
   return (
     <section className="growthReport">
       <div className="growthReportHead">
-        <div>
-          <p className="eyebrow">AI GROWTH INTELLIGENCE</p>
-          <h2>大消费数据洞察分析</h2>
-        </div>
-        <div className="growthMeta">
-          <span>{report?.report_date ?? "latest"}</span>
-          <span>{report?.model || "规则报告"}</span>
-          <Badge label={report?.ai_status ?? (loading ? "generating" : "pending")} tone={report?.ai_status ?? "neutral"} />
-        </div>
+        <div><p className="eyebrow">AI GROWTH INTELLIGENCE</p><h2>大消费增长情报报告</h2></div>
+        <div className="growthMeta"><span>{report?.report_date ?? "latest"}</span><span>{report?.model || "规则报告"}</span><Badge label={report?.ai_status ?? (loading ? "generating" : "pending")} tone={report?.ai_status ?? "neutral"} /></div>
       </div>
-      <div className="growthSummary">
-        <FileText size={18} />
-        <p>{report?.executive_summary || "报告生成后将在这里展示 AI 对商业增长机会、风险信号和行动建议的研判。"}</p>
-      </div>
-      <div className="growthMetrics">
-        <MetricMini label="匹配事件" value={report?.total_events ?? 0} />
-        <MetricMini label="高风险" value={report?.high_risk ?? 0} />
-        <MetricMini label="负面" value={report?.negative ?? 0} />
-      </div>
+      <div className="growthSummary"><FileText size={18} /><p>{report?.executive_summary || "生成报告后展示竞品战情、风险信号和增长建议。"}</p></div>
+      {report?.ai_error && <div className="reportError">AI 报告生成失败：{report.ai_error}</div>}
+      <div className="growthMetrics"><MetricMini label="匹配事件" value={report?.total_events ?? 0} /><MetricMini label="高风险" value={report?.high_risk ?? 0} /><MetricMini label="负面" value={report?.negative ?? 0} /></div>
       <div className="growthSections">
-        {sections.length ? sections.map((section) => (
-          <article className="growthSection" key={section.industry}>
-            <div className="growthSectionTitle">
-              <div>
-                <h3>{section.industry}</h3>
-                <p>{section.summary}</p>
-              </div>
-              <strong>{Math.round(section.heat_index)}</strong>
-            </div>
-            <div className="growthSectionMetrics">
-              <span>事件 {section.event_count}</span>
-              <span>高风险 {section.high_risk_count}</span>
-              <span>负面 {section.negative_count}</span>
-            </div>
-            <div className="growthSubgrid">
-              <div>
-                <h4>舆情发展与风险信号</h4>
-                {section.top_events.slice(0, 3).map((event) => (
-                  <a className="growthEvent" href={event.url} target="_blank" rel="noreferrer" key={event.url || event.title}>
-                    <span>{event.title}</span>
-                    <small>{event.source} · 热度 {Math.round(event.heat_score)} · {event.risk_level}</small>
-                  </a>
-                ))}
-              </div>
-              <div>
-                <h4>商业行动建议</h4>
-                <ol>
-                  {section.recommendations.slice(0, 4).map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </article>
-        )) : (
-          <div className="emptyState">
-            <BarChart3 size={24} />
-            <strong>{loading ? "大消费数据洞察分析生成中" : "暂无大消费数据洞察分析"}</strong>
-            <span>点击“生成报告”或“同步并生成”后展示完整研判内容。</span>
+        {hasIntel ? intelBlocks.map(([label, value]) => (
+          <article className="growthSection intelSection" key={label}><div className="growthSectionTitle"><h3>{label}</h3></div><div className="intelCopy">{String(value).split("\n\n").map((paragraph, index) => <p key={`${label}-${index}`}>{paragraph}</p>)}</div></article>
+        )) : sections.length ? sections.map((section) => (
+          <article className="growthSection" key={section.industry}><div className="growthSectionTitle"><div><h3>{section.industry}</h3><p>{section.summary}</p></div><strong>{Math.round(section.heat_index)}</strong></div><div className="growthSectionMetrics"><span>事件 {section.event_count}</span><span>高风险 {section.high_risk_count}</span><span>负面 {section.negative_count}</span></div><div className="growthSubgrid"><div><h4>舆情发展与风险信号</h4>{section.top_events.slice(0, 3).map((event) => <a className="growthEvent" href={event.url} target="_blank" rel="noreferrer" key={event.url || event.title}><span>{event.title}</span><small>{event.source} · 热度 {Math.round(event.heat_score)} · {event.risk_level}</small></a>)}</div><div><h4>商业行动建议</h4><ol>{section.recommendations.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ol></div></div></article>
+        )) : <div className="emptyState"><BarChart3 size={24} /><strong>{loading ? "大消费增长情报生成中" : "暂无报告"}</strong><span>点击“生成报告”或“同步并生成”后展示完整研判内容。</span></div>}
+      </div>
+    </section>
+  );
+}
+
+function HotWordCloud({ words, activeTerm, onSelect }: { words: HotWord[]; activeTerm: string; onSelect: (term: string) => void }) {
+  const [hovered, setHovered] = useState<{ word: HotWord; x: number; y: number } | null>(null);
+  const visibleWords = words.slice(0, 42);
+  const maxHeat = Math.max(...visibleWords.map((word) => word.heat), 1);
+  const minHeat = Math.min(...visibleWords.map((word) => word.heat), maxHeat);
+  const heatRange = maxHeat - minHeat;
+  const moveTooltip = (event: React.MouseEvent<SVGTextElement>, word: HotWord) => {
+    const panel = event.currentTarget.closest(".hotWordPanel") as HTMLElement | null;
+    const rect = panel?.getBoundingClientRect();
+    setHovered({
+      word,
+      x: event.clientX - (rect?.left ?? 0) + 14,
+      y: event.clientY - (rect?.top ?? 0) + 14
+    });
+  };
+  return (
+    <section className="hotWordPanel" onMouseLeave={() => setHovered(null)}>
+      <div className="sectionBar compact">
+        <div>
+          <p className="eyebrow">HOT WORD CLOUD</p>
+          <h2>热点词云</h2>
+        </div>
+        <span>{visibleWords.length} 个热词</span>
+      </div>
+      {visibleWords.length ? (
+        <>
+        <svg className="hotWordCloud" viewBox="0 0 920 320" role="img" aria-label="按热度排序的交互式热点词云">
+          {visibleWords.map((word, index) => {
+            const weight = heatRange > 0 ? (word.heat - minHeat) / heatRange : 1 - index / Math.max(visibleWords.length - 1, 1);
+            const size = 13 + weight * 28;
+            const radius = 12 + Math.sqrt(index) * 34 + (hashTerm(word.term, index) % 16);
+            const angle = index * 2.399963 + (hashTerm(`${word.term}-angle`) % 40) / 40;
+            const x = Math.min(845, Math.max(75, 460 + Math.cos(angle) * radius * 2.25));
+            const y = Math.min(282, Math.max(38, 160 + Math.sin(angle) * radius * 0.92));
+            const active = activeTerm.trim() === word.term;
+            return (
+              <text
+                className={`hotWord ${active ? "active" : ""}`}
+                dominantBaseline="middle"
+                fontSize={size}
+                key={word.term}
+                onMouseEnter={(event) => moveTooltip(event, word)}
+                onMouseMove={(event) => moveTooltip(event, word)}
+                onClick={() => onSelect(word.term)}
+                onFocus={() => setHovered({ word, x: x + 18, y: y + 18 })}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onSelect(word.term);
+                  }
+                }}
+                style={{
+                  "--word-color": industryColor(word.industry),
+                  "--word-delay": `${index * 34}ms`,
+                  opacity: 0.62 + weight * 0.38
+                } as React.CSSProperties}
+                tabIndex={0}
+                textAnchor="middle"
+                x={x}
+                y={y}
+              >
+                {word.term}
+              </text>
+            );
+          })}
+        </svg>
+        {hovered && (
+          <div className="hotWordTooltip" style={{ left: hovered.x, top: hovered.y }}>
+            <strong>{hovered.word.term}</strong>
+            <span>热度 {Math.round(hovered.word.heat)} · {hovered.word.count} 条</span>
+            <em>{hovered.word.industry} · {hovered.word.sources.slice(0, 3).join(" / ") || "未知来源"}</em>
           </div>
         )}
-      </div>
+        </>
+      ) : (
+        <div className="emptyState">
+          <Hash size={24} />
+          <strong>暂无热点词</strong>
+          <span>同步数据源后会根据全量内容热度生成词云。</span>
+        </div>
+      )}
     </section>
   );
 }
@@ -946,6 +1056,25 @@ function splitTerms(value: string) {
 
 function unique(values: string[]) {
   return Array.from(new Set(values.filter(Boolean)));
+}
+
+function hashTerm(value: string, seed = 0) {
+  return Array.from(value).reduce((hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) >>> 0, seed + 2166136261);
+}
+
+function industryColor(industry: string) {
+  const colors: Record<string, string> = {
+    "消费零售": "#155eef",
+    "食品饮料": "#f97316",
+    "美妆护肤": "#db2777",
+    "新能源汽车": "#16a34a",
+    "人工智能": "#7c3aed",
+    "文旅": "#0891b2",
+    "财经": "#ca8a04",
+    "科技": "#4f46e5",
+    "其他": "#64748b"
+  };
+  return colors[industry] ?? colors["其他"];
 }
 
 function parseList(value: string | string[] | undefined) {

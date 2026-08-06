@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from ayx_growth_intel.config import SourceConfig
+from ayx_growth_intel.content_extractor import best_article_summary
 from ayx_growth_intel.models import Article, CollectionBatch, Comment, Metric
 
 from .base import Collector
@@ -37,18 +38,25 @@ class SocialIntelImporter(Collector):
         url = first(record, "url", "note_url", "share_url", "web_url")
         if not title or not url:
             return None
-        summary = first(record, "summary", "desc", "content", "text")[:360]
+        content = str(first(record, "content", "text", "body", "description"))[:12_000]
+        summary = best_article_summary(
+            title,
+            str(first(record, "summary", "desc")),
+            content,
+        )
         author = first(record, "nickname", "author", "user_name", "user")
         published_at = first(record, "publish_time", "published_at", "time", "created_at")
-        platform = source.platform or first(record, "platform", "source") or "social"
+        platform = first(record, "platform", "source") or source.name or source.id
         return Article(
             source_id=source.id,
             platform=platform,
             title=title[:180],
             url=url,
             summary=summary,
+            content=content,
             author=author,
             published_at=str(published_at),
+            content_status="full" if content else "summary_only",
             raw=record,
         )
 

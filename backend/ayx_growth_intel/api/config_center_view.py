@@ -18,14 +18,15 @@ def render_backend_config_center() -> str:
     .brand small{color:var(--brand);font-weight:950;letter-spacing:.06em}.brand h1{margin:2px 0 0;font-size:23px;line-height:1.1}.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ghost{background:#fff;border:1px solid #d0d5dd;color:var(--dark)}.primary{background:var(--dark);color:#fff}.orange{background:var(--action);color:#fff}.green{background:var(--green);color:#fff}.danger{background:#fff1f1;color:var(--risk);border:1px solid #ffd0d0}.locked{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
     .metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px;font-weight:850}.metric strong{font-size:25px;line-height:1.2}
     .layout{display:grid;grid-template-columns:270px minmax(0,1fr) 360px;gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 50px rgba(13,28,50,.04);overflow:hidden}.head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.head h2{margin:0;font-size:16px}.body{padding:14px;display:grid;gap:12px}
-    .tabs{display:grid;gap:8px}.tab{width:100%;text-align:left;background:#fff;border:1px solid var(--line);display:grid;gap:3px;height:auto;padding:10px}.tab.active{border-color:var(--brand);background:var(--brandSoft);box-shadow:inset 3px 0 0 var(--brand)}.tab b{font-size:13px}.tab small{color:var(--muted);font-weight:700}.pill{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;background:#eef4ff;color:#175cd3;font-size:12px;font-weight:850}.pill.hot{background:#fff2dc;color:#9a5b00}.pill.off{background:#f2f4f7;color:#667085}.pill.ok{background:#e9f8f1;color:#047857}.pill.warn{background:#fff7ed;color:#b45309}
+    .tabs{display:grid;gap:8px}.tab{width:100%;text-align:left;background:#fff;border:1px solid var(--line);display:grid;gap:3px;height:auto;padding:10px}.tab.active{border-color:var(--brand);background:var(--brandSoft);box-shadow:inset 3px 0 0 var(--brand)}.tab b{font-size:13px}.tab small{color:var(--muted);font-weight:700}.pill{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;background:#eef4ff;color:#175cd3;font-size:12px;font-weight:850}.pill.hot{background:#fff2dc;color:#9a5b00}.pill.off{background:#f2f4f7;color:#667085}.pill.ok{background:#e9f8f1;color:#047857}.pill.warn{background:#fff7ed;color:#b45309}.tag-hot{background:rgba(255,153,0,.14);color:#9a5b00;border-color:rgba(255,153,0,.25)}.tag-region{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.24)}.tag-finance{background:rgba(22,163,74,.12);color:#047857;border-color:rgba(22,163,74,.24)}.tag-tech{background:rgba(79,70,229,.12);color:#4338ca;border-color:rgba(79,70,229,.24)}.tag-culture{background:rgba(219,39,119,.10);color:#be185d;border-color:rgba(219,39,119,.22)}.tag-education{background:rgba(124,58,237,.10);color:#6d28d9;border-color:rgba(124,58,237,.22)}.tag-military{background:rgba(71,85,105,.12);color:#475569;border-color:rgba(71,85,105,.24)}.tag-international{background:rgba(8,145,178,.12);color:#0e7490;border-color:rgba(8,145,178,.24)}.tag-consumer{background:rgba(234,88,12,.11);color:#c2410c;border-color:rgba(234,88,12,.23)}.tag-other{background:rgba(100,116,139,.10);color:#64748b;border-color:rgba(100,116,139,.22)}
     .editorTools{display:flex;gap:8px;flex-wrap:wrap}.editor{width:100%;min-height:560px;border:1px solid #d0d5dd;border-radius:8px;padding:12px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;line-height:1.55;resize:vertical;background:#fff;white-space:pre;overflow:auto}.editor:disabled,.field:disabled{background:#f6f7f9;color:#7a8290}.field{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:9px 10px;background:#fff;min-width:0}
-    .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form{display:grid;gap:10px}.form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:850}.kv{display:grid;gap:8px}.kvRow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f4;padding-bottom:8px;font-size:13px}.kvRow span:last-child{text-align:right;color:var(--muted)}.sourceList,.previewList,.profileList{display:grid;gap:7px;max-height:350px;overflow:auto}.sourceItem{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;display:grid;gap:5px}.sourceItem b{font-size:13px}.sourceItem small{color:var(--muted)}.chips{display:flex;gap:5px;flex-wrap:wrap}
+    .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form{display:grid;gap:10px}.form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:850}.fieldLabel{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:850}.help{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#667085;font-size:11px;font-weight:950;line-height:1}.help::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 7px);z-index:30;width:230px;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;background:#172033;color:#fff;font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 30px rgba(13,28,50,.18);opacity:0;pointer-events:none;transform:translateY(4px);transition:.12s}.help:hover::after{opacity:1;transform:translateY(0)}.kv{display:grid;gap:8px}.kvRow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f4;padding-bottom:8px;font-size:13px}.kvRow span:last-child{text-align:right;color:var(--muted)}.timelineSummary{display:grid;gap:9px}.timelineSummary .summaryTop{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:9px;display:grid;gap:5px}.timelineDay{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;display:grid;gap:6px}.timelineDay b{font-size:13px}.timelineSlot{display:grid;gap:3px;border-top:1px solid #edf0f4;padding-top:6px;color:#475467;font-size:12px;line-height:1.4}.sourceList,.previewList,.profileList{display:grid;gap:7px;max-height:350px;overflow:auto}.sourceItem{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;display:grid;gap:5px}.sourceItem b{font-size:13px}.sourceItem small{color:var(--muted)}.chips{display:flex;gap:5px;flex-wrap:wrap}
     .keywordCloud{display:flex;gap:7px;flex-wrap:wrap;max-height:170px;overflow:auto}.keywordCloud .pill{background:#f5f8ff}.preview{border-top:1px solid #edf0f4;padding-top:9px}.preview b{font-size:13px}.preview p{margin:4px 0 0;color:#475467;font-size:13px;line-height:1.45}.status{min-height:22px;color:var(--muted);font-size:13px}.status.bad{color:var(--risk)}.status.good{color:var(--green)}
     .smartPanel{display:grid;gap:12px}.smartCard{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fff;display:grid;gap:12px}.smartCard h3{margin:0;font-size:16px}.groupGrid,.presetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.groupCard,.presetCard{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcff;display:grid;gap:8px}.presetCard.active{border-color:var(--brand);background:var(--brandSoft)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tagChecks{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.miniInput{border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;min-width:0;flex:1}.barWeek{display:grid;gap:6px}.barRow{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;font-size:12px}.barTrack{position:relative;height:24px;background:#eef2f7;border-radius:5px;overflow:hidden}.barBlock{position:absolute;top:3px;height:18px;border-radius:4px;background:#6b5df6;color:white;text-align:center;font-size:11px;white-space:nowrap;overflow:hidden}
-    .sourceEditorGrid{display:grid;grid-template-columns:1fr;gap:10px}.sourceEditorItem{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:10px;display:grid;gap:8px}.sourceEditorItem.off{opacity:.72}.sourceEditorItem .sourceTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}.sourceToggles{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:850}.sourceToggles label{display:inline-flex;gap:5px;align-items:center}.sourceFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sourceFields .wide{grid-column:1/-1}
+    .sourceEditorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sourceEditorItem{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:10px;display:grid;gap:8px}.sourceEditorItem.off{opacity:.72}.sourceEditorItem .sourceTop{display:grid;gap:6px;align-items:start}.sourceEditorItem b,.sourceEditorItem small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sourceToggles{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:850}.sourceToggles label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.sourceFields{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}.sourceFields .wide{grid-column:1/-1}.sourceEditorItem .tagChecks{gap:6px 8px}.tagOption{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid transparent;border-radius:6px;padding:3px 6px}
     .presetButtons{display:flex;gap:7px;flex-wrap:wrap}.presetButtons button{background:#fff;border:1px solid #d0d5dd;color:var(--ink)}.presetButtons button.active{background:var(--brand);color:#fff;border-color:var(--brand)}.modulePanel{border:1px solid #dbe4f0;border-radius:8px;background:#fbfcff;padding:12px;display:grid;gap:12px}.moduleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modulePreview{display:grid;gap:7px;max-height:260px;overflow:auto}.moduleLine{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;border-bottom:1px solid #edf0f4;padding:6px 0;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}.moduleLine span:first-child{color:var(--muted)}.inlineForm{border:1px dashed #cbd5e1;border-radius:8px;padding:10px;display:grid;gap:8px;background:#fbfcff}.hidden{display:none}.inputAction{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:6px;align-items:center}.iconBtn{min-height:38px;padding:0;border:1px solid #d0d5dd;background:#fff;color:var(--dark);font-size:18px}.latencyBadge{display:inline-flex;width:max-content;border-radius:999px;padding:4px 9px;color:#fff;font-size:12px;font-weight:900}
     @media(max-width:1200px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{display:grid}.split{grid-template-columns:1fr}.editor{min-height:420px}}
+    @media(max-width:900px){.sourceEditorGrid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -266,12 +267,10 @@ def render_backend_config_center() -> str:
       const words = frequency.split(/\s+/).map((word) => word.trim()).filter(Boolean).slice(0, 80);
       $('keywordCloud').innerHTML = words.length ? words.map((word) => `<span class="pill">${escapeHtml(word)}</span>`).join('') : '<span class="status">频率词文件为空。</span>';
 
-      const timeline = state.contents.timeline || '';
-      const timelineLines = timeline.split(/\r?\n/).filter((line) => line.trim() && !line.trim().startsWith('#')).slice(0, 8);
-      $('timelinePreview').innerHTML = timelineLines.length ? timelineLines.map((line, index) => `<div class="kvRow"><span>${index + 1}</span><span>${escapeHtml(line.slice(0, 70))}</span></div>`).join('') : '<span class="status">时间线/推送配置为空。</span>';
+      $('timelinePreview').innerHTML = renderTimelinePreview();
 
       $('sourceList').innerHTML = (state.runtime?.sources || []).map((source) => {
-        const tags = (source.tags || []).map((tag) => `<span class="pill ${tag === '热榜' || tag === 'RSS源' ? 'hot' : ''}">${escapeHtml(tag)}</span>`).join('');
+        const tags = (source.tags || []).map((tag) => `<span class="pill ${tagClass(tag)}">${escapeHtml(tag)}</span>`).join('');
         return `<div class="sourceItem"><b>${escapeHtml(source.name)}</b><small>${escapeHtml(source.type)} · ${escapeHtml(source.id)}</small><div class="chips">${tags}${source.enabled ? '' : '<span class="pill off">停用</span>'}</div></div>`;
       }).join('');
 
@@ -302,10 +301,10 @@ def render_backend_config_center() -> str:
       const groups = parsed.groups.slice(0, 12).map((group, index) => `
         <div class="groupCard">
           <div class="row"><span class="pill hot">#${index + 1}</span><b>${escapeHtml(group.name)}</b><button class="danger" onclick="deleteFrequencyGroup('${escapeAttr(group.name)}')">删除</button></div>
-          <div class="chips">${group.tags.map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join('') || '<span class="status">未设置标签</span>'}</div>
+          <div class="chips">${group.tags.map((tag) => `<span class="pill ${tagClass(tag)}">${escapeHtml(tag)}</span>`).join('') || '<span class="status">未设置标签</span>'}</div>
           <div class="chips">${group.keywords.slice(0, 12).map((word) => `<span class="pill">${escapeHtml(word)} <button onclick="removeKeyword('${escapeAttr(group.name)}','${escapeAttr(word)}')">×</button></span>`).join('')}</div>
           <div class="row"><input class="miniInput" id="kw-${index}" placeholder="+必含词 或 /正则词/" onkeydown="if(event.key==='Enter')addKeyword('${escapeAttr(group.name)}',this.value,this)"><button class="ghost" onclick="addKeyword('${escapeAttr(group.name)}',$('kw-${index}').value,$('kw-${index}'))">添加关键词</button></div>
-          <div class="tagChecks">${manualTags.map((tag) => `<label><input type="checkbox" ${group.tags.includes(tag) ? 'checked' : ''} onchange="toggleFrequencyTag('${escapeAttr(group.name)}','${tag}',this.checked)"> ${tag}</label>`).join('')}</div>
+          <div class="tagChecks">${manualTags.map((tag) => `<label class="tagOption ${tagClass(tag)}"><input type="checkbox" ${group.tags.includes(tag) ? 'checked' : ''} onchange="toggleFrequencyTag('${escapeAttr(group.name)}','${tag}',this.checked)"> ${tag}</label>`).join('')}</div>
         </div>
       `).join('');
       return `
@@ -328,16 +327,32 @@ def render_backend_config_center() -> str:
             <span class="status">启用控制 AI 采集/分析读取；前端展示只控制看板可见性。</span>
           </div>
           ${renderSourceGroup('热榜平台', hotlists)}
-          ${renderSourceGroup('RSS 源', rss)}
+          ${renderSourceGroup('RSS 源', rss, true)}
         </section>`;
     }
 
-    function renderSourceGroup(title, sources) {
+    function renderSourceGroup(title, sources, allowCreate = false) {
       return `
         <div class="modulePanel">
           <div class="row"><h3>${escapeHtml(title)}</h3><span class="status">${sources.length} 个</span></div>
           <div class="sourceEditorGrid">${sources.map(renderSourceEditorItem).join('') || '<span class="status">暂无数据源</span>'}</div>
+          ${allowCreate ? renderRssCreateForm() : ''}
         </div>`;
+    }
+
+    function renderRssCreateForm() {
+      return `
+        <section class="inlineForm">
+          <div class="row"><h3>添加 RSS 源</h3><span class="status">确认后加入当前采集配置</span></div>
+          <div class="sourceFields">
+            <input id="rssCreateName" class="field" placeholder="RSS 名称">
+            <input id="rssCreateMaxItems" class="field" type="number" value="50" min="1" placeholder="最大条数">
+            <input id="rssCreateUrl" class="field wide" type="url" placeholder="https://example.com/feed.xml">
+            <input id="rssCreateId" class="field" placeholder="唯一 ID（留空自动生成）">
+            <input id="rssCreateTags" class="field" value="其他" placeholder="业务标签，用逗号分隔">
+          </div>
+          <div class="actions"><button class="green" onclick="addRssSource()">确认加入采集</button></div>
+        </section>`;
     }
 
     function renderSourceEditorItem(source) {
@@ -361,7 +376,7 @@ def render_backend_config_center() -> str:
             ${source.type === 'rss' ? `<input class="field wide" value="${escapeAttr(source.url || '')}" onchange="updateSourceValue('${escapeAttr(source.id)}','url',this.value)" placeholder="RSS URL">` : ''}
             <input class="field wide" value="${escapeAttr(businessTags.join(','))}" onchange="updateSourceTags('${escapeAttr(source.id)}',this.value)" placeholder="业务标签，用逗号分隔">
           </div>
-          <div class="tagChecks">${manualTags.map((tag) => `<label><input type="checkbox" ${businessTags.includes(tag) ? 'checked' : ''} onchange="toggleSourceTag('${escapeAttr(source.id)}','${escapeAttr(tag)}',this.checked)"> ${escapeHtml(tag)}</label>`).join('')}</div>
+          <div class="tagChecks">${manualTags.map((tag) => `<label class="tagOption ${tagClass(tag)}"><input type="checkbox" ${businessTags.includes(tag) ? 'checked' : ''} onchange="toggleSourceTag('${escapeAttr(source.id)}','${escapeAttr(tag)}',this.checked)"> ${escapeHtml(tag)}</label>`).join('')}</div>
         </div>`;
     }
 
@@ -410,6 +425,22 @@ def render_backend_config_center() -> str:
       return String(value || '').split(/[，,]/).map((tag) => tag.trim()).filter(Boolean);
     }
 
+    function tagClass(tag) {
+      return {
+        '热榜': 'tag-hot',
+        'RSS源': 'tag-hot',
+        '地区': 'tag-region',
+        '财经': 'tag-finance',
+        '科技': 'tag-tech',
+        '文旅': 'tag-culture',
+        '教育': 'tag-education',
+        '军事': 'tag-military',
+        '国际': 'tag-international',
+        '消费': 'tag-consumer',
+        '其他': 'tag-other'
+      }[tag] || 'tag-other';
+    }
+
     function syncSourcesContent() {
       setEditorContent('sources', serializeSourcesYaml());
       renderSmartPanel();
@@ -417,6 +448,44 @@ def render_backend_config_center() -> str:
       setStatus('数据源配置已更新到运行数据源编辑框，保存后生效');
     }
 
+    function addRssSource() {
+      ensureUnlocked();
+      const name = $('rssCreateName').value.trim();
+      const url = $('rssCreateUrl').value.trim();
+      const requestedId = $('rssCreateId').value.trim();
+      const maxItems = Number($('rssCreateMaxItems').value) || 50;
+      if (!name || !url) throw new Error('请填写 RSS 名称和 RSS URL。');
+      try {
+        const parsed = new URL(url);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('RSS URL 必须使用 HTTP 或 HTTPS。');
+      } catch (error) {
+        throw new Error('RSS URL 格式不正确。');
+      }
+      const id = requestedId || createRssSourceId(url);
+      if (findRuntimeSource(id)) throw new Error(`数据源 ID 已存在：${id}`);
+      if (!confirm(`确认将“${name}”加入 RSS 采集数据源吗？`)) return;
+      state.runtime.sources.push({
+        id,
+        name,
+        type: 'rss',
+        platform: 'RSS',
+        url,
+        tags: sourceTagsWithFixed({type: 'rss'}, splitTags($('rssCreateTags').value)),
+        enabled: true,
+        show_frontend: true,
+        max_items: maxItems
+      });
+      syncSourcesContent();
+      setStatus(`RSS 源已加入编辑区：${name}。点击“保存配置”后开始采集。`, 'good');
+    }
+
+    function createRssSourceId(url) {
+      const base = new URL(url).hostname.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'rss';
+      let id = base;
+      let index = 2;
+      while (findRuntimeSource(id)) id = `${base}-${index++}`;
+      return id;
+    }
     function serializeSourcesYaml() {
       const current = state.contents.sources || '';
       const prefixMatch = current.match(/^[\s\S]*?(?=^sources:\s*$)/m);
@@ -448,10 +517,240 @@ def render_backend_config_center() -> str:
       return JSON.stringify(text);
     }
 
+    function currentSchedulePreset() {
+      return ((state.contents.config || '').match(/preset:\s*["']?([^"'\n#]+)/) || [,'custom'])[1].trim();
+    }
+
+    function yamlLineValue(value) {
+      return String(value || '').split('#')[0].trim().replace(/^["']|["']$/g, '');
+    }
+
+    function indentOf(line) {
+      return (line.match(/^ */) || [''])[0].length;
+    }
+
+    function getYamlBlock(text, key, indent) {
+      const lines = String(text || '').split(/\r?\n/);
+      const start = lines.findIndex((line) => indentOf(line) === indent && line.trim() === `${key}:`);
+      if (start < 0) return '';
+      let end = lines.length;
+      for (let index = start + 1; index < lines.length; index += 1) {
+        const line = lines[index];
+        if (line.trim() && !line.trim().startsWith('#') && indentOf(line) <= indent) {
+          end = index;
+          break;
+        }
+      }
+      return lines.slice(start + 1, end).join('\n');
+    }
+
+    function getTimelinePresetBlock(timeline, preset) {
+      if (preset === 'custom') return getYamlBlock(timeline, 'custom', 0);
+      const presetsBlock = getYamlBlock(timeline, 'presets', 0);
+      return getYamlBlock(presetsBlock, preset, 2);
+    }
+
+    function parseSimpleMap(blockName, block) {
+      const section = findNestedSection(block, blockName);
+      const values = {};
+      for (const line of section.lines) {
+        if (indentOf(line) !== section.indent + 2) continue;
+        const match = line.trim().match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+        if (match) values[match[1]] = yamlLineValue(match[2]);
+      }
+      const once = findNestedSection(section.lines.join('\n'), 'once');
+      if (once.lines.length) {
+        values.once = {};
+        for (const line of once.lines) {
+          if (indentOf(line) !== once.indent + 2) continue;
+          const match = line.trim().match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+          if (match) values.once[match[1]] = yamlLineValue(match[2]);
+        }
+      }
+      return values;
+    }
+
+    function findNestedSection(block, name) {
+      const lines = String(block || '').split(/\r?\n/);
+      const start = lines.findIndex((line) => line.trim() === `${name}:`);
+      if (start < 0) return {indent: 0, lines: []};
+      const indent = indentOf(lines[start]);
+      let end = lines.length;
+      for (let index = start + 1; index < lines.length; index += 1) {
+        const line = lines[index];
+        if (line.trim() && !line.trim().startsWith('#') && indentOf(line) <= indent) {
+          end = index;
+          break;
+        }
+      }
+      return {indent, lines: lines.slice(start + 1, end)};
+    }
+
+    function parseTimelineSchedule() {
+      const timeline = state.contents.timeline || '';
+      const preset = currentSchedulePreset();
+      const block = getTimelinePresetBlock(timeline, preset);
+      const defaultRules = parseSimpleMap('default', block);
+      const periods = parseTimelinePeriods(block);
+      const dayPlans = parseTimelineDayPlans(block);
+      const weekMap = parseTimelineWeekMap(block);
+      const name = yamlLineValue((block.match(/^\s*name:\s*(.*)$/m) || [,''])[1]) || preset;
+      const description = yamlLineValue((block.match(/^\s*description:\s*(.*)$/m) || [,''])[1]);
+      return {preset, name, description, defaultRules, periods, dayPlans, weekMap};
+    }
+
+    function parseTimelinePeriods(block) {
+      const section = findNestedSection(block, 'periods');
+      const periods = {};
+      let current = null;
+      let inOnce = false;
+      for (const line of section.lines) {
+        const indent = indentOf(line);
+        const item = line.trim().match(/^([A-Za-z0-9_-]+):\s*(?:#.*)?$/);
+        if (indent === section.indent + 2 && item) {
+          current = item[1];
+          periods[current] = {key: current};
+          inOnce = false;
+          continue;
+        }
+        if (!current) continue;
+        if (inOnce && indent === section.indent + 6) {
+          const onceProp = line.trim().match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+          if (onceProp) periods[current].once[onceProp[1]] = yamlLineValue(onceProp[2]);
+          continue;
+        }
+        if (indent !== section.indent + 4) continue;
+        const prop = line.trim().match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+        if (prop && prop[1] === 'once') {
+          periods[current].once = {};
+          inOnce = true;
+          continue;
+        }
+        if (prop) {
+          periods[current][prop[1]] = yamlLineValue(prop[2]);
+          inOnce = false;
+          continue;
+        }
+      }
+      return periods;
+    }
+
+    function parseTimelineDayPlans(block) {
+      const section = findNestedSection(block, 'day_plans');
+      const plans = {};
+      let current = null;
+      for (const line of section.lines) {
+        const indent = indentOf(line);
+        const item = line.trim().match(/^([A-Za-z0-9_-]+):\s*(?:#.*)?$/);
+        if (indent === section.indent + 2 && item) {
+          current = item[1];
+          plans[current] = [];
+          continue;
+        }
+        if (!current || indent !== section.indent + 4) continue;
+        const periods = line.trim().match(/^periods:\s*\[(.*)\]/);
+        if (periods) plans[current] = periods[1].split(',').map((item) => yamlLineValue(item)).filter(Boolean);
+      }
+      return plans;
+    }
+
+    function parseTimelineWeekMap(block) {
+      const section = findNestedSection(block, 'week_map');
+      const map = {};
+      for (const line of section.lines) {
+        if (indentOf(line) !== section.indent + 2) continue;
+        const match = line.trim().match(/^([1-7]):\s*(.*)$/);
+        if (match) map[match[1]] = yamlLineValue(match[2]);
+      }
+      return map;
+    }
+
+    function parseNotificationChannels() {
+      const config = state.contents.config || '';
+      const notification = getYamlBlock(config, 'notification', 0);
+      const enabled = !/^\s*enabled:\s*false\b/m.test(notification);
+      const checks = {
+        feishu: ['webhook_url'],
+        dingtalk: ['webhook_url'],
+        wework: ['webhook_url'],
+        telegram: ['bot_token', 'chat_id'],
+        email: ['from', 'password', 'to'],
+        ntfy: ['topic'],
+        bark: ['url'],
+        slack: ['webhook_url'],
+        generic_webhook: ['webhook_url']
+      };
+      const labels = {feishu: '飞书', dingtalk: '钉钉', wework: '企业微信', telegram: 'Telegram', email: '邮件', ntfy: 'ntfy', bark: 'Bark', slack: 'Slack', generic_webhook: 'Webhook'};
+      const channelsBlock = findNestedSection(notification, 'channels').lines.join('\n');
+      const configured = Object.keys(checks).filter((key) => {
+        const block = getYamlBlock(channelsBlock, key, 4);
+        return checks[key].every((field) => {
+          const value = yamlLineValue((block.match(new RegExp(`^\\s*${field}:\\s*(.*)$`, 'm')) || [,''])[1]);
+          return Boolean(value);
+        });
+      }).map((key) => labels[key]);
+      return {enabled, configured};
+    }
+
+    function mergedTimelineRules(defaultRules, period) {
+      return {...defaultRules, ...period, once: {...(defaultRules.once || {}), ...(period.once || {})}};
+    }
+
+    function reportModeLabel(value) {
+      return {daily: '全天汇总', current: '当前榜单', incremental: '只推新增', follow_report: '跟随报告模式'}[value] || value || '当前榜单';
+    }
+
+    function actionSummary(rules, channels) {
+      if (rules.push === 'false') return '不推送';
+      if (!channels.enabled) return '推送关闭';
+      if (!channels.configured.length) return '未配置渠道';
+      return `渠道：${channels.configured.join('、')}`;
+    }
+
+    function timelineSlotHtml(period, rules, channels) {
+      const time = period.start && period.end ? `${period.start}-${period.end}` : '全天';
+      const once = rules.once?.push === 'true' ? '，窗口内一次' : '';
+      return `<div class="timelineSlot"><strong>${escapeHtml(time)} ${escapeHtml(period.name || period.key || '默认节点')}</strong><span>${escapeHtml(actionSummary(rules, channels))}${once} · ${escapeHtml(reportModeLabel(rules.report_mode))} · AI分析：${rules.analyze === 'true' ? '是' : '否'}</span></div>`;
+    }
+
+    function compactDayRanges(days) {
+      const names = ['周一','周二','周三','周四','周五','周六','周日'];
+      return days.map((day) => names[Number(day) - 1]).join('、');
+    }
+
+    function renderTimelinePreview() {
+      const schedule = parseTimelineSchedule();
+      const channels = parseNotificationChannels();
+      if (!schedule.preset || !schedule.name) return '<span class="status">时间线/推送配置为空。</span>';
+      const groups = new Map();
+      for (const day of ['1','2','3','4','5','6','7']) {
+        const plan = schedule.weekMap[day] || 'all_day';
+        const keys = schedule.dayPlans[plan] || [];
+        const groupKey = `${plan}:${keys.join(',')}`;
+        if (!groups.has(groupKey)) groups.set(groupKey, {plan, keys, days: []});
+        groups.get(groupKey).days.push(day);
+      }
+      const defaultRules = schedule.defaultRules || {};
+      const defaultSlot = timelineSlotHtml({name: defaultRules.push === 'true' ? '默认推送' : '默认静默'}, defaultRules, channels);
+      const dayHtml = [...groups.values()].map((group) => {
+        const slots = group.keys
+          .map((key) => schedule.periods[key] ? timelineSlotHtml(schedule.periods[key], mergedTimelineRules(defaultRules, schedule.periods[key]), channels) : '')
+          .filter(Boolean)
+          .join('') || defaultSlot;
+        return `<div class="timelineDay"><b>${escapeHtml(compactDayRanges(group.days))} · ${escapeHtml(group.plan)}</b>${slots}</div>`;
+      }).join('');
+      const channelText = channels.enabled ? (channels.configured.length ? channels.configured.join('、') : '未配置渠道') : '通知总开关关闭';
+      return `<div class="timelineSummary"><div class="summaryTop"><b>${escapeHtml(schedule.name)}（${escapeHtml(schedule.preset)}）</b><small>${escapeHtml(schedule.description || '按当前时间线配置执行')}</small><span class="pill ${channels.configured.length ? 'ok' : 'warn'}">渠道：${escapeHtml(channelText)}</span></div>${dayHtml}</div>`;
+    }
+
+    function renderDayPlanChecks() {
+      const plans = Object.keys(parseTimelineSchedule().dayPlans);
+      return (plans.length ? plans : ['workday', 'weekend']).map((name) => `<label><input type="checkbox" name="tlPlan" value="${escapeAttr(name)}" checked> ${escapeHtml(name)}</label>`).join('');
+    }
+
     function renderTimelineEditor() {
       const timeline = state.contents.timeline || '';
-      const config = state.contents.config || '';
-      const current = (config.match(/preset:\s*["']?([^"'\n#]+)/) || [,'custom'])[1].trim();
+      const current = currentSchedulePreset();
       const names = [...timeline.matchAll(/^  ([a-zA-Z0-9_-]+):\s*$/gm)].map((match) => match[1]).filter((name) => !['default','periods','day_plans','week_map','overlap'].includes(name));
       const presets = [...new Set(['always_on','morning_evening','office_hours','night_owl','custom',...names])].slice(0, 10);
       return `
@@ -459,14 +758,23 @@ def render_backend_config_center() -> str:
           <div class="row"><h3>时间线调度</h3><span class="status">当前：${escapeHtml(current)}</span></div>
           <div class="presetGrid">${presets.map((name) => `<button class="presetCard ${name === current ? 'active' : ''}" onclick="setSchedulePreset('${name}')"><b>${escapeHtml(name)}</b><small>${name === 'custom' ? '自定义时间段' : '预设模板'}</small></button>`).join('')}</div>
           <div class="smartCard">
-            <h3>新建自定义时段</h3>
+            <div class="row"><h3>新建自定义时段</h3><span class="help" data-tip="先定义一个时间段，再选择它挂到哪些日计划。只有进入 day_plans 并被 week_map 使用的时段，保存后才会真正触发。">?</span></div>
             <div class="split">
-              <input id="tlKey" class="field" placeholder="key，例如 noon_push">
-              <input id="tlName" class="field" placeholder="名称，例如 午间推送">
-              <input id="tlStart" class="field" placeholder="开始，例如 12:00">
-              <input id="tlEnd" class="field" placeholder="结束，例如 13:00">
+              <label><span class="fieldLabel">基础信息 <span class="help" data-tip="key 用英文小写、数字、下划线，不能重复；名称展示给人看，例如 午间推送。">?</span></span><input id="tlKey" class="field" placeholder="key，例如 noon_push"></label>
+              <label><span class="fieldLabel">显示名称</span><input id="tlName" class="field" placeholder="名称，例如 午间推送"></label>
+              <label><span class="fieldLabel">时间窗口 <span class="help" data-tip="填写 24 小时制 HH:MM。结束早于开始表示跨日，例如 23:00 到 06:00。">?</span></span><input id="tlStart" class="field" placeholder="开始，例如 12:00"></label>
+              <label><span class="fieldLabel">结束时间</span><input id="tlEnd" class="field" placeholder="结束，例如 13:00"></label>
+              <label><span class="fieldLabel">报告模式 <span class="help" data-tip="current 推当前榜单，incremental 只推新增，daily 做全天汇总。">?</span></span><select id="tlReportMode" class="field"><option value="current">当前榜单 current</option><option value="incremental">只推新增 incremental</option><option value="daily">全天汇总 daily</option></select></label>
+              <label><span class="fieldLabel">AI 模式</span><select id="tlAiMode" class="field"><option value="current">当前榜单 current</option><option value="daily">全天汇总 daily</option><option value="incremental">增量 incremental</option><option value="follow_report">跟随报告 follow_report</option></select></label>
             </div>
-            <div class="tagChecks"><label><input id="tlAnalyze" type="checkbox" checked> AI分析</label><label><input id="tlPush" type="checkbox" checked> 推送</label><label><input id="tlCollect" type="checkbox" checked> 采集</label></div>
+            <div>
+              <span class="fieldLabel">生效日计划 <span class="help" data-tip="选择这个时段要加入哪些 day_plans。week_map 会决定这些日计划对应周几。">?</span></span>
+              <div class="tagChecks">${renderDayPlanChecks()}</div>
+            </div>
+            <div>
+              <span class="fieldLabel">执行动作 <span class="help" data-tip="采集=抓热榜/RSS，AI分析=生成分析，推送=发送到通知渠道；只推一次可避免同一窗口重复打扰。">?</span></span>
+              <div class="tagChecks"><label><input id="tlAnalyze" type="checkbox" checked> AI分析</label><label><input id="tlPush" type="checkbox" checked> 推送</label><label><input id="tlCollect" type="checkbox" checked> 采集</label><label><input id="tlOncePush" type="checkbox" checked> 只推一次</label><label><input id="tlOnceAnalyze" type="checkbox" checked> 只分析一次</label></div>
+            </div>
             <button class="ghost" onclick="appendTimelinePeriod()">添加到 custom.periods</button>
           </div>
           ${renderWeekBars()}
@@ -656,9 +964,7 @@ def render_backend_config_center() -> str:
 
     function setSchedulePreset(name) {
       ensureUnlocked();
-      const content = state.contents.config || '';
-      const next = content.match(/preset:\s*["']?[^"'\n#]+/) ? content.replace(/preset:\s*["']?[^"'\n#]+/, `preset: "${name}"`) : `${content}\nschedule:\n  enabled: true\n  preset: "${name}"\n`;
-      setEditorContent('config', next);
+      setEditorContent('config', setConfigPresetInText(state.contents.config || '', name));
       setStatus(`已选择调度预设：${name}，保存后生效`);
     }
 
@@ -668,18 +974,89 @@ def render_backend_config_center() -> str:
       const name = $('tlName').value.trim() || key;
       const start = $('tlStart').value.trim();
       const end = $('tlEnd').value.trim();
+      const plans = [...document.querySelectorAll('input[name="tlPlan"]:checked')].map((input) => input.value);
       if (!key || !start || !end) throw new Error('请填写 key、开始和结束时间');
-      const block = `\n    ${key}:\n      name: "${name}"\n      start: "${start}"\n      end: "${end}"\n      collect: ${$('tlCollect').checked}\n      analyze: ${$('tlAnalyze').checked}\n      push: ${$('tlPush').checked}\n`;
+      if (!/^[a-zA-Z0-9_-]+$/.test(key)) throw new Error('key 只能使用英文、数字、下划线或中划线');
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) throw new Error('时间请使用 HH:MM，例如 12:30');
+      if (!plans.length) throw new Error('请选择至少一个生效日计划');
+      const block = `\n    ${key}:\n      name: "${name}"\n      start: "${start}"\n      end: "${end}"\n      collect: ${$('tlCollect').checked}\n      analyze: ${$('tlAnalyze').checked}\n      push: ${$('tlPush').checked}\n      ai_mode: "${$('tlAiMode').value}"\n      report_mode: "${$('tlReportMode').value}"\n      once:\n        analyze: ${$('tlOnceAnalyze').checked}\n        push: ${$('tlOncePush').checked}\n`;
       let content = state.contents.timeline || '';
       const marker = /custom:\n[\s\S]*?periods:\n/;
       content = marker.test(content) ? content.replace(marker, (match) => match + block) : `${content}\ncustom:\n  periods:\n${block}`;
+      content = addPeriodToCustomDayPlans(content, key, plans);
+      state.contents.config = setConfigPresetInText(state.contents.config || '', 'custom');
       setEditorContent('timeline', content);
-      setStatus('自定义时段已添加到 timeline.yaml，保存后生效');
+      setStatus(`自定义时段已添加并挂到 ${plans.join('、')}，保存后生效`);
+    }
+
+    function setConfigPresetInText(content, name) {
+      return content.match(/preset:\s*["']?[^"'\n#]+/)
+        ? content.replace(/preset:\s*["']?[^"'\n#]+/, `preset: "${name}"`)
+        : `${content}\nschedule:\n  enabled: true\n  preset: "${name}"\n`;
     }
 
     function renderWeekBars() {
       const days = ['周一','周二','周三','周四','周五','周六','周日'];
-      return `<div class="smartCard"><h3>周视图</h3><div class="barWeek">${days.map((day) => `<div class="barRow"><span>${day}</span><div class="barTrack"><span class="barBlock" style="left:0%;width:30%">深夜静默</span><span class="barBlock" style="left:50%;width:12%;background:#4f7cff">工作日</span><span class="barBlock" style="left:78%;width:17%;background:#5765e8">晚间汇总</span></div></div>`).join('')}</div></div>`;
+      const schedule = parseTimelineSchedule();
+      const html = days.map((day, index) => {
+        const plan = schedule.weekMap[String(index + 1)] || 'all_day';
+        const blocks = (schedule.dayPlans[plan] || []).map((key) => renderTimelineBarBlock(schedule.periods[key])).join('');
+        return `<div class="barRow"><span>${day}</span><div class="barTrack">${blocks || '<span class="barBlock" style="left:0%;width:100%;background:#94a3b8">默认规则</span>'}</div></div>`;
+      }).join('');
+      return `<div class="smartCard"><h3>周视图</h3><div class="barWeek">${html}</div></div>`;
+    }
+
+    function addPeriodToCustomDayPlans(content, key, planNames) {
+      const selected = new Set(planNames);
+      const lines = content.split(/\r?\n/);
+      let inCustom = false;
+      let inDayPlans = false;
+      let currentPlan = '';
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index];
+        const trimmed = line.trim();
+        const indent = indentOf(line);
+        if (indent === 0 && trimmed === 'custom:') inCustom = true;
+        else if (inCustom && indent === 0 && trimmed && !trimmed.startsWith('#')) inCustom = false;
+        if (!inCustom) continue;
+        if (indent === 2 && trimmed === 'day_plans:') {
+          inDayPlans = true;
+          continue;
+        }
+        if (inDayPlans && indent <= 2 && trimmed && !trimmed.startsWith('#') && trimmed !== 'day_plans:') {
+          inDayPlans = false;
+          currentPlan = '';
+        }
+        if (!inDayPlans) continue;
+        const plan = trimmed.match(/^([A-Za-z0-9_-]+):\s*$/);
+        if (indent === 4 && plan) {
+          currentPlan = plan[1];
+          continue;
+        }
+        if (currentPlan && selected.has(currentPlan) && indent === 6 && trimmed.startsWith('periods:')) {
+          const existing = (trimmed.match(/\[(.*)\]/) || [,''])[1].split(',').map((item) => yamlLineValue(item)).filter(Boolean);
+          const next = [...new Set([...existing, key])];
+          lines[index] = `      periods: [${next.map((item) => JSON.stringify(item)).join(', ')}]`;
+          selected.delete(currentPlan);
+        }
+      }
+      return lines.join('\n');
+    }
+
+    function timeToMinutes(value) {
+      const match = String(value || '').match(/^(\d{2}):(\d{2})$/);
+      return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+    }
+
+    function renderTimelineBarBlock(period) {
+      if (!period?.start || !period?.end) return '';
+      const start = timeToMinutes(period.start);
+      let end = timeToMinutes(period.end);
+      if (end <= start) end = 1440;
+      const left = Math.max(0, Math.min(100, start / 1440 * 100));
+      const width = Math.max(2, Math.min(100 - left, (end - start) / 1440 * 100));
+      const color = period.push === 'false' ? '#94a3b8' : period.report_mode === 'daily' ? '#5765e8' : '#4f7cff';
+      return `<span class="barBlock" style="left:${left}%;width:${width}%;background:${color}">${escapeHtml(period.name || period.key)}</span>`;
     }
 
     function selectConfigModule(index) {

@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
 from threading import RLock
 from pathlib import Path
 from typing import Any
 
+from .content_extractor import content_from_raw
+from .content_quality import clean_plain_text, normalize_article_summary, parse_metric_count
 from .models import Article, CollectionBatch, Comment, Metric, utc_now
 
 
@@ -113,6 +119,7 @@ class Repository:
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
         self._ensure_migrations()
+        self._mark_stale_jobs_interrupted()
         self.conn.commit()
 
     def close(self) -> None:
@@ -125,6 +132,42 @@ class Repository:
         }
         if "tags" not in source_columns:
             self.conn.execute("ALTER TABLE sources ADD COLUMN tags TEXT DEFAULT '[]'")
+        self.conn.execute(
+            """
+            UPDATE articles
+            SET platform = COALESCE((SELECT name FROM sources s WHERE s.id = articles.source_id), platform),
+                author = CASE
+                    WHEN COALESCE(author, '') = '' THEN COALESCE((SELECT name FROM sources s WHERE s.id = articles.source_id), platform)
+                    ELSE author
+                END,
+                summary = CASE WHEN COALESCE(summary, '') = '' THEN title ELSE summary END
+            WHERE EXISTS (SELECT 1 FROM sources s WHERE s.id = articles.source_id)
+            """
+        )
+        self.conn.execute(
+            """
+            UPDATE metrics
+            SET platform = COALESCE((SELECT platform FROM articles a WHERE a.url = metrics.article_url), platform)
+            WHERE EXISTS (SELECT 1 FROM articles a WHERE a.url = metrics.article_url)
+            """
+        )
+        self.conn.execute(
+            """
+            UPDATE comments
+            SET platform = COALESCE((SELECT platform FROM articles a WHERE a.url = comments.article_url), platform)
+            WHERE EXISTS (SELECT 1 FROM articles a WHERE a.url = comments.article_url)
+            """
+        )
+
+    def _mark_stale_jobs_interrupted(self) -> None:
+        self.conn.execute(
+            """
+            UPDATE crawl_jobs
+            SET status='interrupted', updated_at=?
+            WHERE status='running'
+            """,
+            (utc_now(),),
+        )
 
     def upsert_source(self, source_id: str, name: str, type_: str, platform: str, url: str, tags: list[str] | None = None) -> None:
         with self.lock:
@@ -147,10 +190,17 @@ class Repository:
     def save_batch(self, batch: CollectionBatch) -> int:
         saved = 0
         now = utc_now()
+        summary_metric_by_url: dict[str, int] = {}
         with self.lock:
             for article in batch.articles:
                 if not article.title.strip() or not article.url.strip():
                     continue
+                summary_metric = parse_metric_count(article.summary)
+                if summary_metric:
+                    summary_metric_by_url[article.url] = summary_metric
+                article.content = clean_plain_text(article.content)
+                article.summary = normalize_article_summary(article.title, article.summary) or article.title
+                article.author = article.author or article.platform
                 self.conn.execute(
                     """
                     INSERT INTO articles (
@@ -163,6 +213,7 @@ class Repository:
                         summary=excluded.summary,
                         author=excluded.author,
                         published_at=excluded.published_at,
+                        content_status=excluded.content_status,
                         last_seen_at=excluded.last_seen_at,
                         raw_json=excluded.raw_json
                     """,
@@ -180,6 +231,25 @@ class Repository:
                         now,
                     ),
                 )
+                if article.content:
+                    self.conn.execute(
+                        """
+                        INSERT INTO content_chunks (
+                            article_url, chunk_index, content, token_estimate, created_at
+                        )
+                        VALUES (?, 0, ?, ?, ?)
+                        ON CONFLICT(article_url, chunk_index) DO UPDATE SET
+                            content=excluded.content,
+                            token_estimate=excluded.token_estimate,
+                            created_at=excluded.created_at
+                        """,
+                        (
+                            article.url,
+                            article.content[:12_000],
+                            max(len(article.content) // 4, 1),
+                            now,
+                        ),
+                    )
                 saved += 1
             for comment in batch.comments:
                 if comment.content.strip():
@@ -203,6 +273,9 @@ class Repository:
                         ),
                     )
             for metric in batch.metrics:
+                summary_metric = summary_metric_by_url.get(metric.article_url, 0)
+                if summary_metric and not any((metric.read_count, metric.like_count, metric.comment_count, metric.share_count)):
+                    metric.read_count = summary_metric
                 self.conn.execute(
                     """
                     INSERT INTO metrics (
@@ -252,19 +325,101 @@ class Repository:
             )
             self.conn.commit()
 
-    def latest_articles(self, limit: int = 100) -> list[dict[str, Any]]:
-        rows = self.conn.execute(
+    def latest_articles(self, limit: int = 100, days: int = 15, offset: int = 0, query: str = "") -> list[dict[str, Any]]:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        where = "WHERE datetime(COALESCE(NULLIF(a.published_at, ''), a.last_seen_at)) >= datetime(?)"
+        params: list[Any] = [cutoff]
+        if query.strip():
+            term = f"%{query.strip().lower()}%"
+            where += """
+            AND (
+                lower(COALESCE(a.source_id, '')) LIKE ?
+                OR lower(COALESCE(a.platform, '')) LIKE ?
+                OR lower(COALESCE(a.title, '')) LIKE ?
+                OR lower(COALESCE(a.summary, '')) LIKE ?
+                OR lower(COALESCE(a.author, '')) LIKE ?
+                OR lower(COALESCE(a.matched_keywords, '')) LIKE ?
+                OR lower(COALESCE(a.matched_core_terms, '')) LIKE ?
+                OR lower(COALESCE(a.url, '')) LIKE ?
+                OR EXISTS (
+                    SELECT 1 FROM sources s
+                    WHERE s.id = a.source_id
+                      AND (
+                        lower(COALESCE(s.name, '')) LIKE ?
+                        OR lower(COALESCE(s.tags, '')) LIKE ?
+                      )
+                )
+                OR EXISTS (
+                    SELECT 1 FROM content_chunks cc
+                    WHERE cc.article_url = a.url AND lower(COALESCE(cc.content, '')) LIKE ?
+                )
+            )
             """
-            SELECT a.*,
+            params.extend([term] * 11)
+        params.extend([limit, offset])
+        rows = self.conn.execute(
+            f"""
+            SELECT
+                a.id, a.source_id, a.platform, a.title, a.url, a.summary, a.author,
+                a.published_at, a.sentiment, a.risk_level, a.heat_score,
+                a.matched_keywords, a.matched_core_terms, a.raw_json, a.last_seen_at,
+                COALESCE((
+                    SELECT group_concat(content, char(10) || char(10))
+                    FROM (
+                        SELECT content FROM content_chunks cc
+                        WHERE cc.article_url = a.url
+                        ORDER BY chunk_index
+                    )
+                ), '') AS content,
                 COALESCE((SELECT read_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS read_count,
                 COALESCE((SELECT like_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS like_count,
                 COALESCE((SELECT comment_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS comment_count,
                 COALESCE((SELECT share_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS share_count
             FROM articles a
-            ORDER BY a.last_seen_at DESC
+            {where}
+            ORDER BY datetime(a.last_seen_at) DESC, datetime(COALESCE(NULLIF(a.published_at, ''), a.last_seen_at)) DESC
+            LIMIT ? OFFSET ?
+            """,
+            tuple(params),
+        ).fetchall()
+        values = [dict(row) for row in rows]
+        for row in values:
+            original_summary = str(row.get("summary", ""))
+            summary_metric = parse_metric_count(original_summary)
+            if summary_metric and not any((row.get("read_count"), row.get("like_count"), row.get("comment_count"), row.get("share_count"))):
+                row["read_count"] = summary_metric
+            row["summary"] = normalize_article_summary(str(row.get("title", "")), original_summary)
+            content = clean_plain_text(str(row.get("content", "")))
+            if not content:
+                try:
+                    raw = json.loads(str(row.get("raw_json", "{}") or "{}"))
+                except json.JSONDecodeError:
+                    raw = {}
+                if isinstance(raw, dict):
+                    content = content_from_raw(raw)
+            row["content"] = content
+            if not row["summary"] and content:
+                row["summary"] = content[:360]
+        return values
+
+    def latest_article_signals(self, limit: int = 300, days: int = 15) -> list[dict[str, Any]]:
+        cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+        rows = self.conn.execute(
+            """
+            SELECT
+                a.id, a.source_id, a.platform, a.title, a.url, a.summary,
+                a.published_at, a.sentiment, a.risk_level, a.heat_score,
+                a.matched_keywords, a.matched_core_terms, a.raw_json, a.last_seen_at,
+                COALESCE((SELECT read_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS read_count,
+                COALESCE((SELECT like_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS like_count,
+                COALESCE((SELECT comment_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS comment_count,
+                COALESCE((SELECT share_count FROM metrics m WHERE m.article_url=a.url ORDER BY m.collected_at DESC LIMIT 1), 0) AS share_count
+            FROM articles a
+            WHERE datetime(COALESCE(NULLIF(a.published_at, ''), a.last_seen_at)) >= datetime(?)
+            ORDER BY datetime(a.last_seen_at) DESC, datetime(COALESCE(NULLIF(a.published_at, ''), a.last_seen_at)) DESC
             LIMIT ?
             """,
-            (limit,),
+            (cutoff, limit),
         ).fetchall()
         return [dict(row) for row in rows]
 
@@ -296,7 +451,7 @@ class Repository:
             cur = self.conn.execute(
                 """
                 INSERT INTO crawl_jobs (query, platforms, core_terms, start_date, end_date, status, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     payload.get("query", ""),
@@ -304,12 +459,62 @@ class Repository:
                     json.dumps(payload.get("core_terms", []), ensure_ascii=False),
                     payload.get("start_date", ""),
                     payload.get("end_date", ""),
+                    payload.get("status", "running"),
                     now,
                     now,
                 ),
             )
             self.conn.commit()
             return int(cur.lastrowid)
+
+    def finish_job(self, job_id: int, status: str, result_count: int) -> None:
+        with self.lock:
+            self.conn.execute(
+                """
+                UPDATE crawl_jobs
+                SET status=?, result_count=?, updated_at=?
+                WHERE id=?
+                """,
+                (status, result_count, utc_now(), job_id),
+            )
+            self.conn.commit()
+
+    def latest_jobs(self, limit: int = 10) -> list[dict[str, Any]]:
+        rows = self.conn.execute(
+            """
+            SELECT id, query, platforms, core_terms, start_date, end_date, status, result_count, created_at, updated_at
+            FROM crawl_jobs
+            ORDER BY datetime(created_at) DESC
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def sync_supabase_snapshot(self) -> dict[str, Any]:
+        if os.environ.get("DATABASE_BACKEND", "").lower() != "supabase" or not os.environ.get("SUPABASE_DB_URL"):
+            return {"enabled": False}
+        script = Path(__file__).resolve().parents[2] / "scripts" / "sync_supabase.py"
+        if not script.exists():
+            return {"enabled": True, "ok": False, "error": "sync script missing"}
+        try:
+            result = subprocess.run(
+                [sys.executable, str(script), "--sqlite", str(self.database_path)],
+                cwd=script.parents[1],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+        except Exception as exc:
+            return {"enabled": True, "ok": False, "error": str(exc)}
+        if result.returncode != 0:
+            return {"enabled": True, "ok": False, "error": (result.stderr or result.stdout)[-500:]}
+        counts = {}
+        for line in result.stdout.splitlines():
+            if "=" in line:
+                key, value = line.split("=", 1)
+                counts[key] = int(value) if value.isdigit() else value
+        return {"enabled": True, "ok": True, "counts": counts}
 
     def save_report_run(
         self,

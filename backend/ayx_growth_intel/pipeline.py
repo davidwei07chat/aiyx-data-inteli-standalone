@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from threading import Lock
+
 from ayx_growth_intel.analysis.scorer import score_article
 from ayx_growth_intel.collectors import HotlistCollector, RssCollector, SocialIntelImporter, WebIntelCollector
 from ayx_growth_intel.config import AppConfig, SourceConfig, resolve_path
@@ -11,6 +13,7 @@ class CollectionPipeline:
     def __init__(self, config: AppConfig, repository: Repository):
         self.config = config
         self.repository = repository
+        self.run_lock = Lock()
         self.collectors = {
             "hotlist": HotlistCollector(),
             "rss": RssCollector(),
@@ -18,15 +21,18 @@ class CollectionPipeline:
             "social_intel": SocialIntelImporter(resolve_path(config.social_import_dir)),
         }
 
-    def run_all(self, keywords: list[str] | None = None, core_terms: list[str] | None = None) -> dict:
-        total = 0
-        failures: list[dict] = []
-        for source in self.config.sources:
-            try:
-                total += self.run_source(source, keywords=keywords, core_terms=core_terms)
-            except Exception as exc:
-                failures.append({"source_id": source.id, "error": str(exc)})
-        return {"saved": total, "failures": failures}
+    def run_all(self, keywords: list[str] | None = None, core_terms: list[str] | None = None, job_query: str = "collect/run-all") -> dict:
+        with self.run_lock:
+            job_id = self.repository.create_job({"query": job_query, "status": "running"})
+            total = 0
+            failures: list[dict] = []
+            for source in self.config.sources:
+                try:
+                    total += self.run_source(source, keywords=keywords, core_terms=core_terms)
+                except Exception as exc:
+                    failures.append({"source_id": source.id, "error": str(exc)})
+            self.repository.finish_job(job_id, "partial" if failures else "completed", total)
+            return {"job_id": job_id, "saved": total, "failures": failures, "supabase": self.repository.sync_supabase_snapshot()}
 
     def run_source(
         self,

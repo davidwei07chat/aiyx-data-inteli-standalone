@@ -60,6 +60,16 @@ def load_config(path: str | Path) -> AppConfig:
     web_intel = raw.get("web_intel", {})
     social_intel = raw.get("social_intel", {})
     ai_report = raw.get("ai_report", {})
+    ai = raw.get("ai", {})
+    ai_analysis = raw.get("ai_analysis", {})
+    if not ai_report:
+        ai_report = {
+            "enabled": ai_analysis.get("enabled", False),
+            "api_base": ai.get("api_base", ""),
+            "api_key": ai.get("api_key", ""),
+            "model": ai.get("model", ""),
+            "timeout": ai.get("timeout", 60),
+        }
     all_sources = [SourceConfig(**item) for item in raw.get("sources", [])]
     sources = [source for source in all_sources if source.enabled]
     report_defaults_raw = raw.get("report_defaults", {})
@@ -81,7 +91,7 @@ def load_config(path: str | Path) -> AppConfig:
         web_intel_endpoint=os.environ.get("AYX_WEB_INTEL_ENDPOINT") or web_intel.get("endpoint", "http://localhost:11235"),
         social_import_dir=social_intel.get("import_dir", "data/social-intel"),
         request_interval_seconds=float(app.get("request_interval_seconds", 2.0)),
-        ai_report_enabled=bool(ai_report.get("enabled", False)),
+        ai_report_enabled=bool(ai_report.get("enabled", ai_analysis.get("enabled", False))),
         ai_report_api_base=os.environ.get("AI_BACKEND_API_BASE") or env.get("AI_BACKEND_API_BASE") or os.environ.get("AI_API_BASE") or env.get("AI_API_BASE") or ai_report.get("api_base", "https://api.openai.com/v1"),
         ai_report_api_key=os.environ.get("AI_BACKEND_API_KEY") or env.get("AI_BACKEND_API_KEY") or os.environ.get("AI_API_KEY") or env.get("AI_API_KEY") or ai_report.get("api_key", ""),
         ai_report_model=os.environ.get("AI_BACKEND_MODEL") or env.get("AI_BACKEND_MODEL") or os.environ.get("AI_MODEL") or env.get("AI_MODEL") or ai_report.get("model", "gpt-4.1-mini"),

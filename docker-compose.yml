@@ -11,6 +11,9 @@ services:
     environment:
       AYX_CONFIG: config/sources.yaml
       AYX_HOTLIST_ARCHIVE: /app/legacy/news
+      AYX_AUTO_COLLECT: "true"
+      AYX_AUTO_COLLECT_INTERVAL_SECONDS: "1800"
+      AYX_AUTO_COLLECT_START_DELAY_SECONDS: "60"
       PYTHONPATH: /app/backend
     env_file:
       - ./config/.env
