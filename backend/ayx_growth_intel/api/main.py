@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import secrets
 import time
 import zipfile
 from urllib.parse import quote
@@ -15,7 +16,8 @@ import requests
 import uvicorn
 import yaml
 from fastapi import Body, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from ayx_growth_intel.auth import AuthError, AuthStore
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -46,6 +48,17 @@ CONFIG_FILE_MAP = {
 APP_NAME = "AiYX DATA INTELI"
 COPYRIGHT_HOLDER = "AiYX DATA TECH"
 COPYRIGHT_TEXT = "Copyright © 2026 AiYX DATA TECH. All rights reserved."
+
+
+class AdminSetupRequest(BaseModel):
+    username: str
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 class SearchTaskRequest(BaseModel):
@@ -80,6 +93,8 @@ def create_app(config_path: str | None = None) -> FastAPI:
     config_file = config_path or os.environ.get("AYX_CONFIG", "config/sources.yaml")
     config = load_config(config_file)
     repo = Repository(resolve_path(config.database_path))
+    auth_db_path = os.environ.get("AYX_AUTH_DB_PATH") or str(resolve_path(config.database_path).parent / "auth.db")
+    auth_store = AuthStore(auth_db_path)
     frequency_rules = load_frequency_rules(config_file_path(config_file, "frequency"))
     pipeline = CollectionPipeline(config, repo, frequency_rules)
     report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
@@ -94,14 +109,75 @@ def create_app(config_path: str | None = None) -> FastAPI:
         repo.record_runtime_log("INFO", "runtime", "runtime_reloaded", "运行配置已重载", details={"config": config_file})
 
     app = FastAPI(title=APP_NAME, version="0.1.0")
+    app.state.auth_store = auth_store
     stop_auto_collect = Event()
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=["http://localhost:5179", "http://127.0.0.1:5179"],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def require_admin_session(request: Request, call_next):
+        path = request.url.path
+        if path == "/health" or path.startswith("/api/auth/"):
+            return await call_next(request)
+        scheduler_token = os.environ.get("AYX_SCHEDULER_TOKEN", "")
+        internal_token = request.headers.get("X-Ayx-Scheduler", "")
+        if path == "/collect/run-all" and scheduler_token and secrets.compare_digest(internal_token, scheduler_token):
+            return await call_next(request)
+        admin = auth_store.get_admin(request.cookies.get("ayx_session"))
+        if admin is None:
+            return JSONResponse({"detail": "authentication required"}, status_code=401)
+        request.state.admin = admin
+        return await call_next(request)
+
+    @app.get("/api/auth/status")
+    def auth_status() -> dict[str, bool]:
+        return {"setup_required": auth_store.setup_required()}
+
+    @app.post("/api/auth/setup")
+    def auth_setup(payload: AdminSetupRequest) -> dict[str, Any]:
+        try:
+            admin = auth_store.create_admin(payload.username, payload.email, payload.password)
+        except AuthError as error:
+            raise HTTPException(status_code=400, detail=str(error)) from error
+        return {"success": True, "admin": admin}
+
+    @app.post("/api/auth/login")
+    def auth_login(payload: LoginRequest, request: Request, response: Response) -> dict[str, Any]:
+        if auth_store.setup_required():
+            raise HTTPException(status_code=409, detail="请先完成管理员初始化。")
+        result = auth_store.authenticate(payload.username, payload.password)
+        if result is None:
+            raise HTTPException(status_code=401, detail="账号或密码错误。")
+        token, admin = result
+        forwarded_proto = request.headers.get("x-forwarded-proto", "")
+        response.set_cookie(
+            "ayx_session",
+            token,
+            max_age=12 * 60 * 60,
+            httponly=True,
+            secure=request.url.scheme == "https" or forwarded_proto == "https",
+            samesite="strict",
+            path="/",
+        )
+        return {"success": True, "admin": admin}
+
+    @app.post("/api/auth/logout")
+    def auth_logout(request: Request, response: Response) -> dict[str, bool]:
+        auth_store.revoke(request.cookies.get("ayx_session"))
+        response.delete_cookie("ayx_session", path="/", httponly=True, samesite="strict")
+        return {"success": True}
+
+    @app.get("/api/auth/me")
+    def auth_me(request: Request) -> dict[str, str]:
+        admin = auth_store.get_admin(request.cookies.get("ayx_session"))
+        if admin is None:
+            raise HTTPException(status_code=401, detail="请先登录。")
+        return admin
 
     @app.get("/health")
     def health() -> dict[str, str]:

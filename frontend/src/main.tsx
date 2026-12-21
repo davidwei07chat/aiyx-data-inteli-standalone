@@ -16,17 +16,26 @@ import {
   Globe2,
   Hash,
   Loader2,
+  LockKeyhole,
+  LogIn,
+  LogOut,
+  Mail,
   MessageSquare,
   Newspaper,
   RefreshCw,
   Search,
   Share2,
   SlidersHorizontal,
-  TrendingUp
+  TrendingUp,
+  UserRound
 } from "lucide-react";
 import "./styles/app.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:18088";
+
+function apiFetch(input: RequestInfo | URL, init: RequestInit = {}) {
+  return window.fetch(input, { ...init, credentials: "include" });
+}
 
 type ViewMode = "industry" | "platform" | "frequency_group";
 type RiskFilter = "all" | "high" | "medium" | "low" | "critical";
@@ -250,7 +259,7 @@ const AUTO_REFRESH_MS = 5 * 60 * 1000;
 const ARTICLE_PAGE_SIZE = 50;
 const EVENT_PAGE_SIZE = 10;
 
-function App() {
+function DashboardApp({ username, onLogout }: { username: string; onLogout: () => void }) {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [report, setReport] = useState<DailyReport | null>(null);
   const [runtime, setRuntime] = useState<RuntimeSettings | null>(null);
@@ -287,21 +296,21 @@ function App() {
       articleParams.set("q", searchTerm.trim());
     }
     const [overviewResponse, articleResponse] = await Promise.all([
-      fetch(`${API_BASE}/overview`),
-      fetch(`${API_BASE}/articles?${articleParams.toString()}`)
+      apiFetch(`${API_BASE}/overview`),
+      apiFetch(`${API_BASE}/articles?${articleParams.toString()}`)
     ]);
     setOverview(await overviewResponse.json());
     const nextArticles = await articleResponse.json();
     setArticles(Array.isArray(nextArticles) ? nextArticles : nextArticles.value ?? []);
     try {
-      const hotWordsResponse = await fetch(`${API_BASE}/api/hot-words?limit=500`);
+      const hotWordsResponse = await apiFetch(`${API_BASE}/api/hot-words?limit=500`);
       const nextHotWords = await hotWordsResponse.json();
       setHotWords(Array.isArray(nextHotWords) ? nextHotWords : []);
     } catch {
       setHotWords([]);
     }
     try {
-      const eventResponse = await fetch(`${API_BASE}/events?days=30&limit=100`);
+      const eventResponse = await apiFetch(`${API_BASE}/events?days=30&limit=100`);
       const nextEvents = await eventResponse.json();
       setEvents(Array.isArray(nextEvents) ? nextEvents : []);
     } catch {
@@ -310,7 +319,7 @@ function App() {
   }
 
   async function loadRuntimeSettings() {
-    const response = await fetch(`${API_BASE}/settings/runtime`);
+    const response = await apiFetch(`${API_BASE}/settings/runtime`);
     const settings: RuntimeSettings = await response.json();
     const nextKeywords = settings.report_defaults.keywords.length
       ? settings.report_defaults.keywords.join(",")
@@ -359,7 +368,7 @@ function App() {
     }
     setConfigSaving(true);
     try {
-      const response = await fetch(`${API_BASE}/settings/config`, {
+      const response = await apiFetch(`${API_BASE}/settings/config`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ config: configCenter.config })
@@ -397,7 +406,7 @@ function App() {
     }, 620);
     try {
       if (collectFirst) {
-        const collectResponse = await fetch(`${API_BASE}/collect/run-all`, { method: "POST" });
+        const collectResponse = await apiFetch(`${API_BASE}/collect/run-all`, { method: "POST" });
         const collectResult = await collectResponse.json();
         if (collectResult.failures?.length) {
           setMessage(`部分数据源同步失败：${collectResult.failures.length} 个，请查看后端日志。`);
@@ -406,7 +415,7 @@ function App() {
         }
         await refreshOverview();
       }
-      const response = await fetch(`${API_BASE}/reports/daily`, {
+      const response = await apiFetch(`${API_BASE}/reports/daily`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -552,7 +561,7 @@ function App() {
       if (nextRisk !== "all") params.set("risk", nextRisk);
       if (nextSentiment !== "all") params.set("sentiment", nextSentiment);
       try {
-        const response = await fetch(`${API_BASE}/articles?${params.toString()}`);
+        const response = await apiFetch(`${API_BASE}/articles?${params.toString()}`);
         const nextArticles = await response.json();
         setArticles(Array.isArray(nextArticles) ? nextArticles : nextArticles.value ?? []);
       } catch {
@@ -569,7 +578,7 @@ function App() {
     setRiskFilter("all");
     setSentimentFilter("all");
     try {
-      const response = await fetch(`${API_BASE}/events/${event.id}/evidence`);
+      const response = await apiFetch(`${API_BASE}/events/${event.id}/evidence`);
       if (!response.ok) throw new Error("evidence unavailable");
       const nextArticles = await response.json();
       const evidence = Array.isArray(nextArticles) ? nextArticles : [];
@@ -599,6 +608,11 @@ function App() {
           <button className="ghostButton" onClick={openConfigCenter} title="数据源与标签配置中心">
             <SlidersHorizontal size={17} />
             配置中心
+          </button>
+          <span className="adminIdentity">管理员：{username}</span>
+          <button className="ghostButton" onClick={onLogout} title="退出登录">
+            <LogOut size={17} />
+            退出
           </button>
           <button className="primaryButton" onClick={() => generateReport(true)} disabled={loading}>
             {loading ? <Loader2 size={17} className="spin" /> : <Activity size={17} />}
@@ -742,7 +756,7 @@ function App() {
       <GrowthReportPanel report={report} loading={loading} />
 
       <EventAlertPanel events={events} page={eventPage} onPageChange={setEventPage} activeEventCount={overview?.active_events ?? 0} onOpenEvidence={openEventEvidence} onStatusChange={async (id, status) => {
-        await fetch(`${API_BASE}/events/${id}/status`, {
+        await apiFetch(`${API_BASE}/events/${id}/status`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status })
@@ -1501,6 +1515,137 @@ function progressValue(loading: boolean, activeStep: number, completedSteps: str
     return Math.max(12, ((activeStep + 1) / processSteps.length) * 100);
   }
   return completedSteps.length === processSteps.length ? 100 : 0;
+}
+
+type AuthMode = "checking" | "setup" | "login" | "ready";
+
+type AdminIdentity = { username: string; email: string };
+
+function App() {
+  const [mode, setMode] = useState<AuthMode>("checking");
+  const [admin, setAdmin] = useState<AdminIdentity | null>(null);
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function checkAuth() {
+      try {
+        const statusResponse = await apiFetch(`${API_BASE}/api/auth/status`);
+        const status = await statusResponse.json();
+        if (!active) return;
+        if (status.setup_required) {
+          setMode("setup");
+          return;
+        }
+        const meResponse = await apiFetch(`${API_BASE}/api/auth/me`);
+        if (meResponse.ok) {
+          setAdmin(await meResponse.json());
+          setMode("ready");
+        } else {
+          setMode("login");
+        }
+      } catch {
+        if (active) {
+          setMode("login");
+          setMessage("无法连接服务，请确认后端已经启动后重试。");
+        }
+      }
+    }
+    void checkAuth();
+    return () => { active = false; };
+  }, []);
+
+  async function submitAuth(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    if (mode === "setup" && password !== confirmPassword) {
+      setMessage("两次输入的密码不一致。");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await apiFetch(`${API_BASE}/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mode === "setup" ? { username, email, password } : { username, password })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setMessage(result.detail ?? "请求失败，请检查输入后重试。");
+        return;
+      }
+      if (mode === "setup") {
+        setPassword("");
+        setConfirmPassword("");
+        setMode("login");
+        setMessage("管理员初始化完成，请使用刚创建的账号和密码登录。");
+      } else {
+        setAdmin(result.admin);
+        setMode("ready");
+      }
+    } catch {
+      setMessage("无法连接服务，请稍后重试。");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function logout() {
+    await apiFetch(`${API_BASE}/api/auth/logout`, { method: "POST" }).catch(() => undefined);
+    setAdmin(null);
+    setPassword("");
+    setMode("login");
+    setMessage("已退出登录。");
+  }
+
+  if (mode === "checking") {
+    return <main className="authShell"><div className="authCard authLoading"><Loader2 className="spin" size={24} /><span>正在检查系统状态…</span></div></main>;
+  }
+  if (mode === "ready" && admin) {
+    return <DashboardApp username={admin.username} onLogout={() => void logout()} />;
+  }
+
+  return (
+    <main className="authShell">
+      <section className="authCard">
+        <div className="authMark"><LockKeyhole size={21} /></div>
+        <p className="authEyebrow">AIYX DATA INTELI</p>
+        <h1>{mode === "setup" ? "创建管理员账号" : "管理员登录"}</h1>
+        <p className="authDescription">
+          {mode === "setup" ? "首次使用，请设置管理员信息。初始化完成后将进入登录页面。" : "登录后访问行业情报与系统配置。"}
+        </p>
+        <form className="authForm" onSubmit={(event) => void submitAuth(event)}>
+          <label>
+            <span>管理员账号</span>
+            <div className="authInput"><UserRound size={17} /><input autoComplete="username" required minLength={3} maxLength={64} value={username} onChange={(event) => setUsername(event.target.value)} placeholder="3-64位字母、数字或 . _ -" /></div>
+          </label>
+          {mode === "setup" && <label>
+            <span>管理员邮箱</span>
+            <div className="authInput"><Mail size={17} /><input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@example.com" /></div>
+          </label>}
+          <label>
+            <span>密码</span>
+            <div className="authInput"><LockKeyhole size={17} /><input type="password" autoComplete={mode === "setup" ? "new-password" : "current-password"} required minLength={mode === "setup" ? 10 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={mode === "setup" ? "至少10位，包含字母和数字" : "请输入管理员密码"} /></div>
+          </label>
+          {mode === "setup" && <label>
+            <span>确认密码</span>
+            <div className="authInput"><LockKeyhole size={17} /><input type="password" autoComplete="new-password" required minLength={10} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="再次输入管理员密码" /></div>
+          </label>}
+          {message && <p className="authMessage" role="alert">{message}</p>}
+          <button className="primaryButton authSubmit" type="submit" disabled={submitting}>
+            {submitting ? <Loader2 size={17} className="spin" /> : mode === "setup" ? <CheckCircle2 size={17} /> : <LogIn size={17} />}
+            {submitting ? "请稍候…" : mode === "setup" ? "完成初始化" : "登录"}
+          </button>
+        </form>
+        {mode === "setup" && <p className="authHint">密码至少10位，并且必须同时包含英文字母和数字。</p>}
+      </section>
+    </main>
+  );
 }
 
 createRoot(document.getElementById("root")!).render(<App />);

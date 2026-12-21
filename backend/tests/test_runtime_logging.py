@@ -2,11 +2,12 @@ import time
 
 import requests
 import yaml
-from fastapi.testclient import TestClient
+from auth_test_utils import authenticated_client
 
 from ayx_growth_intel.api.main import create_app
 from ayx_growth_intel.runtime_logging import classify_collection_error, error_details
 from ayx_growth_intel.storage import Repository
+from auth_test_utils import authenticated_client
 
 
 def test_tls_eof_is_classified_as_network_tls_error() -> None:
@@ -42,8 +43,10 @@ def test_runtime_logs_api_returns_records(tmp_path) -> None:
     repo = Repository(tmp_path / "test.db")
     repo.record_runtime_log("WARNING", "collection", "job_completed", "partial", details={"failures": 1})
 
-    response = TestClient(create_app(str(test_config))).get("/api/runtime-logs?level=WARNING")
+    response = authenticated_client(create_app(str(test_config))).get("/api/runtime-logs?level=WARNING")
 
     assert response.status_code == 200
     assert response.json()[0]["event"] == "job_completed"
     assert response.json()[0]["details"] == {"failures": 1}
+
+

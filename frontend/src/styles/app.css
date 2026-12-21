@@ -55,6 +55,139 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+.authShell {
+  align-items: center;
+  background: radial-gradient(circle at 50% 0%, rgba(31, 107, 255, 0.1), transparent 40%), var(--canvas);
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.authCard {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(13, 28, 50, 0.1);
+  display: grid;
+  gap: 15px;
+  max-width: 440px;
+  padding: 34px;
+  width: 100%;
+}
+
+.authLoading {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  min-height: 112px;
+}
+
+.authMark {
+  align-items: center;
+  background: #edf4ff;
+  border-radius: 12px;
+  color: var(--brand);
+  display: flex;
+  height: 46px;
+  justify-content: center;
+  width: 46px;
+}
+
+.authEyebrow {
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.authCard h1 {
+  font-size: 26px;
+  margin: 0;
+}
+
+.authDescription,
+.authHint {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: -5px 0 0;
+}
+
+.authForm {
+  display: grid;
+  gap: 15px;
+  margin-top: 4px;
+}
+
+.authForm label {
+  display: grid;
+  gap: 7px;
+}
+
+.authForm label > span {
+  color: var(--brand-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.authInput {
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--muted);
+  display: flex;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.authInput:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(31, 107, 255, 0.12);
+}
+
+.authInput input {
+  background: transparent;
+  border: 0;
+  min-width: 0;
+  outline: 0;
+  width: 100%;
+}
+
+.authInput input:focus-visible {
+  outline: 0;
+}
+
+.authMessage {
+  background: #fff4ef;
+  border: 1px solid #ffd6c9;
+  border-radius: 8px;
+  color: #9a3412;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.authSubmit {
+  width: 100%;
+}
+
+.authHint {
+  background: #f5f8fc;
+  border-radius: 8px;
+  margin: 0;
+  padding: 10px 12px;
+}
+
+.adminIdentity {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .radarShell {
   display: grid;
   gap: 18px;

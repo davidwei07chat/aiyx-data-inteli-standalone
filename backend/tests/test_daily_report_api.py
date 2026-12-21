@@ -1,10 +1,11 @@
 import yaml
-from fastapi.testclient import TestClient
+from auth_test_utils import authenticated_client
 
 from ayx_growth_intel.analysis.report_generator import GrowthIntelReport, compact_report_for_model, make_strict_json_schema
 from ayx_growth_intel.api.main import article_hot_word_heat, build_hot_words, create_app
 from ayx_growth_intel.models import Article, CollectionBatch
 from ayx_growth_intel.storage import Repository
+from auth_test_utils import authenticated_client
 
 
 def test_daily_report_falls_back_without_ai_key(tmp_path, monkeypatch):
@@ -14,7 +15,7 @@ def test_daily_report_falls_back_without_ai_key(tmp_path, monkeypatch):
     config["ai_report"]["api_key"] = ""
     test_config = tmp_path / "sources.yaml"
     test_config.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    client = TestClient(create_app(str(test_config)))
+    client = authenticated_client(create_app(str(test_config)))
     response = client.post(
         "/reports/daily",
         json={
@@ -136,7 +137,7 @@ def test_hot_words_endpoint_uses_lightweight_signals(tmp_path, monkeypatch):
         ],
     )
 
-    response = TestClient(create_app(str(test_config))).get("/api/hot-words?limit=9999&days=999")
+    response = authenticated_client(create_app(str(test_config))).get("/api/hot-words?limit=9999&days=999")
 
     assert response.status_code == 200
     assert response.json()[0]["heat"] == 100
@@ -155,7 +156,7 @@ def test_frequency_save_reanalyzes_existing_articles_and_exposes_groups(tmp_path
         url="https://example.com/pet-frequency",
     )
     repo.save_batch(CollectionBatch(articles=[article]))
-    client = TestClient(create_app(str(test_config)))
+    client = authenticated_client(create_app(str(test_config)))
     frequency = """
 [WORD_GROUPS]
 [宠物消费-品牌竞品]
@@ -189,7 +190,7 @@ def test_daily_report_uses_two_day_window(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Repository, "latest_articles", latest_articles)
 
-    response = TestClient(create_app(str(test_config))).post("/reports/daily", json={"limit": 350})
+    response = authenticated_client(create_app(str(test_config))).post("/reports/daily", json={"limit": 350})
 
     assert response.status_code == 200
     assert calls[0]["limit"] == 350
@@ -304,3 +305,5 @@ def test_article_filters_can_use_the_full_library(tmp_path):
 
     assert [item["url"] for item in repo.latest_articles(days=0, risk_level="high")] == [article.url]
     assert [item["url"] for item in repo.latest_articles(days=0, sentiment="negative")] == [article.url]
+
+

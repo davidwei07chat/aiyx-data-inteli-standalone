@@ -1,12 +1,10 @@
 ﻿{$APP_DOMAIN} {
     encode zstd gzip
 
-    basic_auth {
-        {$APP_ADMIN_USER} {$APP_ADMIN_PASSWORD_HASH}
-    }
-
     handle_path /api/* {
-        reverse_proxy backend:8088
+        reverse_proxy backend:8088 {
+            header_up -X-Ayx-Scheduler
+        }
     }
 
     root * /srv

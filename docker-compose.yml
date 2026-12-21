@@ -33,13 +33,14 @@ services:
     environment:
       AYX_CONFIG: config/sources.yaml
       AYX_WEB_INTEL_ENDPOINT: http://crawler:11235
+      AYX_AUTH_DB_PATH: /app/data/auth.db
+      AYX_SCHEDULER_TOKEN: ${AYX_SCHEDULER_TOKEN:-internal-scheduler-token}
       PYTHONPATH: /app/backend
     expose:
       - "8088"
     volumes:
       - aiyx_data_inteli_data:/app/data
       - ./config:/app/config
-      - ./.env:/app/config/.env:ro
       - ./data/social-intel:/app/data/social-intel
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)"]
@@ -81,12 +82,14 @@ services:
     image: curlimages/curl:8.15.0
     env_file:
       - ./.env
+    environment:
+      AYX_SCHEDULER_TOKEN: ${AYX_SCHEDULER_TOKEN:-internal-scheduler-token}
     command:
       - /bin/sh
       - -ec
       - |
         while true; do
-          curl --fail --silent --show-error --request POST http://backend:8088/collect/run-all || true
+          curl --fail --silent --show-error --header "X-Ayx-Scheduler: $${AYX_SCHEDULER_TOKEN}" --request POST http://backend:8088/collect/run-all || true
           sleep "$${COLLECT_INTERVAL_SECONDS:-3600}"
         done
     depends_on:
