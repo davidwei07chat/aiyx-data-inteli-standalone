@@ -1,6 +1,14 @@
 ﻿{$APP_DOMAIN} {
     encode zstd gzip
 
+    redir /admin /admin/ 308
+
+    handle_path /admin/* {
+        reverse_proxy backend:8088 {
+            header_up -X-Ayx-Scheduler
+        }
+    }
+
     handle_path /api/* {
         reverse_proxy backend:8088 {
             header_up -X-Ayx-Scheduler

@@ -48,7 +48,7 @@ def render_backend_config_center() -> str:
         <button class="green" onclick="saveActive()">保存配置</button>
         <button class="orange" onclick="saveAndRun()">SAVE & RUN</button>
         <button class="green" onclick="openFullLogViewer()">运行日志</button>
-        <button class="ghost" onclick="location.href='http://127.0.0.1:15179/'">返回前端</button>
+        <button class="ghost" onclick="location.href='/'">返回前端</button>
       </div>
     </header>
 
@@ -220,7 +220,7 @@ def render_backend_config_center() -> str:
       {index: 11, section: '11.', title: '高级设置', note: '控制调试、版本检查、请求间隔、权重和批量发送参数。', fields: [['调试模式','debug','bool'], ['版本检查URL','version_check_url','text'], ['请求间隔','request_interval','number'], ['RSS超时','timeout','number'], ['排名权重','rank','number'], ['频率权重','frequency','number'], ['热度权重','hotness','number'], ['批量间隔','batch_send_interval','number']]}
     ];
     async function requestJson(url, options) {
-      const response = await fetch(url, options);
+      const response = await fetch(`/api${url}`, options);
       if (!response.ok) throw new Error(await response.text());
       return response.json();
     }
@@ -1773,7 +1773,7 @@ def render_backend_config_center() -> str:
     async function downloadFullLogs() {
       const date = $('logDateSelector').value;
       try {
-        const response = await fetch(`/api/logs/download?date=${encodeURIComponent(date)}`);
+        const response = await fetch(`/api/api/logs/download?date=${encodeURIComponent(date)}`);
         if (response.ok) {
           const blob = await response.blob();
           const url = window.URL.createObjectURL(blob);
