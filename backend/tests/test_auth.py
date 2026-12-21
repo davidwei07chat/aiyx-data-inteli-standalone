@@ -66,6 +66,10 @@ def test_auth_api_initialization_login_and_protected_routes(tmp_path, monkeypatc
     assert client.get("/api/auth/me").json()["username"] == "owner"
     assert client.get("/overview").status_code == 200
     assert anonymous.post("/collect/run-all").status_code == 401
+    missing = client.get("/route-that-does-not-exist")
+    assert missing.status_code == 404
+    logs = client.get("/api/runtime-logs?level=WARNING").json()
+    assert any(log["details"].get("path") == "/route-that-does-not-exist" for log in logs)
 
     client.post("/api/auth/logout")
     assert client.get("/overview").status_code == 401

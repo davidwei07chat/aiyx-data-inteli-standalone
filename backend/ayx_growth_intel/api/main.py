@@ -134,6 +134,23 @@ def create_app(config_path: str | None = None) -> FastAPI:
         request.state.admin = admin
         return await call_next(request)
 
+    @app.middleware("http")
+    async def log_api_requests(request: Request, call_next):
+        started_at = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            details = {"method": request.method, "path": request.url.path, "error_type": type(exc).__name__}
+            repo.record_runtime_log("ERROR", "api", "request_failed", str(exc), details=details)
+            logger.exception("request_failed details=%s", details)
+            raise
+        if response.status_code >= 400:
+            repo.record_runtime_log(
+                "WARNING", "api", "request_completed", f"HTTP {response.status_code}",
+                details={"method": request.method, "path": request.url.path, "duration_ms": round((time.perf_counter() - started_at) * 1000)},
+            )
+        return response
+
     @app.get("/api/auth/status")
     def auth_status() -> dict[str, bool]:
         return {"setup_required": auth_store.setup_required()}
@@ -1129,22 +1146,6 @@ def article_hot_word_heat(row: dict[str, Any]) -> float:
         + float(row.get("share_count") or 0) * 0.8
     )
 
-    @app.middleware("http")
-    async def log_api_requests(request: Request, call_next):
-        started_at = time.perf_counter()
-        try:
-            response = await call_next(request)
-        except Exception as exc:
-            details = {"method": request.method, "path": request.url.path, "error_type": type(exc).__name__}
-            repo.record_runtime_log("ERROR", "api", "request_failed", str(exc), details=details)
-            logger.exception("request_failed details=%s", details)
-            raise
-        if response.status_code >= 400:
-            repo.record_runtime_log(
-                "WARNING", "api", "request_completed", f"HTTP {response.status_code}",
-                details={"method": request.method, "path": request.url.path, "duration_ms": round((time.perf_counter() - started_at) * 1000)},
-            )
-        return response
     if engagement <= 0:
         engagement = parse_heat_text(row.get("summary")) or raw_json_heat(row.get("raw_json"))
     return max(engagement, 1.0)

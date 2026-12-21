@@ -1,13 +1,18 @@
 import time
 
+import pytest
 import requests
 import yaml
-from auth_test_utils import authenticated_client
 
 from ayx_growth_intel.api.main import create_app
 from ayx_growth_intel.runtime_logging import classify_collection_error, error_details
 from ayx_growth_intel.storage import Repository
 from auth_test_utils import authenticated_client
+
+
+@pytest.fixture(autouse=True)
+def isolate_auth_database(tmp_path, monkeypatch):
+    monkeypatch.setenv("AYX_AUTH_DB_PATH", str(tmp_path / "auth.db"))
 
 
 def test_tls_eof_is_classified_as_network_tls_error() -> None:

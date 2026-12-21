@@ -1,11 +1,18 @@
+from datetime import datetime
+
+import pytest
 import yaml
-from auth_test_utils import authenticated_client
 
 from ayx_growth_intel.analysis.report_generator import GrowthIntelReport, compact_report_for_model, make_strict_json_schema
 from ayx_growth_intel.api.main import article_hot_word_heat, build_hot_words, create_app
 from ayx_growth_intel.models import Article, CollectionBatch
 from ayx_growth_intel.storage import Repository
 from auth_test_utils import authenticated_client
+
+
+@pytest.fixture(autouse=True)
+def isolate_auth_database(tmp_path, monkeypatch):
+    monkeypatch.setenv("AYX_AUTH_DB_PATH", str(tmp_path / "auth.db"))
 
 
 def test_daily_report_falls_back_without_ai_key(tmp_path, monkeypatch):
@@ -225,7 +232,7 @@ def test_event_index_and_status_survive_refresh(tmp_path):
         title="某餐饮品牌食品安全投诉持续发酵",
         url="https://example.com/event-a",
         summary="消费者集中投诉，品牌正在回应。",
-        published_at="2026-08-12T09:30:00+08:00",
+        published_at=datetime.now().astimezone().isoformat(),
     )
     repo.save_batch(CollectionBatch(articles=[article]))
     repo.update_article_analysis(article.url, "negative", "high", 68, ["餐饮"], ["投诉"])
@@ -249,7 +256,7 @@ def test_event_does_not_treat_a_source_fallback_as_publisher(tmp_path):
         platform="新闻",
         title="某餐饮品牌服务投诉",
         url="https://example.com/event-no-author",
-        published_at="2026-08-12T09:30:00+08:00",
+        published_at=datetime.now().astimezone().isoformat(),
     )
     repo.save_batch(CollectionBatch(articles=[article]))
     repo.update_article_analysis(article.url, "negative", "high", 68, ["餐饮"], ["投诉"])
@@ -264,7 +271,7 @@ def test_event_summary_only_counts_events_with_traceable_evidence(tmp_path):
         platform="新闻",
         title="某品牌收到集中投诉",
         url="https://example.com/event-summary",
-        published_at="2026-08-12T09:30:00+08:00",
+        published_at=datetime.now().astimezone().isoformat(),
     )
     repo.save_batch(CollectionBatch(articles=[article]))
     repo.update_article_analysis(article.url, "negative", "high", 68, ["品牌"], ["投诉"])
@@ -280,7 +287,7 @@ def test_event_trend_and_evidence_use_only_source_records(tmp_path):
         platform="新闻",
         title="某品牌收到集中投诉",
         url="https://example.com/event-evidence",
-        published_at="2026-08-12T09:30:00+08:00",
+        published_at=datetime.now().astimezone().isoformat(),
     )
     repo.save_batch(CollectionBatch(articles=[article]))
     repo.update_article_analysis(article.url, "negative", "high", 68, ["品牌"], ["投诉"])
