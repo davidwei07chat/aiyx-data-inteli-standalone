@@ -4,23 +4,18 @@
 
 ## 快速部署：服务器 IP + 15179 端口
 
-默认部署模式不要求域名，启动后通过下面的地址访问：
+默认部署不要求域名，启动后通过 `http://服务器IP:15179` 访问。
 
-```text
-http://服务器IP:15179
-```
-
-### 1. 服务器准备
+### 服务器准备
 
 - Linux 服务器，建议 Ubuntu 22.04/24.04
-- Docker Engine
-- Docker Compose Plugin，可执行 `docker compose`
+- Docker Engine 和 Docker Compose Plugin（支持 `docker compose`）
 - 防火墙放行 TCP `15179`
-- 可用的 AI API Key
+- 可选：AI 服务 API Key；不配置时仍可使用非 AI 的基础功能
 
-宿主机不需要单独安装 Python、Node.js、Nginx 或 Playwright，相关依赖会在 Docker 构建阶段安装。
+宿主机不需要单独安装 Python、Node.js、Nginx 或 Playwright，相关依赖在 Docker 构建阶段安装。
 
-### 2. 克隆并配置
+### 克隆并启动
 
 ```bash
 git clone https://github.com/davidwei07chat/aiyx-data-inteli-standalone.git
@@ -28,49 +23,33 @@ cd aiyx-data-inteli-standalone
 cp .env.example .env
 ```
 
-编辑 `.env`，至少填写：
+如需 AI 报告，在 `.env` 中填写 `AI_API_KEY`，并按需调整 `AI_API_BASE`、`AI_MODEL`。管理员账号不需要写入 `.env`，也不需要生成 Caddy 密码哈希。
 
-```env
-APP_DOMAIN=:80
-APP_HTTP_PORT=15179
-APP_ADMIN_USER=admin
-APP_ADMIN_PASSWORD_HASH=你的Caddy密码哈希
-AI_API_KEY=你的AI接口密钥
-AI_API_BASE=https://api.openai.com/v1
-AI_MODEL=gpt-4.1-mini
-```
-
-生成管理密码哈希：
-
-```bash
-docker run --rm caddy:2.10.2-alpine \
-  caddy hash-password --plaintext '你的管理密码'
-```
-
-将哈希写入 `.env` 前，把其中每个 `$` 替换为 `$$`。
-
-### 3. 启动
+启动服务：
 
 ```bash
 docker compose up -d --build
 docker compose ps
 ```
 
-浏览器访问：
-
-```text
-http://服务器IP:15179
-```
+浏览器访问 `http://服务器IP:15179`。**首次访问**会进入管理员初始化页面，输入管理员账号、邮箱和密码；密码至少 10 位，且必须同时包含英文字母和数字。提交完成后页面会要求用刚创建的管理员账号和密码登录。以后访问直接进入登录页。初始化信息保存在持久化数据卷中，容器重启或重新构建不会要求再次初始化。
 
 服务器本机也可以访问 `http://127.0.0.1:15179`。
 
-## 持久化
+### 管理员账户说明
 
-默认 Compose 会持久化以下内容：
+- 首次管理员只能初始化一次；初始化接口不会开放创建第二个管理员的入口。
+- 密码使用带随机盐的 PBKDF2 哈希保存，不以明文写入数据库。
+- 登录使用 HttpOnly 会话 Cookie；退出或会话过期后需重新登录。
+- 管理员数据库与业务数据位于同一个持久化 Docker 数据卷。请备份数据卷；删除数据卷会同时删除管理员账户和业务数据。
 
-- 业务数据库和运行数据：`aiyx_data_inteli_data`
-- Caddy 数据和配置：`aiyx_data_inteli_caddy_data`、`aiyx_data_inteli_caddy_config`
-- 项目配置：服务器目录下的 `config/`
+## 持久化与备份
+
+默认 Compose 持久化业务数据库、运行数据和管理员认证数据：
+
+- 应用数据卷：`aiyx_data_inteli_data`
+- Caddy 数据和配置卷：`aiyx_data_inteli_caddy_data`、`aiyx_data_inteli_caddy_config`
+- 项目配置目录：服务器目录下的 `config/`
 - 社媒 JSON 导入目录：`data/social-intel/`
 
 停止服务不会删除数据：
@@ -79,7 +58,7 @@ http://服务器IP:15179
 docker compose down
 ```
 
-备份业务数据：
+备份应用数据卷：
 
 ```bash
 docker run --rm \
@@ -88,22 +67,17 @@ docker run --rm \
   alpine tar czf /backup/aiyx-data-$(date +%F).tgz -C /data .
 ```
 
+不要运行 `docker compose down -v`，除非确认要删除持久化数据。
+
 ## 域名 HTTPS 模式
 
-如果需要正式公网 HTTPS 访问，将 `.env` 改为：
-
-```env
-APP_DOMAIN=intel.example.com
-ACME_EMAIL=admin@example.com
-```
-
-然后使用：
+如需正式域名 HTTPS，将 `.env` 中 `APP_DOMAIN` 设置为域名，例如 `intel.example.com`，并填写 `ACME_EMAIL`，然后执行：
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-域名的 A/AAAA 记录必须已解析到服务器，防火墙需要放行 TCP `80` 和 `443`。
+域名 A/AAAA 记录需解析到服务器，防火墙需放行 TCP `80` 和 `443`。Caddy 会自动申请和续期证书。首次管理员初始化流程与 IP 模式相同。
 
 ## 日常运维
 
@@ -114,4 +88,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-不要将 `.env`、`config/.env` 或任何真实 API Key 提交到 Git。
+不要将 `.env`、`config/.env`、数据库、日志或真实 API Key 提交到 Git。
