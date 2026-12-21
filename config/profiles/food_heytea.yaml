@@ -1,0 +1,434 @@
+# 喜茶品牌库配置 | Heytea Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:15
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: food_heytea
+  name: 喜茶
+  name_en: Heytea
+  industry: 餐饮连锁
+  industry_en: Restaurant Chain
+  tier: 新茶饮头部品牌
+  tier_en: Leading New Tea Brand
+
+  description: |
+    喜茶（Heytea）是中国领先的新式茶饮品牌，成立于2012年，
+    以"灵感之茶"为品牌理念，主打高品质现制茶饮。
+    全国拥有800+门店，以产品创新和年轻化营销著称。
+
+  target_customer: |
+    新茶饮品牌、快餐连锁、区域餐饮品牌、
+    品牌增长团队、餐饮代理商
+
+  demo_purpose: |
+    展示系统在新茶饮品牌的监控能力：
+    - 新品上市反馈追踪
+    - 门店扩张口碑监控
+    - 年轻用户偏好分析
+    - 联名营销效果评估
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 喜茶
+    - Heytea
+    - heytea
+    - 喜茶官方
+    - 喜茶门店
+    - 喜茶GO小程序
+
+  # 产品线关键词
+  products:
+    - 喜茶多肉葡萄
+    - 喜茶芝芝
+    - 喜茶多肉系列
+    - 喜茶纯茶
+    - 喜茶奶茶
+    - 喜茶水果茶
+    - 喜茶冰淇淋
+    - 喜茶面包
+    - 喜茶瓶装
+
+  # 新品关键词
+  new_products:
+    - 喜茶新品
+    - 喜茶季节限定
+    - 喜茶联名
+    - 喜茶跨界
+
+  # 口味关键词
+  taste:
+    - 喜茶甜度
+    - 喜茶冰度
+    - 喜茶口感
+    - 喜茶味道
+    - 喜茶好喝吗
+    - 喜茶推荐
+
+  # 价格关键词
+  price:
+    - 喜茶价格
+    - 喜茶降价
+    - 喜茶人均
+    - 喜茶贵不贵
+    - 喜茶性价比
+    - 喜茶优惠
+
+  # 门店体验关键词
+  store_experience:
+    - 喜茶排队
+    - 喜茶等待时间
+    - 喜茶服务
+    - 喜茶环境
+    - 喜茶外卖
+    - 喜茶取餐
+
+  # 用户场景关键词
+  scenarios:
+    - 喜茶怎么样
+    - 喜茶值得买吗
+    - 喜茶测评
+    - 喜茶攻略
+    - 喜茶踩雷
+    - 喜茶必点
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: nayuki
+    name: 奈雪的茶
+    name_en: Nayuki
+    tier: 新茶饮头部品牌
+    monitor_level: 极高
+    keywords:
+      - 奈雪的茶
+      - 奈雪
+      - Nayuki
+      - 奈雪霸气
+
+  - id: chagee
+    name: 茶颜悦色
+    name_en: Chagee
+    tier: 区域新茶饮品牌
+    monitor_level: 高
+    keywords:
+      - 茶颜悦色
+      - 茶颜
+
+  - id: lelecha
+    name: 乐乐茶
+    name_en: Lelecha
+    tier: 新茶饮品牌
+    monitor_level: 中
+    keywords:
+      - 乐乐茶
+
+  - id: luckin
+    name: 瑞幸咖啡
+    name_en: Luckin Coffee
+    tier: 咖啡连锁（跨界竞争）
+    monitor_level: 中
+    keywords:
+      - 瑞幸
+      - Luckin
+      - 瑞幸生椰拿铁
+
+  - id: coco
+    name: CoCo都可
+    name_en: CoCo
+    tier: 传统奶茶品牌
+    monitor_level: 低
+    keywords:
+      - CoCo
+      - 都可
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 食品安全风险
+  food_safety:
+    - 食品安全
+    - 不卫生
+    - 有异物
+    - 头发
+    - 虫子
+    - 变质
+    - 过期
+    - 拉肚子
+
+  # 产品质量
+  product_quality:
+    - 难喝
+    - 不好喝
+    - 不新鲜
+    - 水果不新鲜
+    - 奶油不好
+    - 太甜
+    - 太淡
+    - 没味道
+    - 翻车
+
+  # 服务投诉
+  service_complaint:
+    - 服务态度差
+    - 店员不耐烦
+    - 出餐慢
+    - 等太久
+    - 做错了
+    - 漏单
+    - 外卖撒了
+
+  # 价格争议
+  price_dispute:
+    - 太贵
+    - 不值
+    - 性价比低
+    - 涨价
+    - 价格虚高
+
+  # 门店问题
+  store_issue:
+    - 排队太久
+    - 环境差
+    - 座位少
+    - 不干净
+    - 厕所脏
+
+  # 营销问题
+  marketing_issue:
+    - 虚假宣传
+    - 照骗
+    - 实物不符
+    - 过度营销
+    - 饥饿营销
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 新品反馈监控（核心维度）
+  new_product_feedback:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 新品声量
+      - 新品好评率
+      - 新品复购意愿
+      - 新品vs经典款对比
+
+  # 口味偏好分析
+  taste_preference:
+    enabled: true
+    priority: 高
+    metrics:
+      - 口味好评Top10
+      - 口味差评Top10
+      - 甜度冰度偏好
+      - 季节性偏好变化
+
+  # 门店体验监控
+  store_experience:
+    enabled: true
+    priority: 高
+    metrics:
+      - 等待时间反馈
+      - 服务评价
+      - 环境评价
+      - 外卖体验
+
+  # 价格感知监控
+  price_perception:
+    enabled: true
+    priority: 高
+    metrics:
+      - 价格讨论量
+      - 降价效果
+      - 性价比评价
+      - 优惠活动反馈
+
+  # 年轻用户偏好
+  youth_preference:
+    enabled: true
+    priority: 高
+    metrics:
+      - 打卡动机
+      - 社交分享率
+      - 联名产品偏好
+      - 颜值评价
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 喜茶vs奈雪对比
+      - 喜茶vs瑞幸跨界竞争
+      - 用户选择理由
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 食品安全事件
+      - 新品翻车
+      - 负面扩散速度
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 点评平台
+  review_platforms:
+    - platform: 大众点评
+      enabled: true
+      priority: 高
+
+    - platform: 美团
+      enabled: true
+      priority: 高
+
+  # 社交媒体平台（核心数据源）
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 极高
+      note: 年轻用户打卡主战场
+
+    - platform: 抖音
+      enabled: true
+      priority: 极高
+      note: 新品种草和测评
+
+    - platform: 微博
+      enabled: true
+      priority: 高
+      note: 品牌事件和热点讨论
+
+    - platform: B站
+      enabled: true
+      priority: 中
+      note: 测评视频
+
+  # 新闻媒体
+  news_media:
+    - platform: 红餐网
+      enabled: true
+      rss_feed: true
+
+    - platform: CBNData餐饮
+      enabled: true
+      rss_feed: true
+
+    - platform: 36氪
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 新品反馈
+      - 重点风险
+      - 竞品动态
+
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 新品上市复盘
+      - 口味偏好分析
+      - 门店体验反馈
+      - 竞品对标
+      - 年轻用户洞察
+      - 行动建议
+
+  # 新品专项报告
+  new_product_report:
+    enabled: true
+    trigger: 新品上市
+    sections:
+      - 新品首日反馈
+      - 新品7日追踪
+      - 用户评价聚类
+      - 改进建议
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 2800
+
+  demo_scenarios:
+    - title: 新品"多肉芒芒"上市7天反馈追踪
+      type: 新品监控示范
+      data_points: 450+
+
+    - title: 降价策略后用户态度变化
+      type: 价格感知示范
+      data_points: 400+
+
+    - title: 年轻用户选择喜茶的真实理由
+      type: 用户分析示范
+      data_points: 350+
+
+    - title: 喜茶vs奈雪产品力对比
+      type: 竞品对标示范
+      data_points: 300+
+
+# ============================================================
+# 新品监控配置 | New Product Monitoring Config
+# ============================================================
+new_product_monitoring:
+  enabled: true
+  tracking_period: 30天
+
+  key_metrics:
+    - 首日声量
+    - 7日复购讨论
+    - 好评率趋势
+    - 差评主题聚类
+    - 与经典款对比
+    - 是否进入常驻菜单讨论
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 120
+    min_sources: 3
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 60
+    min_sources: 2
+
+  low_confidence:
+    min_sample_size: 25
+    min_sources: 1
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:15"
+    author: Claude
+    changes: 初始创建喜茶品牌库配置

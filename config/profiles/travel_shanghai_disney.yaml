@@ -1,0 +1,462 @@
+# 上海迪士尼品牌库配置 | Shanghai Disney Resort Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:20
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: travel_shanghai_disney
+  name: 上海迪士尼度假区
+  name_en: Shanghai Disney Resort
+  industry: 文旅景区
+  industry_en: Tourism & Attractions
+  tier: 国际顶流景区
+  tier_en: International Top-tier Destination
+
+  description: |
+    上海迪士尼度假区（Shanghai Disney Resort）于2016年开业，
+    是中国内地首座迪士尼主题乐园，包括主题乐园、度假酒店、
+    迪士尼小镇等。以国际化运营标准和IP体验著称。
+
+  target_customer: |
+    主题公园运营方、商业景区、度假区管理、
+    文旅目的地营销团队、景区运营团队
+
+  demo_purpose: |
+    展示系统在顶流景区的监控能力：
+    - 节假日客流体验追踪
+    - 票价争议监控
+    - 排队体验优化建议
+    - IP活动效果评估
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 上海迪士尼
+    - 迪士尼
+    - 迪士尼乐园
+    - Shanghai Disney
+    - 迪士尼度假区
+    - 上海迪士尼官方
+
+  # 游玩项目关键词
+  attractions:
+    - 迪士尼城堡
+    - 飞越地平线
+    - 创极速光轮
+    - 加勒比海盗
+    - 七个小矮人矿山车
+    - 小飞侠天空奇遇
+    - 雷鸣山漂流
+    - 迪士尼烟花
+    - 迪士尼花车巡游
+
+  # 票务关键词
+  ticketing:
+    - 迪士尼门票
+    - 迪士尼票价
+    - 迪士尼早享卡
+    - 迪士尼尊享卡
+    - 迪士尼快速通行证
+    - 迪士尼年卡
+
+  # 体验关键词
+  experience:
+    - 迪士尼排队
+    - 迪士尼等待时间
+    - 迪士尼人多
+    - 迪士尼攻略
+    - 迪士尼游玩路线
+    - 迪士尼一日游
+    - 迪士尼二日游
+
+  # 服务设施关键词
+  facilities:
+    - 迪士尼酒店
+    - 迪士尼餐厅
+    - 迪士尼小镇
+    - 迪士尼商店
+    - 迪士尼停车
+    - 迪士尼交通
+    - 迪士尼厕所
+    - 迪士尼寄存
+
+  # 节假日关键词
+  holidays:
+    - 迪士尼春节
+    - 迪士尼国庆
+    - 迪士尼暑假
+    - 迪士尼周末
+    - 迪士尼万圣节
+    - 迪士尼圣诞节
+
+  # 用户场景关键词
+  scenarios:
+    - 迪士尼怎么样
+    - 迪士尼值得去吗
+    - 迪士尼推荐
+    - 迪士尼测评
+    - 迪士尼踩雷
+    - 迪士尼必玩
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: universal_beijing
+    name: 北京环球影城
+    name_en: Universal Beijing Resort
+    tier: 国际主题公园
+    monitor_level: 极高
+    keywords:
+      - 北京环球影城
+      - 环球影城
+      - Universal
+
+  - id: chimelong
+    name: 长隆欢乐世界
+    name_en: Chimelong Paradise
+    tier: 本土主题公园
+    monitor_level: 高
+    keywords:
+      - 长隆欢乐世界
+      - 长隆
+      - 广州长隆
+
+  - id: happy_valley
+    name: 欢乐谷
+    name_en: Happy Valley
+    tier: 连锁主题公园
+    monitor_level: 中
+    keywords:
+      - 欢乐谷
+      - 上海欢乐谷
+      - 北京欢乐谷
+
+  - id: fantawild
+    name: 方特欢乐世界
+    name_en: Fantawild
+    tier: 本土主题公园
+    monitor_level: 低
+    keywords:
+      - 方特
+      - 方特欢乐世界
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 安全风险（极高优先级）
+  safety:
+    - 安全事故
+    - 受伤
+    - 设备故障
+    - 游乐设施故障
+    - 停运
+    - 危险
+    - 恐慌
+
+  # 排队体验（核心痛点）
+  queue_experience:
+    - 排队太久
+    - 排队时间太长
+    - 等3小时
+    - 等4小时
+    - 根本玩不了
+    - 只玩了3个项目
+    - 浪费时间
+    - 全在排队
+
+  # 票价争议
+  price_dispute:
+    - 太贵
+    - 门票贵
+    - 性价比低
+    - 不值票价
+    - 割韭菜
+    - 早享卡太贵
+    - 尊享卡智商税
+    - 餐饮贵
+    - 商品贵
+
+  # 服务投诉
+  service_complaint:
+    - 服务态度差
+    - 工作人员不耐烦
+    - 管理混乱
+    - 插队没人管
+    - 黄牛
+    - 秩序差
+
+  # 设施问题
+  facility_issue:
+    - 厕所不够
+    - 排队上厕所
+    - 餐厅不够
+    - 座位不够
+    - 垃圾桶满
+    - 不干净
+
+  # 体验问题
+  experience_issue:
+    - 人太多
+    - 体验差
+    - 失望
+    - 不如预期
+    - 照骗
+    - 商业化严重
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 游客满意度监控
+  visitor_satisfaction:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 整体满意度
+      - 推荐意愿
+      - 复游意愿
+      - 情绪分布
+
+  # 排队体验监控（核心维度）
+  queue_experience:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 热门项目等待时间
+      - 排队痛点聚类
+      - 早享卡/尊享卡评价
+      - 游玩项目数量分布
+
+  # 票价感知监控
+  price_perception:
+    enabled: true
+    priority: 高
+    metrics:
+      - 票价讨论量
+      - 性价比评价
+      - 早享卡/尊享卡购买意愿
+      - 餐饮价格争议
+
+  # 服务设施评价
+  facility_service:
+    enabled: true
+    priority: 高
+    metrics:
+      - 餐饮评价
+      - 厕所评价
+      - 商店评价
+      - 酒店评价
+      - 交通评价
+
+  # 节假日热度监控
+  holiday_heatmap:
+    enabled: true
+    priority: 高
+    metrics:
+      - 节假日客流反馈
+      - 节假日特别活动评价
+      - 节假日拥堵程度
+      - 最佳游玩时间推荐
+
+  # IP活动效果
+  ip_event_effect:
+    enabled: true
+    priority: 中
+    metrics:
+      - 新IP活动声量
+      - 花车巡游评价
+      - 烟花秀评价
+      - 季节性活动反馈
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 迪士尼vs环球影城对比
+      - 迪士尼vs长隆对比
+      - 用户选择理由
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 安全事件
+      - 负面扩散速度
+      - 服务投诉激增
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 旅游平台（核心数据源）
+  travel_platforms:
+    - platform: 携程
+      enabled: true
+      priority: 极高
+      note: 旅游预订和评价主战场
+
+    - platform: 马蜂窝
+      enabled: true
+      priority: 高
+      note: 旅游攻略和游记
+
+    - platform: 飞猪
+      enabled: true
+      priority: 高
+
+    - platform: 去哪儿
+      enabled: true
+      priority: 中
+
+  # 点评平台
+  review_platforms:
+    - platform: 大众点评
+      enabled: true
+      priority: 高
+
+  # 社交媒体平台
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 极高
+      note: 游玩攻略和打卡分享
+
+    - platform: 抖音
+      enabled: true
+      priority: 高
+      note: 游玩vlog和实时体验
+
+    - platform: 微博
+      enabled: true
+      priority: 高
+      note: 热点事件和投诉
+
+    - platform: B站
+      enabled: true
+      priority: 中
+      note: 深度游玩攻略
+
+  # 新闻媒体
+  news_media:
+    - platform: 新浪旅游
+      enabled: true
+      rss_feed: true
+
+    - platform: 36氪
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 安全监控
+      - 排队体验
+      - 重点投诉
+
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 游客满意度分析
+      - 排队痛点识别
+      - 票价感知追踪
+      - 设施服务评价
+      - 竞品对标
+      - 行动建议
+
+  # 节假日专项报告
+  holiday_report:
+    enabled: true
+    trigger: 节假日前7天
+    sections:
+      - 节前预期和准备
+      - 节中实时监控
+      - 节后复盘总结
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 3500
+
+  demo_scenarios:
+    - title: 暑期排队体验痛点识别
+      type: 体验优化示范
+      data_points: 600+
+
+    - title: 早享卡定价策略的用户真实态度
+      type: 价格感知示范
+      data_points: 500+
+
+    - title: 游客对设施服务的满意度分析
+      type: 服务优化示范
+      data_points: 450+
+
+    - title: 迪士尼vs环球影城体验对比
+      type: 竞品对标示范
+      data_points: 400+
+
+# ============================================================
+# 节假日监控配置 | Holiday Monitoring Config
+# ============================================================
+holiday_monitoring:
+  enabled: true
+  priority_holidays:
+    - 春节
+    - 国庆
+    - 暑假(7-8月)
+    - 五一
+    - 中秋
+    - 元旦
+    - 周末
+
+  holiday_metrics:
+    - 客流预测vs实际反馈
+    - 拥堵热点分布
+    - 游玩项目数量分布
+    - 最大痛点识别
+    - 运营优化建议
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 200
+    min_sources: 4
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 100
+    min_sources: 2
+
+  low_confidence:
+    min_sample_size: 40
+    min_sources: 1
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:20"
+    author: Claude
+    changes: 初始创建上海迪士尼品牌库配置

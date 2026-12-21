@@ -6,7 +6,7 @@ import requests
 
 from ayx_growth_intel.config import SourceConfig
 from ayx_growth_intel.content_extractor import best_article_summary
-from ayx_growth_intel.models import Article, CollectionBatch, Metric
+from ayx_growth_intel.models import Article, CollectionBatch
 
 from .base import Collector
 
@@ -34,7 +34,6 @@ class WebIntelCollector(Collector):
             article = self._to_article(source, item)
             if article:
                 batch.articles.append(article)
-                batch.metrics.append(Metric(article_url=article.url, platform=article.platform))
         return batch
 
     def _to_article(self, source: SourceConfig, item: dict[str, Any]) -> Article | None:

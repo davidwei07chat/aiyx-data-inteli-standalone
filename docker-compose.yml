@@ -1,6 +1,26 @@
-name: aiyx-data-inteli-standalone
+name: aiyx-data-inteli
 
 services:
+  gateway:
+    container_name: aiyx-data-inteli-gateway
+    image: aiyx-data-inteli-gateway:standalone
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gateway
+      args:
+        VITE_API_BASE: /api
+    env_file:
+      - ./.env
+    ports:
+      - "${APP_HTTP_PORT:-15179}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - aiyx_data_inteli_caddy_data:/data
+      - aiyx_data_inteli_caddy_config:/config
+    restart: unless-stopped
+
   backend:
     container_name: aiyx-data-inteli-backend
     image: aiyx-data-inteli-backend:standalone
@@ -8,36 +28,73 @@ services:
       context: .
       dockerfile: docker/Dockerfile.backend
     command: python -m ayx_growth_intel.api.main --config config/sources.yaml --host 0.0.0.0 --port 8088
+    env_file:
+      - ./.env
     environment:
       AYX_CONFIG: config/sources.yaml
-      AYX_HOTLIST_ARCHIVE: /app/legacy/news
-      AYX_AUTO_COLLECT: "true"
-      AYX_AUTO_COLLECT_INTERVAL_SECONDS: "1800"
-      AYX_AUTO_COLLECT_START_DELAY_SECONDS: "60"
+      AYX_WEB_INTEL_ENDPOINT: http://crawler:11235
       PYTHONPATH: /app/backend
-    env_file:
-      - ./config/.env
-    ports:
-      - "18088:8088"
+    expose:
+      - "8088"
     volumes:
       - aiyx_data_inteli_data:/app/data
       - ./config:/app/config
-      - D:/Docker/202606100809-ayx-growth-intel/output/news:/app/legacy/news:ro
+      - ./.env:/app/config/.env:ro
+      - ./data/social-intel:/app/data/social-intel
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      crawler:
+        condition: service_healthy
     restart: unless-stopped
 
-  frontend:
-    container_name: aiyx-data-inteli-frontend
-    image: aiyx-data-inteli-frontend:standalone
+  crawler:
+    container_name: aiyx-data-inteli-crawler
+    image: aiyx-data-inteli-crawler:standalone
     build:
       context: .
-      dockerfile: docker/Dockerfile.frontend
-      args:
-        VITE_API_BASE: http://127.0.0.1:18088
-    ports:
-      - "15179:80"
+      dockerfile: docker/Dockerfile.crawler
+    environment:
+      CRAWLER_CONCURRENCY: ${CRAWLER_CONCURRENCY:-2}
+    expose:
+      - "11235"
+    init: true
+    shm_size: 1gb
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:11235/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  scheduler:
+    container_name: aiyx-data-inteli-scheduler
+    image: curlimages/curl:8.15.0
+    env_file:
+      - ./.env
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        while true; do
+          curl --fail --silent --show-error --request POST http://backend:8088/collect/run-all || true
+          sleep "$${COLLECT_INTERVAL_SECONDS:-3600}"
+        done
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
   aiyx_data_inteli_data:
+  aiyx_data_inteli_caddy_data:
+  aiyx_data_inteli_caddy_config:

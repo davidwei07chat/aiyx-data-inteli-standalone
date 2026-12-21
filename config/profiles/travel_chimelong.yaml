@@ -1,0 +1,438 @@
+# 长隆欢乐世界品牌库配置 | Chimelong Paradise Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:25
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: travel_chimelong
+  name: 长隆欢乐世界
+  name_en: Chimelong Paradise
+  industry: 文旅景区
+  industry_en: Tourism & Attractions
+  tier: 本土头部主题公园
+  tier_en: Leading Domestic Theme Park
+
+  description: |
+    长隆欢乐世界（Chimelong Paradise）位于广州，
+    是中国领先的本土主题公园，隶属长隆集团。
+    以机动游乐、动物主题和家庭娱乐为特色。
+
+  target_customer: |
+    商业景区、主题公园运营方、区域旅游目的地、
+    文旅投资方、景区运营团队
+
+  demo_purpose: |
+    展示系统在本土商业景区的监控能力：
+    - 性价比优势追踪
+    - 家庭游客体验优化
+    - 季节性活动效果评估
+    - 区域竞争态势分析
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 长隆欢乐世界
+    - 长隆
+    - 广州长隆
+    - Chimelong
+    - 长隆乐园
+    - 长隆主题公园
+
+  # 游玩项目关键词
+  attractions:
+    - 长隆过山车
+    - 长隆十环过山车
+    - 长隆垂直过山车
+    - 长隆U型滑板
+    - 长隆摩托过山车
+    - 长隆大摆锤
+    - 长隆跳楼机
+    - 长隆激流勇进
+    - 长隆马戏
+
+  # 套票关键词
+  ticketing:
+    - 长隆门票
+    - 长隆票价
+    - 长隆套票
+    - 长隆亲子票
+    - 长隆年卡
+    - 长隆联票
+    - 长隆野生动物园
+
+  # 体验关键词
+  experience:
+    - 长隆排队
+    - 长隆等待时间
+    - 长隆攻略
+    - 长隆一日游
+    - 长隆二日游
+    - 长隆游玩路线
+    - 长隆亲子游
+
+  # 服务设施关键词
+  facilities:
+    - 长隆酒店
+    - 长隆餐厅
+    - 长隆商店
+    - 长隆停车
+    - 长隆交通
+    - 长隆厕所
+
+  # 季节活动关键词
+  seasonal:
+    - 长隆春节
+    - 长隆国庆
+    - 长隆暑假
+    - 长隆万圣节
+    - 长隆水上乐园
+
+  # 用户场景关键词
+  scenarios:
+    - 长隆怎么样
+    - 长隆值得去吗
+    - 长隆推荐
+    - 长隆测评
+    - 长隆踩雷
+    - 长隆必玩
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: shanghai_disney
+    name: 上海迪士尼
+    name_en: Shanghai Disney
+    tier: 国际主题公园
+    monitor_level: 高
+    keywords:
+      - 上海迪士尼
+      - 迪士尼
+
+  - id: universal_beijing
+    name: 北京环球影城
+    name_en: Universal Beijing
+    tier: 国际主题公园
+    monitor_level: 高
+    keywords:
+      - 北京环球影城
+      - 环球影城
+
+  - id: happy_valley_shenzhen
+    name: 深圳欢乐谷
+    name_en: Shenzhen Happy Valley
+    tier: 本土主题公园（区域竞争）
+    monitor_level: 高
+    keywords:
+      - 深圳欢乐谷
+      - 欢乐谷
+
+  - id: fantawild
+    name: 方特欢乐世界
+    name_en: Fantawild
+    tier: 本土主题公园
+    monitor_level: 中
+    keywords:
+      - 方特
+      - 方特欢乐世界
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 安全风险
+  safety:
+    - 安全事故
+    - 受伤
+    - 设备故障
+    - 游乐设施故障
+    - 停运
+    - 危险
+
+  # 排队体验
+  queue_experience:
+    - 排队太久
+    - 排队时间长
+    - 等太久
+    - 玩不了几个
+    - 浪费时间
+
+  # 票价争议
+  price_dispute:
+    - 太贵
+    - 不值
+    - 性价比低
+    - 涨价
+    - 套票不划算
+
+  # 服务投诉
+  service_complaint:
+    - 服务态度差
+    - 工作人员不专业
+    - 管理混乱
+    - 插队
+    - 秩序差
+
+  # 设施问题
+  facility_issue:
+    - 设施老旧
+    - 年久失修
+    - 不干净
+    - 厕所不够
+    - 餐厅太少
+    - 排队上厕所
+
+  # 体验问题
+  experience_issue:
+    - 人太多
+    - 体验差
+    - 失望
+    - 不如预期
+    - 设备老化
+    - 项目少
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 游客满意度监控
+  visitor_satisfaction:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 整体满意度
+      - 推荐意愿
+      - 复游意愿
+      - 情绪分布
+
+  # 性价比监控（核心优势维度）
+  value_for_money:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 性价比评价
+      - 与国际品牌价格对比
+      - 套票性价比
+      - 餐饮价格评价
+
+  # 家庭游客体验
+  family_experience:
+    enabled: true
+    priority: 高
+    metrics:
+      - 亲子项目评价
+      - 儿童游乐体验
+      - 家长评价
+      - 家庭套票反馈
+
+  # 设施维护评价
+  facility_maintenance:
+    enabled: true
+    priority: 高
+    metrics:
+      - 设备老化反馈
+      - 维护状况评价
+      - 清洁度评价
+      - 设施更新需求
+
+  # 排队体验监控
+  queue_experience:
+    enabled: true
+    priority: 高
+    metrics:
+      - 热门项目等待时间
+      - 排队痛点
+      - 游玩项目数量分布
+
+  # 季节性活动效果
+  seasonal_event:
+    enabled: true
+    priority: 中
+    metrics:
+      - 季节活动声量
+      - 活动评价
+      - 特别活动吸引力
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 长隆vs迪士尼性价比对比
+      - 长隆vs欢乐谷区域竞争
+      - 用户选择理由
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 安全事件
+      - 设施故障
+      - 服务投诉激增
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 旅游平台
+  travel_platforms:
+    - platform: 携程
+      enabled: true
+      priority: 极高
+
+    - platform: 马蜂窝
+      enabled: true
+      priority: 高
+
+    - platform: 飞猪
+      enabled: true
+      priority: 高
+
+    - platform: 去哪儿
+      enabled: true
+      priority: 中
+
+  # 点评平台
+  review_platforms:
+    - platform: 大众点评
+      enabled: true
+      priority: 高
+
+  # 社交媒体平台
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 极高
+      note: 亲子游攻略主战场
+
+    - platform: 抖音
+      enabled: true
+      priority: 高
+      note: 游玩vlog和家庭出游分享
+
+    - platform: 微博
+      enabled: true
+      priority: 中
+      note: 热点事件
+
+    - platform: B站
+      enabled: true
+      priority: 中
+      note: 游玩攻略
+
+  # 新闻媒体
+  news_media:
+    - platform: 新浪旅游
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 安全监控
+      - 重点投诉
+      - 设施问题
+
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 游客满意度分析
+      - 性价比优势追踪
+      - 家庭游客体验
+      - 设施维护反馈
+      - 竞品对标
+      - 行动建议
+
+  monthly_report:
+    enabled: true
+    generate_time: "每月1日 09:00"
+    sections:
+      - 月度总结
+      - 设施更新建议
+      - 季节活动复盘
+      - 竞争态势分析
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 2500
+
+  demo_scenarios:
+    - title: 家庭游客最关注的体验要素
+      type: 用户分析示范
+      data_points: 450+
+
+    - title: 性价比优势vs国际品牌对比
+      type: 竞品对标示范
+      data_points: 400+
+
+    - title: 设施老化反馈与更新需求
+      type: 运营优化示范
+      data_points: 350+
+
+    - title: 暑期亲子游高峰体验追踪
+      type: 季节性监控示范
+      data_points: 400+
+
+# ============================================================
+# 家庭游客监控配置 | Family Visitor Monitoring Config
+# ============================================================
+family_visitor_monitoring:
+  enabled: true
+
+  key_concerns:
+    - 儿童安全
+    - 亲子项目丰富度
+    - 婴儿车租赁
+    - 母婴室设施
+    - 儿童餐饮
+    - 家庭休息区
+
+  family_metrics:
+    - 家长满意度
+    - 儿童喜好度
+    - 亲子互动项目评价
+    - 家庭套票性价比
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 150
+    min_sources: 3
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 80
+    min_sources: 2
+
+  low_confidence:
+    min_sample_size: 35
+    min_sources: 1
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:25"
+    author: Claude
+    changes: 初始创建长隆欢乐世界品牌库配置

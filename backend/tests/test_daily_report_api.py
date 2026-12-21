@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from ayx_growth_intel.analysis.report_generator import GrowthIntelReport, compact_report_for_model, make_strict_json_schema
 from ayx_growth_intel.api.main import article_hot_word_heat, build_hot_words, create_app
+from ayx_growth_intel.models import Article, CollectionBatch
 from ayx_growth_intel.storage import Repository
 
 
@@ -31,7 +32,7 @@ def test_daily_report_falls_back_without_ai_key(tmp_path, monkeypatch):
 
     assert response.status_code == 200
     payload = response.json()
-    assert payload["title"] == "大消费数据洞察分析"
+    assert payload["title"] == "大消费市场情绪分析"
     assert payload["ai_status"] == "disabled"
     assert payload["report_id"] > 0
     assert len(payload["industries"]) == 1
@@ -141,6 +142,39 @@ def test_hot_words_endpoint_uses_lightweight_signals(tmp_path, monkeypatch):
     assert response.json()[0]["heat"] == 100
 
 
+def test_frequency_save_reanalyzes_existing_articles_and_exposes_groups(tmp_path) -> None:
+    config = yaml.safe_load(open("config/sources.yaml", encoding="utf-8"))
+    config["app"]["database_path"] = str(tmp_path / "test.db")
+    test_config = tmp_path / "sources.yaml"
+    test_config.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    repo = Repository(tmp_path / "test.db")
+    article = Article(
+        source_id="pet-news",
+        platform="新闻",
+        title="麦富迪猫粮推出宠物营养新品",
+        url="https://example.com/pet-frequency",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    client = TestClient(create_app(str(test_config)))
+    frequency = """
+[WORD_GROUPS]
+[宠物消费-品牌竞品]
++/宠物|猫粮/
+/麦富迪/
+@tags:宠物消费
+"""
+
+    response = client.post("/api/save", json={"file": "frequency", "content": frequency})
+
+    assert response.status_code == 200
+    assert response.json()["reanalyzed"] == 1
+    settings = client.get("/settings/runtime").json()
+    assert settings["frequency_groups"] == [{"name": "宠物消费-品牌竞品", "tags": ["宠物消费"]}]
+    rows = client.get("/articles?days=0").json()
+    assert rows[0]["matched_frequency_groups"] == ["宠物消费-品牌竞品"]
+    assert rows[0]["matched_frequency_tags"] == ["宠物消费"]
+
+
 def test_daily_report_uses_two_day_window(tmp_path, monkeypatch):
     config = yaml.safe_load(open("config/sources.yaml", encoding="utf-8"))
     config["app"]["database_path"] = str(tmp_path / "test.db")
@@ -179,3 +213,94 @@ def test_growth_intel_report_schema_matches_prompt_contract():
     assert report.core_trends == "竞品战情与增长机会"
     assert set(payload) == set(schema["properties"])
     assert schema["properties"]["standalone_summaries"]["type"] == "array"
+
+
+def test_event_index_and_status_survive_refresh(tmp_path):
+    repo = Repository(tmp_path / "events.db")
+    article = Article(
+        source_id="news-a",
+        platform="新闻",
+        author="公开作者",
+        title="某餐饮品牌食品安全投诉持续发酵",
+        url="https://example.com/event-a",
+        summary="消费者集中投诉，品牌正在回应。",
+        published_at="2026-08-12T09:30:00+08:00",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    repo.update_article_analysis(article.url, "negative", "high", 68, ["餐饮"], ["投诉"])
+
+    events = repo.refresh_intelligence_events()
+    assert events[0]["stage"] == "预警"
+    assert events[0]["recommendations"]
+    assert events[0]["lead_url"] == article.url
+    assert events[0]["lead_platform"] == article.platform
+    assert events[0]["lead_author"] == article.author
+    assert events[0]["lead_published_at"] == article.published_at
+
+    assert repo.update_intelligence_event_status(events[0]["id"], "resolved")
+    assert repo.refresh_intelligence_events()[0]["status"] == "resolved"
+
+
+def test_event_does_not_treat_a_source_fallback_as_publisher(tmp_path):
+    repo = Repository(tmp_path / "events-no-author.db")
+    article = Article(
+        source_id="news-a",
+        platform="新闻",
+        title="某餐饮品牌服务投诉",
+        url="https://example.com/event-no-author",
+        published_at="2026-08-12T09:30:00+08:00",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    repo.update_article_analysis(article.url, "negative", "high", 68, ["餐饮"], ["投诉"])
+
+    assert repo.refresh_intelligence_events()[0]["lead_author"] == ""
+
+
+def test_event_summary_only_counts_events_with_traceable_evidence(tmp_path):
+    repo = Repository(tmp_path / "event-summary.db")
+    article = Article(
+        source_id="news-a",
+        platform="新闻",
+        title="某品牌收到集中投诉",
+        url="https://example.com/event-summary",
+        published_at="2026-08-12T09:30:00+08:00",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    repo.update_article_analysis(article.url, "negative", "high", 68, ["品牌"], ["投诉"])
+    repo.refresh_intelligence_events()
+
+    assert repo.intelligence_event_summary() == {"events": 1, "active_events": 1}
+
+
+def test_event_trend_and_evidence_use_only_source_records(tmp_path):
+    repo = Repository(tmp_path / "event-evidence.db")
+    article = Article(
+        source_id="news-a",
+        platform="新闻",
+        title="某品牌收到集中投诉",
+        url="https://example.com/event-evidence",
+        published_at="2026-08-12T09:30:00+08:00",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    repo.update_article_analysis(article.url, "negative", "high", 68, ["品牌"], ["投诉"])
+
+    event = repo.refresh_intelligence_events()[0]
+
+    assert event["trend"] == "待观察"
+    assert [item["url"] for item in repo.event_evidence_articles(event["id"])] == [article.url]
+
+
+def test_article_filters_can_use_the_full_library(tmp_path):
+    repo = Repository(tmp_path / "article-filters.db")
+    article = Article(
+        source_id="news-a",
+        platform="新闻",
+        title="某品牌收到集中投诉",
+        url="https://example.com/article-filters",
+        published_at="2026-01-01T09:30:00+08:00",
+    )
+    repo.save_batch(CollectionBatch(articles=[article]))
+    repo.update_article_analysis(article.url, "negative", "high", 68, ["品牌"], ["投诉"])
+
+    assert [item["url"] for item in repo.latest_articles(days=0, risk_level="high")] == [article.url]
+    assert [item["url"] for item in repo.latest_articles(days=0, sentiment="negative")] == [article.url]

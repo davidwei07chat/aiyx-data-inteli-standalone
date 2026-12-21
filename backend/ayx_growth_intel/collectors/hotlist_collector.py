@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import os
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-import sqlite3
+import time
 from typing import Any
 from urllib.parse import urlparse
 
@@ -16,43 +13,45 @@ from ayx_growth_intel.models import Article, CollectionBatch, Metric
 from .base import Collector
 
 
+HOTLIST_REQUEST_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://newsnow.busiyi.world/",
+    "Origin": "https://newsnow.busiyi.world",
+}
+
+
 class HotlistCollector(Collector):
     def __init__(self, api_base: str = "https://newsnow.busiyi.world/api/s", timeout: int = 15):
         self.api_base = api_base
         self.timeout = timeout
-        self.archive_dir = Path(os.environ.get("AYX_HOTLIST_ARCHIVE", "/app/legacy/news"))
 
     def collect(self, source: SourceConfig) -> CollectionBatch:
-        current = CollectionBatch()
-        try:
-            response = requests.get(self.api_base, params={"id": source.id, "latest": ""}, timeout=self.timeout)
-            response.raise_for_status()
-            current = batch_from_items(source, extract_items(response.json()))
-        except requests.RequestException:
-            pass
-        archived = self.collect_from_archive(source)
-        if current.articles or archived.articles:
-            current.articles.extend(archived.articles)
-            current.metrics.extend(archived.metrics)
-            return current
-        raise requests.RequestException(f"No current or archived data for {source.id}")
+        response = request_with_retry(
+            self.api_base,
+            params={"id": source.id, "latest": ""},
+            headers=HOTLIST_REQUEST_HEADERS,
+            timeout=self.timeout,
+        )
+        batch = batch_from_items(source, extract_items(response.json()))
+        if not batch.articles:
+            raise requests.RequestException(f"Current hotlist returned no usable items for {source.id}")
+        return batch
 
-    def collect_from_archive(self, source: SourceConfig) -> CollectionBatch:
-        if not self.archive_dir.exists():
-            return CollectionBatch()
-        cutoff = datetime.now(timezone.utc).date() - timedelta(days=14)
-        combined = CollectionBatch()
-        for archive_file in sorted(self.archive_dir.glob("*.db"), reverse=True):
-            try:
-                archive_date = datetime.strptime(archive_file.stem, "%Y-%m-%d").date()
-            except ValueError:
-                continue
-            if archive_date < cutoff:
-                break
-            batch = batch_from_archive_db(source, archive_file)
-            combined.articles.extend(batch.articles)
-            combined.metrics.extend(batch.metrics)
-        return combined
+
+def request_with_retry(url: str, **kwargs: Any) -> requests.Response:
+    """Retry short-lived transport failures without using historical fallback data."""
+    last_error: requests.RequestException | None = None
+    for attempt in range(3):
+        try:
+            response = requests.get(url, **kwargs)
+            response.raise_for_status()
+            return response
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(0.4 * (attempt + 1))
+    raise requests.RequestException(f"Current hotlist unavailable: {last_error}") from last_error
 
 
 def batch_from_items(source: SourceConfig, items: list[dict[str, Any]]) -> CollectionBatch:
@@ -72,7 +71,7 @@ def batch_from_items(source: SourceConfig, items: list[dict[str, Any]]) -> Colle
             if not content:
                 failed_content_hosts.add(host)
         summary = best_article_summary(title, raw_summary, content)
-        heat = parse_heat(item.get("hot") or item.get("score") or item.get("views"))
+        metric = source_metric(url, platform, item)
         batch.articles.append(
             Article(
                 source_id=source.id,
@@ -80,69 +79,14 @@ def batch_from_items(source: SourceConfig, items: list[dict[str, Any]]) -> Colle
                 title=title,
                 url=url,
                 summary=summary,
-                author=source.name,
+                author="",
                 content=content,
                 content_status="full" if content else "summary_only",
                 raw={"rank": index, **item},
             )
         )
-        batch.metrics.append(
-            Metric(
-                article_url=url,
-                platform=platform,
-                read_count=heat,
-                share_count=max(source.max_items - index + 1, 0),
-            )
-        )
-    return batch
-
-
-def batch_from_archive_db(source: SourceConfig, archive_file: Path) -> CollectionBatch:
-    batch = CollectionBatch()
-    platform = source.name or source.id
-    conn: sqlite3.Connection | None = None
-    try:
-        conn = sqlite3.connect(archive_file)
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute(
-            """
-            SELECT id, title, platform_id, rank, url, mobile_url, first_crawl_time, last_crawl_time, crawl_count
-            FROM news_items
-            WHERE platform_id = ?
-            ORDER BY rank ASC
-            LIMIT ?
-            """,
-            (source.id, source.max_items),
-        ).fetchall()
-    except sqlite3.Error:
-        return batch
-    finally:
-        if conn is not None:
-            conn.close()
-    archive_date = archive_file.stem
-    for row in rows:
-        url = row["url"] or row["mobile_url"] or f"legacy-hotlist://{source.id}/{row['id']}"
-        rank = int(row["rank"] or 0)
-        batch.articles.append(
-            Article(
-                source_id=source.id,
-                platform=platform,
-                title=row["title"],
-                url=url,
-                summary=f"热榜排名 {rank}，归档日期 {archive_date}，最近抓取 {row['last_crawl_time']}。",
-                author=source.name,
-                published_at=archive_date,
-                raw=dict(row),
-            )
-        )
-        batch.metrics.append(
-            Metric(
-                article_url=url,
-                platform=platform,
-                read_count=int(row["crawl_count"] or 0),
-                share_count=max(source.max_items - rank + 1, 0),
-            )
-        )
+        if metric:
+            batch.metrics.append(metric)
     return batch
 
 
@@ -171,3 +115,12 @@ def parse_heat(value: Any) -> int:
         return int(float(text) * multiplier)
     except ValueError:
         return 0
+
+
+def source_metric(url: str, platform: str, item: dict[str, Any]) -> Metric | None:
+    """Keep only metadata explicitly present in the hotlist response."""
+    for key, label in (("views", "阅读"), ("hot", "热度"), ("score", "热度")):
+        if key not in item or item[key] in (None, ""):
+            continue
+        return Metric(article_url=url, platform=platform, values={label: parse_heat(item[key])})
+    return None

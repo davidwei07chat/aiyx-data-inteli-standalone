@@ -1,0 +1,383 @@
+# 花西子品牌库配置 | Florasis Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:05
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: beauty_florasis
+  name: 花西子
+  name_en: Florasis
+  industry: 美妆护肤
+  industry_en: Beauty & Skincare
+  tier: 新锐国货品牌
+  tier_en: Emerging Domestic Brand
+
+  description: |
+    花西子（Florasis）是中国新锐彩妆品牌，成立于2017年，
+    以"东方彩妆、以花养妆"为品牌理念。
+    主打高端国货定位，结合中国传统文化元素。
+
+  target_customer: |
+    新锐国货品牌、成长型美妆品牌、美妆代理商、
+    关注国货崛起的市场团队
+
+  demo_purpose: |
+    展示系统在新锐美妆品牌的监控能力：
+    - 品牌心智追踪
+    - 价格争议监控
+    - 文化营销效果分析
+    - 年轻用户偏好洞察
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 花西子
+    - Florasis
+    - florasis
+    - 花西子官方
+    - 花西子旗舰店
+    - 花西子李佳琦
+
+  # 产品线关键词
+  product_lines:
+    - 花西子蜜粉
+    - 花西子散粉
+    - 花西子口红
+    - 花西子眉笔
+    - 花西子眼影
+    - 花西子卸妆
+    - 花西子粉底液
+    - 花西子定妆粉
+    - 花西子雕花口红
+    - 花西子同心锁口红
+
+  # 价格感知关键词（花西子争议点）
+  price_perception:
+    - 花西子价格
+    - 花西子贵
+    - 花西子值得吗
+    - 花西子性价比
+    - 花西子79元眉笔
+    - 花西子眉笔事件
+    - 花西子平价替代
+
+  # 文化营销关键词
+  cultural_marketing:
+    - 花西子国风
+    - 花西子东方美学
+    - 花西子雕花
+    - 花西子包装
+    - 花西子设计
+    - 花西子文化
+
+  # 用户场景关键词
+  scenarios:
+    - 花西子怎么样
+    - 花西子好用吗
+    - 花西子测评
+    - 花西子真实效果
+    - 花西子使用感受
+    - 花西子推荐
+    - 花西子踩雷
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: polaya
+    name: 珀莱雅
+    name_en: PROYA
+    tier: 头部国货
+    monitor_level: 高
+    keywords:
+      - 珀莱雅
+      - PROYA
+      - 珀莱雅红宝石
+
+  - id: perfect_diary
+    name: 完美日记
+    name_en: Perfect Diary
+    tier: 新锐国货
+    monitor_level: 高
+    keywords:
+      - 完美日记
+      - 完美日记小细跟
+      - 完美日记眼影
+
+  - id: judydoll
+    name: 橘朵
+    name_en: Judydoll
+    tier: 平价国货
+    monitor_level: 中
+    keywords:
+      - 橘朵
+      - Judydoll
+      - 橘朵眼影
+
+  - id: catkin
+    name: 卡姿兰
+    name_en: Carslan
+    tier: 传统国货
+    monitor_level: 低
+    keywords:
+      - 卡姿兰
+      - Carslan
+
+  - id: mac
+    name: MAC
+    name_en: MAC
+    tier: 国际品牌
+    monitor_level: 中
+    keywords:
+      - MAC口红
+      - MAC子弹头
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 产品质量风险
+  quality:
+    - 脱妆
+    - 卡粉
+    - 不显色
+    - 拔干
+    - 不持久
+    - 假滑
+    - 闷痘
+    - 过敏
+    - 假货
+
+  # 价格争议（核心风险点）
+  price_dispute:
+    - 太贵了
+    - 价格虚高
+    - 不值这个价
+    - 智商税
+    - 割韭菜
+    - 溢价太高
+    - 79元眉笔
+    - 眉笔事件
+    - 李佳琦怼人
+    - 国货之耻
+
+  # 品牌争议
+  brand_dispute:
+    - 炒作
+    - 营销过度
+    - 品控差
+    - 翻车
+    - 抄袭
+    - 设计雷同
+    - 虚假宣传
+
+  # 文化争议
+  cultural_dispute:
+    - 文化挪用
+    - 刻板印象
+    - 东方主义
+    - 过度包装
+
+  # 服务投诉
+  service_complaint:
+    - 客服态度差
+    - 不退货
+    - 发货慢
+    - 售后差
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 口碑监控
+  reputation:
+    enabled: true
+    priority: 高
+    metrics:
+      - 正面评价数
+      - 负面评价数
+      - 情绪倾向
+      - 声量趋势
+
+  # 价格感知监控（核心维度）
+  price_perception:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 价格讨论量
+      - 价格情绪分布
+      - 性价比评价
+      - 平价替代搜索量
+
+  # 品牌心智监控
+  brand_perception:
+    enabled: true
+    priority: 高
+    metrics:
+      - 品牌关联词
+      - 品牌形象描述
+      - 文化认同度
+      - 包装设计评价
+
+  # 产品使用反馈
+  product_feedback:
+    enabled: true
+    priority: 高
+    metrics:
+      - 使用效果反馈
+      - 持久度评价
+      - 显色度评价
+      - 质地评价
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 竞品价格对比
+      - 竞品质量对比
+      - 用户选择理由
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 价格争议事件
+      - 品牌危机事件
+      - 舆情风险等级
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 社交媒体平台
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 极高
+      note: 花西子主战场，种草和测评集中地
+
+    - platform: 抖音
+      enabled: true
+      priority: 极高
+      note: 李佳琦直播间、短视频测评
+
+    - platform: 微博
+      enabled: true
+      priority: 高
+      note: 品牌事件扩散主阵地
+
+    - platform: B站
+      enabled: true
+      priority: 中
+      note: 深度测评和成分分析
+
+  # 电商平台
+  ecommerce:
+    - platform: 淘宝天猫
+      enabled: true
+      priority: 极高
+      note: 李佳琦直播间、旗舰店评价
+
+    - platform: 京东
+      enabled: true
+      priority: 中
+
+    - platform: 拼多多
+      enabled: true
+      priority: 低
+
+  # 新闻媒体
+  news_media:
+    - platform: 36氪
+      enabled: true
+      rss_feed: true
+
+    - platform: 虎嗅
+      enabled: true
+      rss_feed: true
+
+    - platform: CBNData
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 价格争议监控
+      - 重点风险
+      - 竞品动态
+
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 价格感知分析
+      - 品牌心智追踪
+      - 竞品对标
+      - 用户分析
+      - 行动建议
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 2500
+
+  demo_scenarios:
+    - title: 79元眉笔价格争议事件追踪
+      type: 危机事件示范
+      data_points: 500+
+
+    - title: 用户对"国货溢价"的态度变化
+      type: 品牌心智示范
+      data_points: 400+
+
+    - title: 年轻用户选择花西子的真实理由
+      type: 用户分析示范
+      data_points: 300+
+
+    - title: 平价替代品搜索趋势
+      type: 竞品监控示范
+      data_points: 250+
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 100
+    min_sources: 3
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 50
+    min_sources: 2
+
+  low_confidence:
+    min_sample_size: 20
+    min_sources: 1
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:05"
+    author: Claude
+    changes: 初始创建花西子品牌库配置

@@ -1,0 +1,419 @@
+# 珀莱雅品牌库配置 | Polaya Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:00
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: beauty_polaya
+  name: 珀莱雅
+  name_en: PROYA
+  industry: 美妆护肤
+  industry_en: Beauty & Skincare
+  tier: 头部国货品牌
+  tier_en: Leading Domestic Brand
+
+  description: |
+    珀莱雅（PROYA）是中国领先的化妆品品牌，成立于2006年，
+    专注于护肤、彩妆产品研发与销售。
+    以"科学护肤"为核心理念，主打"深海护肤"概念。
+
+  target_customer: |
+    品牌方、公关团队、市场部、增长团队、美妆代理商
+
+  demo_purpose: |
+    展示系统在成熟美妆品牌的监控能力：
+    - 成分争议监控
+    - 功效反馈追踪
+    - 竞品动作对标
+    - KOL种草效果分析
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 珀莱雅
+    - PROYA
+    - proya
+    - 珀莱雅官方
+    - 珀莱雅旗舰店
+
+  # 产品线关键词
+  product_lines:
+    - 珀莱雅红宝石
+    - 珀莱雅双抗
+    - 珀莱雅源力
+    - 珀莱雅泡泡面膜
+    - 珀莱雅精华
+    - 珀莱雅防晒
+    - 珀莱雅面霜
+    - 珀莱雅眼霜
+    - 珀莱雅水乳
+
+  # 成分关键词（美妆行业特有）
+  ingredients:
+    - 珀莱雅成分
+    - 珀莱雅成分表
+    - 珀莱雅烟酰胺
+    - 珀莱雅玻色因
+    - 珀莱雅虾青素
+    - 珀莱雅胜肽
+    - 珀莱雅海洋酵素
+
+  # 功效关键词
+  efficacy:
+    - 珀莱雅抗老
+    - 珀莱雅抗衰
+    - 珀莱雅美白
+    - 珀莱雅补水
+    - 珀莱雅修护
+    - 珀莱雅敏感肌
+    - 珀莱雅淡斑
+
+  # 用户场景关键词
+  scenarios:
+    - 珀莱雅怎么样
+    - 珀莱雅好用吗
+    - 珀莱雅测评
+    - 珀莱雅真实效果
+    - 珀莱雅使用感受
+    - 珀莱雅踩雷
+    - 珀莱雅推荐
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: huaxizi
+    name: 花西子
+    name_en: Florasis
+    tier: 新锐国货
+    monitor_level: 高
+    keywords:
+      - 花西子
+      - Florasis
+      - 花西子蜜粉
+      - 花西子散粉
+      - 花西子口红
+
+  - id: perfect_diary
+    name: 完美日记
+    name_en: Perfect Diary
+    tier: 新锐国货
+    monitor_level: 高
+    keywords:
+      - 完美日记
+      - 完美日记小细跟
+      - 完美日记眼影
+      - 完美日记粉底液
+
+  - id: winona
+    name: 薇诺娜
+    name_en: WINONA
+    tier: 敏感肌专业品牌
+    monitor_level: 中
+    keywords:
+      - 薇诺娜
+      - WINONA
+      - 薇诺娜舒敏
+      - 薇诺娜修护
+
+  - id: freplus
+    name: 芙丽芳丝
+    name_en: Freeplus
+    tier: 日系敏感肌品牌
+    monitor_level: 中
+    keywords:
+      - 芙丽芳丝
+      - Freeplus
+      - 芙丽芳丝洗面奶
+
+  - id: olay
+    name: 玉兰油
+    name_en: Olay
+    tier: 国际品牌
+    monitor_level: 中
+    keywords:
+      - 玉兰油
+      - Olay
+      - 玉兰油小白瓶
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 产品质量风险
+  quality:
+    - 烂脸
+    - 过敏
+    - 闷痘
+    - 搓泥
+    - 刺痛
+    - 发红
+    - 长痘
+    - 爆痘
+    - 假货
+    - 三无
+    - 变质
+    - 过期
+
+  # 功效争议
+  efficacy_dispute:
+    - 没效果
+    - 没用
+    - 智商税
+    - 虚假宣传
+    - 夸大宣传
+    - 误导消费者
+    - 效果不明显
+    - 不如预期
+
+  # 成分争议
+  ingredient_dispute:
+    - 成分不安全
+    - 致敏成分
+    - 孕妇不能用
+    - 激素
+    - 荧光剂
+    - 重金属
+    - 防腐剂超标
+
+  # 价格争议
+  price_dispute:
+    - 太贵
+    - 不值
+    - 性价比低
+    - 涨价
+    - 割韭菜
+    - 价格虚高
+
+  # 服务投诉
+  service_complaint:
+    - 客服态度差
+    - 不退货
+    - 不换货
+    - 发货慢
+    - 物流问题
+    - 售后差
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 口碑监控
+  reputation:
+    enabled: true
+    priority: 高
+    metrics:
+      - 正面评价数
+      - 负面评价数
+      - 情绪倾向
+      - 声量趋势
+
+  # 成分热度（美妆行业特有）
+  ingredient_trend:
+    enabled: true
+    priority: 高
+    metrics:
+      - 成分提及量
+      - 成分争议数
+      - 成分安全询问数
+
+  # 功效反馈
+  efficacy_feedback:
+    enabled: true
+    priority: 高
+    metrics:
+      - 功效正面反馈
+      - 功效负面反馈
+      - 功效观望评论
+      - 对比测评数
+
+  # 用户痛点
+  user_pain_points:
+    enabled: true
+    priority: 高
+    metrics:
+      - 痛点聚类
+      - 投诉主题
+      - 使用问题
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 竞品声量对比
+      - 竞品情绪对比
+      - 竞品动作识别
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 风险事件数
+      - 风险扩散速度
+      - 风险等级分布
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 社交媒体平台
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 极高
+      note: 美妆种草主战场
+
+    - platform: 抖音
+      enabled: true
+      priority: 高
+      note: 短视频测评和直播
+
+    - platform: 微博
+      enabled: true
+      priority: 中
+      note: 品牌官宣和热点事件
+
+    - platform: B站
+      enabled: true
+      priority: 中
+      note: 深度测评和成分分析
+
+  # 电商平台
+  ecommerce:
+    - platform: 淘宝天猫
+      enabled: true
+      priority: 高
+      note: 用户评价和问答
+
+    - platform: 京东
+      enabled: true
+      priority: 中
+      note: 用户评价
+
+    - platform: 拼多多
+      enabled: true
+      priority: 低
+      note: 价格敏感用户反馈
+
+  # 垂直社区
+  vertical_community:
+    - platform: 美丽修行
+      enabled: true
+      priority: 高
+      note: 成分党聚集地
+
+    - platform: 考拉海购
+      enabled: false
+      priority: 低
+
+  # 新闻媒体
+  news_media:
+    - platform: 36氪
+      enabled: true
+      rss_feed: true
+
+    - platform: 虎嗅
+      enabled: true
+      rss_feed: true
+
+    - platform: CBNData
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  # 日报配置
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 重点风险
+      - 热门讨论
+      - 竞品动态
+
+  # 周报配置
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 关键洞察
+      - 情景推演
+      - 行动建议
+      - 竞品对标
+      - 用户分析
+
+  # 月报配置
+  monthly_report:
+    enabled: true
+    generate_time: "每月1日 09:00"
+    sections:
+      - 月度总结
+      - 趋势分析
+      - 重点事件复盘
+      - 策略建议
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 2000
+
+  # 需要准备的示范内容
+  demo_scenarios:
+    - title: 成分透明度关注激增
+      type: 洞察示范
+      data_points: 300+
+
+    - title: 敏感肌用户对功效的预期落差
+      type: 用户分析示范
+      data_points: 200+
+
+    - title: 竞品花西子KOC投放识别
+      type: 竞品监控示范
+      data_points: 150+
+
+    - title: 新品上市反馈追踪
+      type: 新品监控示范
+      data_points: 180+
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 100
+    min_sources: 3
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 50
+    min_sources: 2
+    multi_source_verify: false
+
+  low_confidence:
+    min_sample_size: 20
+    min_sources: 1
+    multi_source_verify: false
+    note: 标注为"待验证"，不建议直接行动
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:00"
+    author: Claude
+    changes: 初始创建珀莱雅品牌库配置

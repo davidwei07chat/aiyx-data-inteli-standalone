@@ -7,9 +7,9 @@ social_intel:
   import_dir: data/social-intel
 ai_report:
   enabled: true
-  api_base: https://vcrppsmofoyv.cloud.sealos.io/v1
+  api_base: https://ai.yhgs.cloud
   api_key: ''
-  model: glm-5
+  model: qwen3.8-27b
   timeout: 180
 report_defaults:
   keywords:
@@ -114,7 +114,6 @@ sources:
   url: ''
   tags:
   - 热榜
-  - 其他
   max_items: 50
   enabled: true
   show_frontend: true
@@ -125,7 +124,6 @@ sources:
   url: ''
   tags:
   - 热榜
-  - 其他
   max_items: 50
   enabled: true
   show_frontend: true
@@ -137,6 +135,7 @@ sources:
   tags:
   - 热榜
   - 财经
+  - 其他
   max_items: 50
   enabled: true
   show_frontend: true
@@ -213,7 +212,7 @@ sources:
   url: ''
   tags:
   - 热榜
-  - 文旅
+  - 其他
   max_items: 50
   enabled: true
   show_frontend: true
@@ -250,37 +249,15 @@ sources:
   max_items: 50
   enabled: true
   show_frontend: true
-- id: baiduhot
-  name: 百度实时热点
-  type: rss
-  platform: 其他
-  url: https://rsshub.rssforever.com/baidu/top/realtime
-  tags:
-  - RSS源
-  - 其他
-  max_items: 50
-  enabled: true
-  show_frontend: true
 - id: ftchinese
-  name: FT中文网 - 今日焦点
+  name: FT中文网 - 生活时尚
   type: rss
   platform: 财经
-  url: http://www.ftchinese.com/rss/news
+  url: https://www.chineseft.net/rss/lifestyle
   tags:
   - RSS源
-  - 财经
   - 国际
-  max_items: 50
-  enabled: true
-  show_frontend: true
-- id: 36kr
-  name: 36氪
-  type: rss
-  platform: 财经
-  url: https://36kr.com/feed-newsflash
-  tags:
-  - RSS源
-  - 财经
+  - 消费
   max_items: 50
   enabled: true
   show_frontend: true
@@ -339,17 +316,6 @@ sources:
   max_items: 50
   enabled: true
   show_frontend: true
-- id: chinaventurenews116
-  name: 投中网 新消费
-  type: rss
-  platform: 财经
-  url: https://rsshub.app/chinaventure/news/116
-  tags:
-  - RSS源
-  - 财经
-  max_items: 50
-  enabled: true
-  show_frontend: true
 - id: 36krrenqi
   name: 36KR人气
   type: rss
@@ -357,18 +323,7 @@ sources:
   url: https://rsshub.rssforever.com/36kr/hot-list/renqi
   tags:
   - RSS源
-  - 热榜
-  max_items: 50
-  enabled: true
-  show_frontend: true
-- id: 36krlife
-  name: 36KR生活
-  type: rss
-  platform: 热榜
-  url: https://www.aiyxdatatest.cn/rsshub/36kr/information/happy_life
-  tags:
-  - RSS源
-  - 热榜
+  - 生活
   max_items: 50
   enabled: true
   show_frontend: true
@@ -377,28 +332,6 @@ sources:
   type: rss
   platform: 财经
   url: https://rsshub.rssforever.com/caixin/latest
-  tags:
-  - RSS源
-  - 财经
-  max_items: 50
-  enabled: true
-  show_frontend: true
-- id: 36krcontact
-  name: 36KR创投
-  type: rss
-  platform: 财经
-  url: https://www.aiyxdatatest.cn/rsshub/36kr/information/contact
-  tags:
-  - RSS源
-  - 财经
-  max_items: 50
-  enabled: true
-  show_frontend: true
-- id: 36krccs
-  name: 36kr财经
-  type: rss
-  platform: 财经
-  url: https://www.aiyxdatatest.cn/rsshub/36kr/information/ccs
   tags:
   - RSS源
   - 财经
@@ -420,12 +353,11 @@ sources:
 - id: hongcan
   name: 红餐网
   type: rss
-  platform: 财经
-  url: https://www.aiyxdatatest.cn/rsshub/toutiao/user/token/CiZNLHx7bnpA1ymflvltxwD2kmKqZqiKwEI1jDb3Zl5jR5Bfbv4zXBpJCjwAAAAAAAAAAAAAUJFQhf5bsq_HHkupyZ8TX-Cy645IYF_G6RSfWnfqk29tC46lbIXacUb08YclwRnPPD4Q-uCUDhjDxYPqBCIBA5feaMU%3D/enhanced
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/canyin88/zixun
   tags:
   - RSS源
-  - 财经
-  - 餐饮美食
+  - 餐饮
   max_items: 50
   enabled: true
   show_frontend: true
@@ -468,8 +400,7 @@ sources:
   url: https://www.aiyxdatatest.cn/rsshub/cbndata/information/167
   tags:
   - RSS源
-  - 消费
-  - 餐饮美食
+  - 餐饮
   max_items: 50
   enabled: true
   show_frontend: true
@@ -484,15 +415,36 @@ sources:
   max_items: 50
   enabled: true
   show_frontend: true
-- id: tmtpost.com4974294
-  name: 红餐网
+- id: www-aiyxdatatest-cn-4
+  name: 36氪AI
   type: rss
   platform: RSS
-  url: https://www.aiyxdatatest.cn/rsshub/tmtpost/user/4974294
+  url: https://www.aiyxdatatest.cn/rsshub/36kr/information/AI?limit=1
   tags:
   - RSS源
-  - 其他
-  - 餐饮美食
+  - 科技
+  max_items: 50
+  enabled: true
+  show_frontend: true
+- id: www-aiyxdatatest-cn-5
+  name: 虎嗅商业消费
+  type: rss
+  platform: RSS
+  url: https://www.aiyxdatatest.cn/rsshub/huxiu/channel/103?limit=50
+  tags:
+  - RSS源
+  - 消费
+  max_items: 50
+  enabled: true
+  show_frontend: true
+- id: www-chineseft-net
+  name: FT中文网 今日焦点
+  type: rss
+  platform: RSS
+  url: https://www.chineseft.net/rss/news
+  tags:
+  - RSS源
+  - 热榜
   max_items: 50
   enabled: true
   show_frontend: true

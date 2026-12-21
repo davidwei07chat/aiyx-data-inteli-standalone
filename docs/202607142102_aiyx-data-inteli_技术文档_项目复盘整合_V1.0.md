@@ -30,6 +30,8 @@
 - **2026-07-14 中期**: 前端情报舱补齐平台筛选、行业标签筛选、数据源固定标签、内容详情关系关键词、阅读/评论/转发指标和原文入口布局。
 - **2026-07-14 后期**: 后端根路径 `/` 改为完整可视化配置中心，前端“配置中心”按钮直接跳转后端，不再弹出旧版数据源与标签弹窗。
 - **2026-07-14 后期**: 后端配置中心补齐主要文件编辑、默认配置加载、方案保存、锁定编辑、频率词编辑、时间线调度、大模型 Provider、双 AI 角色、`.env` API Key 隔离、连接检测、模型列表读取和延迟颜色显示。
+- **2026-08-12**: 完成数据源有效性与元数据专项核验，移除不可用 RSS 源；修复验证码内容入库、Hacker News 元数据误作摘要和网页乱码问题，并确认热榜历史回退与 RSS 指标解析的后续整改项。
+- **2026-08-12**: 完成频率词运行链路修复：频率词配置从“仅可编辑文本”升级为采集评分、历史文章重算、文章标签写入和前端分组筛选共用的规则来源。
 
 ## 2. 系统定位与核心能力 / System Positioning & Capabilities
 
@@ -38,8 +40,9 @@ AiYX Data Inteli 是面向大消费、财经、科技和公共热点的多源商
 核心能力：
 
 - **多源采集 / Multi-source Collection**: 支持 `hotlist`、`rss`、网页情报采集和社媒授权数据导入。
-- **标签体系 / Tag System**: `RSS源`、`热榜` 是数据源自身属性，属于固定标签；行业标签如财经、科技、文旅、消费等来自 `sources.yaml` 和频率词配置。
-- **情报展示 / Intelligence Lens**: 前端提供按行业、按平台、按关键词三种筛选视角。
+- **标签体系 / Tag System**: `RSS源`、`热榜` 是数据源自身属性，属于固定标签；数据源业务标签来自 `sources.yaml`，频率词组命中后会将 `@tags:` 写入文章业务标签。两类标签在前端共同用于展示和筛选，但保留各自来源。
+- **频率词规则 / Frequency Rules**: 支持全局过滤、正则、必含、命中、排除与组标签；规则由采集评分和历史重算统一执行，不再只是配置中心的展示文本。
+- **情报展示 / Intelligence Lens**: 前端提供按业务标签、按平台、按关键词、按频率词组四种筛选视角。
 - **内容详情 / Selected Signal**: 详情面板展示来源标签、标题、发布时间、阅读/评论/转发/热度、打开原文、正文内容、内容关键词、后端数据源。
 - **关系关键词 / Relation Keywords**: 从标题与正文中提取地点、品牌/关键词、人物，并在正文中用对应颜色高亮。
 - **后端配置中心 / Backend Config Center**: 后端根路径承载完整配置中心，管理数据源、关键词、时间线、提示词、Provider、方案和默认配置。
@@ -63,12 +66,15 @@ AiYX Data Inteli 是面向大消费、财经、科技和公共热点的多源商
 graph TD
     A["RSS / 热榜 / 网页 / 授权导入"] --> B["Collectors"]
     B --> C["CollectionPipeline"]
-    C --> D["SQLite Repository"]
+    C --> M["频率词规则匹配 / scorer"]
+    H["config/frequency_words.txt"] --> R["FrequencyRules Parser"]
+    R --> C
+    M --> D["SQLite Repository"]
     D --> E["FastAPI Web APIs"]
     E --> F["React 情报舱"]
     E --> G["后端可视化配置中心 /"]
-    H["config/*.yaml / *.txt"] --> B
-    H --> E
+    K["config/*.yaml / 其他 *.txt"] --> B
+    K --> E
     I["config/.env"] --> J["AI Backend / AI Frontend"]
     J --> E
     G --> H
@@ -80,8 +86,9 @@ graph TD
 - `backend/ayx_growth_intel/api/main.py`: FastAPI 入口、业务 API、配置读写、AI Provider、模型检测、报告与采集触发。
 - `backend/ayx_growth_intel/api/config_center_view.py`: 后端可视化配置中心 HTML、CSS、前端脚本。
 - `backend/ayx_growth_intel/config.py`: 读取 `sources.yaml`、`.env` 和运行配置，完成后台 AI 配置优先级合并。
-- `backend/ayx_growth_intel/storage.py`: SQLite schema、文章、指标、评论、报告运行记录和概览查询。
-- `backend/ayx_growth_intel/pipeline.py`: 采集流程编排。
+- `backend/ayx_growth_intel/analysis/frequency_rules.py`: 解析 `frequency_words.txt`，执行全局过滤、必含、命中、排除和 `@tags:` 规则。
+- `backend/ayx_growth_intel/storage.py`: SQLite schema、文章、指标、评论、频率词命中字段、报告运行记录和概览查询。
+- `backend/ayx_growth_intel/pipeline.py`: 采集流程编排；频率词保存后负责对存量文章重算。
 - `backend/ayx_growth_intel/collectors/`: RSS、热榜、网页情报、社媒导入采集器。
 - `backend/ayx_growth_intel/analysis/`: 风险评分与日报生成。
 - `frontend/src/main.tsx`: React 主界面、筛选逻辑、详情面板、关系关键词提取和配置中心跳转。
@@ -97,8 +104,8 @@ graph TD
 
 1. **顶部品牌栏**: 显示 `AYX GROWTH INTEL · CONSUMER MARKET RADAR` 与 `大消费经济情报舱`，右侧提供刷新、配置中心、同步并生成按钮。
 2. **运行流程区**: 展示数据采集、关键词匹配、舆情分析、报告生成四步流程。
-3. **筛选区 / Intelligence Lens**: 三个视角按钮：按行业、按平台、按关键词；下方根据当前视角显示对应下拉选择。
-4. **内容列表 / Evidence Stream**: 左侧主列表展示文章来源、固定标签、行业标签、风险、情绪、标题、发布时间、阅读、评论、转发、热度与摘要。
+3. **筛选区 / Intelligence Lens**: 四个视角按钮：按业务标签、按平台、按关键词、按频率词组；下方根据当前视角显示对应下拉选择。
+4. **内容列表 / Evidence Stream**: 左侧主列表展示文章来源、固定标签、业务标签、命中频率词组、风险、情绪、标题、发布时间、源站互动指标与摘要。
 5. **内容详情 / Selected Signal**: 右侧详情卡片展示选中文章的完整信息。
 6. **内容关键词 / Relation Panel**: 详情下方展示地点、品牌/关键词、人物、文章热度和正负情绪值。
 7. **后端数据源 / Source Ledger**: 以轻量列表展示当前启用数据源及其固定标签和行业标签。
@@ -147,10 +154,11 @@ graph TD
 
 配置文件：`config/sources.yaml`
 
-当前运行配置包含 30 个数据源，其中：
+当前运行配置包含 29 个数据源，其中：
 
 - `type=hotlist`: 11 个。
-- `type=rss`: 18 个。
+- `type=rss`: 17 个，其中 16 个启用。
+- `type=social_intel`: 1 个，当前未启用。
 - 其余兼容类型按 `sources.yaml` 中实际 `type` 字段处理。
 
 数据源字段：
@@ -169,11 +177,31 @@ graph TD
 前端筛选规则：
 
 - 平台下拉来自所有启用数据源，不只来自已入库文章。
-- 行业下拉来自数据源业务标签，不包含固定属性标签。
-- 文章卡片显示数据源名称和完整标签。
-- 搜索文本包含标题、摘要、平台、标签、匹配关键词、核心词。
+- 业务标签下拉由数据源业务标签与文章命中的频率词 `@tags:` 合并产生，不包含 `RSS源`、`热榜` 等固定属性标签。
+- 频率词组下拉由 `/settings/runtime.frequency_groups[]` 提供，筛选时严格匹配文章 `matched_frequency_groups`。
+- 文章卡片显示数据源名称、数据源标签、命中业务标签和命中频率词组。
+- 搜索文本包含标题、摘要、平台、展示标签、命中频率词组、匹配关键词和核心词。
 
-### 6.2 内容详情与关系关键词 / Detail & Relation Keywords
+### 6.2 标签规范与约束 / Tag Standards & Constraints
+
+标签是跨配置、采集、存储、接口和前端筛选的统一数据契约，必须按来源分类，禁止用页面文案或临时关键词替代。
+
+| 标签类型 | 唯一来源 | 写入位置 | 用途与约束 |
+| :--- | :--- | :--- | :--- |
+| 固定属性标签 | 数据源 `type` | 运行时数据源标签 | `type=rss` 自动为 `RSS源`，`type=hotlist` 自动为 `热榜`；禁止人工重复维护或作为业务分类筛选项。 |
+| 数据源业务标签 | `config/sources.yaml` 的 `tags` | 运行时数据源标签 | 描述一个数据源的固定业务覆盖范围，例如财经、科技、文旅；参与文章展示、业务标签筛选与搜索。 |
+| 频率词命中业务标签 | `config/frequency_words.txt` 的 `@tags:` | `articles.matched_frequency_tags` | 仅在文章命中对应频率词组后写入，用于表达文章内容的动态业务归属；参与文章展示、业务标签筛选与搜索。 |
+| 频率词组 | `config/frequency_words.txt` 的 `[组名]` | `articles.matched_frequency_groups` | 表达具体规则主题，例如 `宠物消费-品牌竞品`；仅参与频率词组展示、筛选与搜索，不可作为业务标签字段替代品。 |
+
+强制规则：
+
+1. 自定义业务标签允许存在；配置中心的频率词标签选项必须由固定标签池与当前频率词文件中的标签动态合并，禁止仅依赖写死清单。
+2. `matched_frequency_tags` 与 `matched_frequency_groups` 必须分别存储、分别返回、分别筛选，禁止将词组名写入业务标签或将业务标签当作词组名。
+3. 前端的标签展示、业务标签筛选、频率词组筛选和全文搜索必须消费同一套接口字段，不能只显示配置或只依赖 `report_defaults`。
+4. 新增、重命名或删除标签时，必须同步检查 `sources.yaml`、`frequency_words.txt`、历史文章重算结果、`/settings/runtime`、`/articles` 和前端筛选选项。
+5. 修改标签规则后必须保存频率词配置触发重载与重算；不可假定未重新采集的历史文章会自动获得新标签。
+
+### 6.3 内容详情与关系关键词 / Detail & Relation Keywords
 
 前端文件：`frontend/src/main.tsx`
 
@@ -192,7 +220,7 @@ graph TD
 - 排除项：作者名、泛化技术词、无业务含义词不应进入人物或品牌列表。
 - 高亮：正文中的地点、品牌/关键词、人物使用对应 `mark-*` 样式标注。
 
-### 6.3 采集、分析与报告 / Collection, Analysis & Report
+### 6.4 采集、分析与报告 / Collection, Analysis & Report
 
 主要流程：
 
@@ -206,21 +234,40 @@ graph TD
 - 风险等级来自 `backend/ayx_growth_intel/analysis/scorer.py`。
 - 文章热度按 0-100 显示，并在内容关键词区使用渐变条。
 - 正负情绪值按 -10 至 +10 显示，并使用渐变条。
-- 阅读、评论、转发优先使用 metrics 表；当指标字段为 0 时，前端从摘要中的“阅读数/评论数/播放数”等文本兜底解析。
+- 互动指标只读取由采集器从源响应中结构化写入 `metrics.metric_values` 的字段；前端不得从标题、摘要、URL、排名或热度评分推断、换算或补齐指标。
+- 发布时间只使用 RSS 的 `published`/`updated`、授权导入的明确发布时间字段，或上游明确给出的创建时间。`last_seen_at` 仅表示本系统最后一次观察到该记录的时间，不得标为发布时间。
 
-### 6.4 频率词编辑 / Frequency Word Editing
+### 6.5 频率词编辑 / Frequency Word Editing
 
 配置文件：`config/frequency_words.txt`
+
+频率词是可执行规则，不是仅用于页面展示的关键词清单。文件由 `backend/ayx_growth_intel/analysis/frequency_rules.py` 解析，采集时通过 `scorer.py` 匹配；命中结果写入文章，并由前端使用。
+
+规则语义：
+
+- `[组名]`: 一个可筛选的频率词组名称。
+- `/词1|词2/`: 组内“任一命中”规则；一个组存在此类规则时，至少命中一条才会进入该组。
+- `+/词1|词2/`: 必含规则；同一组所有必含规则均需满足。
+- `!/词1|词2/`: 排除规则；任一命中即不进入该组。
+- `[GLOBAL_FILTER]`: 全局过滤规则；命中后不写入任何频率词组或频率词业务标签。
+- `@tags:标签1,标签2`: 命中该组后写入文章 `matched_frequency_tags`，并参与“按业务标签”筛选。
 
 后端配置中心在原始文本编辑器下方提供结构化编辑：
 
 - 全局过滤词 `GLOBAL_FILTER` 增删。
 - 关键词组增删。
 - 组内关键词添加、删除、整理格式。
-- 组标签勾选，至少一个分类标签。
+- 组标签可配置一个或多个，勾选项基于“固定标签池 + 当前频率词文件已出现的自定义标签”动态生成；例如 `宠物消费` 会正确显示并保持选中状态。
 - 支持 `/正则/`、`+必含词`、普通关键词和排除词。
 
-### 6.5 时间线调度 / Timeline Scheduling
+保存与同步规则：
+
+1. 配置中心调用 `/api/save` 保存 `file=frequency`。
+2. 后端重新加载频率词规则，并对现有文章执行重算。
+3. 匹配结果写入 `articles.matched_frequency_groups` 与 `articles.matched_frequency_tags`。
+4. `/settings/runtime` 返回 `frequency_groups[]` 元数据，`/articles` 返回上述文章字段，前端据此展示与筛选。
+
+### 6.6 时间线调度 / Timeline Scheduling
 
 配置文件：`config/timeline.yaml`
 
@@ -232,7 +279,7 @@ graph TD
 - 采集、AI 分析、推送开关。
 - 周视图展示深夜静默、工作日、晚间汇总等时间块。
 
-### 6.6 方案、默认配置与锁定 / Profiles, Defaults & Lock
+### 6.7 方案、默认配置与锁定 / Profiles, Defaults & Lock
 
 相关目录：
 
@@ -336,11 +383,11 @@ AI_FRONTEND_SOUL=
 | `/` | GET | 后端可视化配置中心 | 返回完整 HTML，不再返回 JSON |
 | `/api` | GET | 后端服务信息 | 返回 name、developer、health、docs、runtime_settings、frontend |
 | `/health` | GET | 健康检查 | Docker 和运维检查使用 |
-| `/settings/runtime` | GET | 运行配置 | 返回数据源、默认关键词、行业、AI 角色 |
+| `/settings/runtime` | GET | 运行配置 | 返回数据源、默认关键词、行业、频率词组元数据和 AI 角色 |
 | `/settings/config` | GET/POST | 兼容配置中心 | 读写 sources 配置 |
 | `/config-files` | GET | 配置文件列表 | 返回主要配置文件、是否存在、默认文件状态 |
 | `/api/load` | GET | 读取配置文件 | `file=config|sources|frequency|timeline|...` |
-| `/api/save` | POST | 保存配置文件 | 写入 `config/` 下对应文件 |
+| `/api/save` | POST | 保存配置文件 | 写入 `config/` 下对应文件；保存 `file=frequency` 时重载规则并重算现有文章，响应含 `reanalyzed` |
 | `/api/profiles/list` | GET | 方案列表 | 读取 `config/profiles/` |
 | `/api/profiles/load` | GET | 加载方案 | 按名称读取方案内容 |
 | `/api/profiles/save` | POST | 保存方案 | 保存当前配置快照 |
@@ -352,7 +399,7 @@ AI_FRONTEND_SOUL=
 | `/api/report/latest_summary` | GET | 最新内容摘要 | 后端配置中心右侧预览使用 |
 | `/api/web/terminal` | GET | Web 终端占位 | 兼容配置中心入口 |
 | `/overview` | GET | 首页概览 | 返回 articles、high_risk、platforms 等 |
-| `/articles` | GET | 文章列表 | 支持 `limit` 参数 |
+| `/articles` | GET | 文章列表 | 支持 `limit`、`days`、`q`、风险和情绪参数；返回频率词组与频率词业务标签字段 |
 | `/collect/run` | POST | 单任务采集 | 按关键词触发采集 |
 | `/collect/run-all` | POST | 全源采集 | 对所有启用源执行采集 |
 | `/reports/daily` | POST | 生成日报 | 根据关键词、核心词、行业生成报告 |
@@ -395,8 +442,11 @@ AI_FRONTEND_SOUL=
 - `like_count`
 - `comment_count`
 - `share_count`
+- `source_metrics`: 源响应中实际存在、由采集器解析并写入的指标键值对；为空时表示源未提供互动数据，不显示合成指标。
 - `matched_keywords`
 - `matched_core_terms`
+- `matched_frequency_groups`: 命中的频率词组名称数组，例如 `宠物消费-品牌竞品`。
+- `matched_frequency_tags`: 由命中组 `@tags:` 派生的业务标签数组，例如 `宠物消费`。
 
 ### 10.2 RuntimeSettings
 
@@ -406,6 +456,7 @@ AI_FRONTEND_SOUL=
 - `report_defaults.keywords[]`: 默认关键词。
 - `report_defaults.core_terms[]`: 默认核心词。
 - `report_defaults.industries[]`: 行业默认配置。
+- `frequency_groups[]`: 频率词组元数据，元素包含 `name` 与 `tags[]`；用于前端生成“按频率词组”筛选项。
 - `ai_report`: 旧兼容 AI 配置。
 - `ai_roles.backend`: 后台 AI。
 - `ai_roles.frontend`: 前端交互 AI。
@@ -421,6 +472,8 @@ AI_FRONTEND_SOUL=
 - `content_chunks`
 - `crawl_jobs`
 - `report_runs`
+
+`articles` 表额外维护 `matched_frequency_groups`、`matched_frequency_tags` 两个 JSON 文本列。仓储层将其标准化为数组后再由 `/articles` 返回，前端无需自行解析数据库存储格式。
 
 ## 11. 部署、路径与运维 / Deployment, Paths & Operations
 
@@ -552,7 +605,7 @@ python -m compileall backend/ayx_growth_intel
 
 ### 13.3 平台筛选缺少部分数据源
 
-- **表现**: 已配置 11 个热榜、18 个 RSS，但平台筛选只显示少数平台。
+- **表现**: 已配置 11 个热榜、17 个 RSS，但平台筛选只显示少数平台。
 - **原因**: 选项来源依赖已入库文章或部分运行数据。
 - **修复**: 平台选项来自所有启用数据源；标签来自数据源配置。
 - **验证**: 平台下拉应包含所有启用源名称。
@@ -610,6 +663,7 @@ python -m compileall backend/ayx_growth_intel
 
 - 新增数据源必须写入 `config/sources.yaml`，并明确 `type`、`platform`、`tags` 和 `enabled`。
 - 固定标签由数据源 `type` 决定，不要求用户重复输入。
+- 新增、重命名或删除标签必须遵守“6.2 标签规范与约束”：核对标签来源、频率词重算、运行时接口字段和前端筛选结果，避免配置、存储与展示断链。
 - 新增模型 Provider 必须写入 `config/ai_models.yaml`，API Key 只写入 `config/.env`。
 - 修改配置中心功能时优先更新 `backend/ayx_growth_intel/api/config_center_view.py`，不要恢复前端弹窗配置中心。
 - 修改前端详情布局时必须检查：指标同行、打开原文位置、正文自动换行、关系关键词内边距和高亮。
@@ -670,7 +724,120 @@ python -m compileall backend/ayx_growth_intel
 
 后续涉及新增前端附加模块、AI 报告上下文、SQLite 查询或首页刷新链路时，应优先参考该错误复盘中的“防复发规则”。
 
-## 16. 整合结论 / Consolidated Conclusion
+## 16. 2026-08-12 数据源质量与元数据复盘 / Source Quality & Metadata Retrospective
+
+### 16.1 数据真实性约束
+
+互动数、发布时间和摘要必须来自数据源响应，或通过技术手段直接取得的原文元数据。系统禁止虚拟数据、推算数据、统一模板指标，以及由标题、URL、排名反推的字段。源未提供的字段保持为空，并在页面明确标注为“源未提供”。
+
+### 16.2 已移除的无效数据源
+
+以下 6 个源在实时检查中不可作为稳定 RSS 内容源，已从 `config/sources.yaml` 移除，并清除历史文章：
+
+| 数据源 | 实测结果 | 处理 |
+| :--- | :--- | :--- |
+| `36kr` | 返回 HTML 页面，不是 RSS XML | 移除 |
+| `chinaventurenews116`（投中网） | Cloudflare `403` | 移除 |
+| `36krlife` | `503` | 移除 |
+| `36krcontact` | `503` | 移除 |
+| `36krccs` | `503` | 移除 |
+| `baiduhot`（百度实时热点 RSS） | 请求超时 | 移除 |
+
+清理结果：共清除上述源的 970 条历史文章；数据库复核确认已移除源残留文章为 0。
+
+### 16.3 本轮已完成修复
+
+#### 16.3.1 验证码页面误作正文或摘要
+
+- **表现**: 上海本地宝等 RSS 条目或原文请求返回“拼图块、拖动蓝色、验证超时”等验证页文本，被展示为摘要或正文。
+- **根因**: RSS 摘要和原文请求的内容质量校验不一致，原文抓取结果没有经过验证码特征过滤。
+- **修复**: 在 `content_quality.py` 定义验证码特征；`rss_collector.py` 对 RSS 摘要和原文抓取结果执行同一校验。验证页不生成文章记录；能够直连获取真实正文的条目仍保留。
+- **验证**: 上海本地宝复采由 10 条降为 6 条有效正文，验证码文本和乱码计数均为 0。
+
+#### 16.3.2 Hacker News 元数据误作摘要
+
+- **表现**: Hacker News RSS 的 `Article URL`、`Comments URL`、`Points`、`# Comments` 被展示为摘要。
+- **根因**: 该 RSS 的摘要实际是元数据块，不是文章摘要。
+- **修复**: `rss_collector.py` 仅对 `hacker-news` 解析源内明确存在的 `Points` 和 `# Comments`，分别写为“积分”“评论”；URL 元数据不再进入摘要。
+- **验证**: Hacker News 伪摘要残留为 0，已存在真实源指标记录。
+
+#### 16.3.3 未声明编码导致正文乱码
+
+- **表现**: 个别网页正文出现 `å¯¼è¯­` 形式的 UTF-8 乱码。
+- **根因**: 上游未声明 charset 时，HTTP 客户端退回 ISO-8859-1 解码。
+- **修复**: `content_extractor.py` 在响应未声明有效编码时使用探测到的响应编码解码原始字节；无法判定时保持原响应文本，不做猜测性替换。
+- **验证**: 上海本地宝复采样本乱码计数为 0。
+
+### 16.4 已确认的程序缺陷与本轮修复
+
+#### 16.4.1 RSS 内嵌互动字段未写入指标表（已修复）
+
+- **表现**: 红餐网卡片显示“未采集互动数据”，但原始 RSS 明确包含 `阅读数`、`点赞数`、`收藏数`、`转发数`、`评论数`、`热度`；CBNData、钛媒体和新浪旅游 RSS 也包含阅读数或热度。
+- **根因**: `RssCollector` 会保存摘要和正文，但当前除 Hacker News 外未解析 RSS HTML 内的互动字段，所以 `metrics` 表没有对应记录，前端按数据契约显示为空。
+- **修复**: 在 RSS 采集器增加严格字段解析器，只匹配源响应中明确存在的 `阅读数`、`点赞数`、`收藏数`、`转发数`、`评论数`、`热度`及其数值，写入 `metrics.metric_values`。当标准 RSS 日期缺失时，只接受源内明确标注的 `创建时间`，不做时区推算。未出现的字段不写入，不用 `0` 补齐；自然语言中的“热度高”等不得被识别为指标。
+- **回填验证**: 新浪旅游 RSS 成功写入 23 条真实热度；钛媒体成功写入 8 条真实指标，例如“阅读 1822”“阅读 11813、点赞 1、收藏 2”。红餐网源在本轮回填时 HTTP 超时，未用历史值或默认值填充，待源恢复后按同一规则重新采集。
+- **验收结果**: 数据库中有真实指标的来源仅为新浪旅游、钛媒体、Hacker News；空指标记录为 0。其他源页面显示“源未提供互动数据”。
+
+#### 16.4.2 热榜 API 不可用时错误呈现历史回退数据（已修复）
+
+- **表现**: 抖音、知乎、微博、今日头条等热榜条目显示“采集 2026-08-12 12:12”，但没有发布时间、摘要和互动数据。
+- **根因**: 实时热榜 API `https://newsnow.busiyi.world/api/s` 返回 Cloudflare `403` 后，系统回退到 `/app/legacy/news` 的历史库。历史记录仅含标题、URL、排名、`first_crawl_time`、`last_crawl_time` 和 `crawl_count`，没有文章发布时间、摘要或互动元数据；保存流程又将本次同步时间写入 `last_seen_at`，造成“刚采集”的误解。
+- **已核验证据**: 抖音、知乎等历史记录的源 `last_crawl_time` 均为 `08-01`；直连知乎文章为 `403`，抖音初始 HTML 是动态空壳，常规 HTTP 抓取不能合法补全正文或指标。
+- **修复**: 移除 `HotlistCollector` 的历史库回退路径；实时 API 请求失败或返回空结果时，该源采集任务明确失败，不返回旧文章。仓储启动迁移会清除带 `crawl_count` 的历史回退记录及其关联正文、评论、指标和事件关系。
+- **界面修复**: 缺失字段改为“源未提供发布时间”“源未提供互动数据”；`last_seen_at` 改标为“记录入库”，不再写成采集时间或发布时间。
+- **验收结果**: 历史热榜回退记录为 0；实时 API `403` 时不会再生成伪新鲜热榜内容。只有恢复可验证的实时源或接入授权接口后才会重新出现相应热榜数据。
+
+### 16.5 数据源能力边界，不属于程序缺陷
+
+| 情况 | 示例 | 说明 |
+| :--- | :--- | :--- |
+| 源不提供发布时间 | 上海本地宝、小绿文部分条目 | RSS 原始 entry 没有 `published`/`updated`，不能补发布时间。 |
+| 源不提供摘要 | 部分抖音、知乎历史热榜条目 | 原始记录只有标题与 URL，不得自动生成摘要。 |
+| 源不提供互动数据 | 多数普通 RSS 文章 | RSS 协议不保证阅读、点赞、评论或转发字段；缺失时保持为空。 |
+| 反爬或动态页面 | 知乎、抖音 | 知乎直连 `403`，抖音初始 HTML 无正文；没有授权 API 或合规浏览器采集方案前不可补全。 |
+
+### 16.6 验证结果与防复发规则
+
+验证命令：
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path 'backend').Path
+python -m pytest backend/tests
+```
+
+结果：24 项测试全部通过；`GET http://127.0.0.1:18088/health` 返回 `{"status":"ok"}`。数据库复核确认：已移除源文章 0、验证码摘要/正文 0、Hacker News 伪摘要 0。
+
+防复发规则：
+
+1. 新增源必须先验证 HTTP 状态、Content-Type、RSS/XML 解析结果、条目数量、发布时间字段和可用元数据字段。
+2. 采集器负责结构化提取源字段；前端只展示 `source_metrics`，不得解析文本兜底或计算指标。
+3. 历史快照与实时采集必须使用不同状态和时间字段，禁止用本次同步时间伪装源发布时间或源抓取时间。
+4. 验证码页、反爬页、错误页和纯元数据页不得作为正文或摘要入库。
+5. 每次调整采集器后，至少执行目标源复采、数据库残留审计和 `backend/tests`。
+
+### 16.7 频率词配置未进入运行链路（已修复）
+
+- **表现**: 后端配置中心能编辑 `frequency_words.txt`，但自定义频率词组不产生文章匹配结果；前端“按关键词”只使用报告默认关键词与核心词，无法按频率词组查看内容。截图中的自定义标签（如 `宠物消费`）仅在上方文本标签显示，未在固定勾选项中保持选中状态。
+- **根因**: 频率词文件此前仅被配置中心读取、编辑和保存，`CollectionPipeline` 与 `score_article()` 未加载规则；保存 `file=frequency` 也未触发运行时规则重载。前端行业筛选只读取数据源标签，关键词筛选只读取 `report_defaults`，未消费频率词组元数据或文章命中结果。
+- **修复**:
+  - 新增 `backend/ayx_growth_intel/analysis/frequency_rules.py`，解析 `[GLOBAL_FILTER]`、词组、`/正则/`、`+必含`、`!排除` 和 `@tags:`。
+  - `CollectionPipeline` 将规则传入评分器；命中结果写入 `matched_frequency_groups`、`matched_frequency_tags`。
+  - SQLite schema 与迁移补充两个频率词命中字段；旧库自动加列。
+  - 保存频率词后重新加载规则，并重算现有文章；接口响应的 `reanalyzed` 返回重算数量。
+  - `/settings/runtime` 返回 `frequency_groups[]`，`/articles` 将频率词命中字段标准化为数组。
+  - 配置中心标签池合并当前频率词中的自定义标签；前端新增“按频率词组”，业务标签筛选合并数据源标签和频率词 `@tags:`，文章卡片与详情显示命中词组。
+- **验证**:
+  - 新增 `backend/tests/test_frequency_rules.py`，覆盖必含、命中、排除、全局过滤和多标签写入。
+  - 新增 API 回归：保存频率词后，已入库的“麦富迪猫粮推出宠物营养新品”被重算为 `宠物消费-品牌竞品` 和 `宠物消费`。
+  - 执行 `pytest backend/tests -q`，34 项通过；执行 `npm run build`，TypeScript 检查与 Vite 生产构建通过。
+
+防复发规则：
+
+1. 任何新增的可编辑配置都必须明确其运行时加载点、影响的数据字段、消费接口和前端展示位置；不得只完成编辑器而不接入业务链路。
+2. 标签的来源必须区分数据源固定属性、数据源业务标签和频率词命中业务标签；前端筛选应使用与显示相同的数据契约。
+3. 修改频率词规则格式、评分器或文章 schema 时，必须覆盖保存重载、历史重算、`/settings/runtime`、`/articles` 和前端构建验证。
+
+## 17. 整合结论 / Consolidated Conclusion
 
 AiYX Data Inteli 当前已经从单纯的数据源配置与文章展示，升级为前端情报舱加后端可视化配置中心的双页面系统。前端负责高密度情报浏览、筛选、关系关键词和报告触发；后端负责配置文件、数据源、标签、关键词、时间线、方案、默认配置和大模型运行环境。
 

@@ -98,6 +98,9 @@ class AIReportGenerator:
             "industries": base_report.get("industries", []),
             "ai_status": "generated",
             "model": self.config.ai_report_model,
+            "analysis_method": "configured_prompt_model",
+            "analysis_prompt": self.analysis_prompt_path.name if self.analysis_prompt_path else "built_in_prompt",
+            "analysis_dimensions": ["市场情绪与争议", "热点与风险信号", "增长趋势与机会"],
         })
         return parsed
 
@@ -133,6 +136,9 @@ class AIReportGenerator:
             "growth_recommendations": "暂无 AI 增长建议。",
             "outlook_strategy": base_report.get("executive_summary", "暂无报告摘要。"),
             "standalone_summaries": [],
+            "analysis_method": "rules_only",
+            "analysis_prompt": "",
+            "analysis_dimensions": ["基础事件统计"],
         })
         return enriched
 

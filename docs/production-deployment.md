@@ -1,53 +1,69 @@
-﻿# 生产部署指南
+# 部署指南
 
-## 架构
+## IP + 端口模式
 
-`docker-compose.prod.yml` 启动四个内部服务：
+默认 `docker-compose.yml` 面向没有域名的服务器，访问地址为：
 
-- `gateway`：Caddy 提供 HTTPS、Basic Auth、静态前端和 `/api` 反向代理。
-- `backend`：FastAPI 业务服务，仅暴露在 Docker 内网。
-- `crawler`：Playwright 浏览器采集服务，仅接受内部后端调用。
-- `scheduler`：按 `COLLECT_INTERVAL_SECONDS` 调用后端采集接口。
-
-用户只访问 `https://APP_DOMAIN`；后端、数据库和爬虫端口不会暴露到公网。
-
-## 首次部署
-
-1. 在服务器防火墙放行 TCP `80` 和 `443`。
-2. 将域名 A/AAAA 记录解析到服务器公网 IP。
-3. 克隆仓库并复制 `.env.example` 为 `.env`。
-4. 使用 `docker run --rm caddy:2.10.2-alpine caddy hash-password --plaintext '强密码'` 生成 `APP_ADMIN_PASSWORD_HASH`；写入 `.env` 前，将哈希中的每个 `$` 替换成 `$$`，避免 Docker Compose 将其解释为变量。
-5. 填写 `.env` 中的域名、邮箱、管理账号密码哈希和 AI 配置。
-6. 执行 `docker compose -f docker-compose.prod.yml up -d --build`。
-7. 使用 `docker compose -f docker-compose.prod.yml ps` 确认四个服务健康。
-
-Caddy 会自动申请和续期 HTTPS 证书；域名 DNS 必须在启动前生效。
-
-## 数据与备份
-
-业务数据写入 Docker 卷 `aiyx-data-inteli_aiyx_data`。定期备份：
-
-```bash
-docker run --rm -v aiyx-data-inteli_aiyx_data:/data -v "$PWD:/backup" alpine tar czf /backup/aiyx-data-$(date +%F).tgz -C /data .
+```text
+http://服务器IP:15179
 ```
 
-社媒 JSON 导入目录是 `data/social-intel/`。将合规授权的 JSON 文件放入该目录后，下一次采集会自动导入。
+该编排启动网关、后端、Playwright 爬虫和定时采集器。只有网关映射到宿主机，后端和爬虫只在 Docker 内网通信。
 
-## 日常操作
+首次部署：
 
 ```bash
-# 查看日志
-docker compose -f docker-compose.prod.yml logs -f
+git clone https://github.com/davidwei07chat/aiyx-data-inteli-standalone.git
+cd aiyx-data-inteli-standalone
+cp .env.example .env
+```
 
-# 更新到最新代码
-git pull
+填写 `.env` 中的 `APP_ADMIN_PASSWORD_HASH` 和 `AI_API_KEY` 后启动：
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+服务器防火墙放行 TCP `15179`。修改 `APP_HTTP_PORT` 可以更换宿主机端口；容器内部网关仍监听 80。
+
+## 域名 HTTPS 模式
+
+`docker-compose.prod.yml` 适合正式域名部署。配置 `APP_DOMAIN`、`ACME_EMAIL`、管理凭据和 AI 参数后执行：
+
+```bash
 docker compose -f docker-compose.prod.yml up -d --build
-
-# 停止服务，但保留业务数据
-docker compose -f docker-compose.prod.yml down
 ```
 
-## 兼容性
+域名必须已经解析到服务器，防火墙放行 TCP `80` 和 `443`。Caddy 会自动申请和续期证书。
 
-现有 `docker-compose.yml` 不会被替换，仍可用于本机开发。生产编排通过 `AYX_WEB_INTEL_ENDPOINT=http://crawler:11235` 将网页采集指向内置服务；未设置该变量时，程序继续使用原有 `config/sources.yaml` 中的 `web_intel.endpoint`。
+## 服务说明
 
+- `gateway`：静态前端、Basic Auth 和 `/api` 反向代理
+- `backend`：FastAPI 业务服务
+- `crawler`：Playwright 网页采集服务
+- `scheduler`：按 `COLLECT_INTERVAL_SECONDS` 定时触发采集
+
+## 持久化与备份
+
+业务数据保存在 `aiyx_data_inteli_data` Docker Volume，Caddy 数据保存在独立 Volume。`config/` 和 `data/social-intel/` 使用项目目录挂载，便于配置和导入文件管理。
+
+备份示例：
+
+```bash
+docker run --rm \
+  -v aiyx-data-inteli_aiyx_data_inteli_data:/data \
+  -v "$PWD:/backup" \
+  alpine tar czf /backup/aiyx-data-$(date +%F).tgz -C /data .
+```
+
+## 更新与排障
+
+```bash
+git pull
+docker compose up -d --build
+docker compose logs -f
+docker compose ps
+```
+
+不要提交 `.env`、`config/.env`、数据库文件或真实服务密钥。

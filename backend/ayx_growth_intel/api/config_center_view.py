@@ -9,7 +9,7 @@ def render_backend_config_center() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>AYX Growth Intel 可视化配置中心</title>
+  <title>AiYX DATA INTELI 配置中心</title>
   <style>
     :root{--ink:#172033;--muted:#68707d;--line:#e3e7ee;--paper:#fff;--canvas:#f5f3f2;--brand:#1f6bff;--brandSoft:#eef5ff;--dark:#0d1c32;--action:#ff5722;--green:#16825d;--risk:#b42318;--warn:#a15c07}
     *{box-sizing:border-box} body{margin:0;background:var(--canvas);color:var(--ink);font-family:Manrope,"Microsoft YaHei",Arial,sans-serif} button,input,select,textarea{font:inherit} button{border:0;border-radius:8px;min-height:38px;padding:0 13px;font-weight:850;cursor:pointer}
@@ -18,13 +18,14 @@ def render_backend_config_center() -> str:
     .brand small{color:var(--brand);font-weight:950;letter-spacing:.06em}.brand h1{margin:2px 0 0;font-size:23px;line-height:1.1}.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ghost{background:#fff;border:1px solid #d0d5dd;color:var(--dark)}.primary{background:var(--dark);color:#fff}.orange{background:var(--action);color:#fff}.green{background:var(--green);color:#fff}.danger{background:#fff1f1;color:var(--risk);border:1px solid #ffd0d0}.locked{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
     .metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}.metric span{display:block;color:var(--muted);font-size:12px;font-weight:850}.metric strong{font-size:25px;line-height:1.2}
     .layout{display:grid;grid-template-columns:270px minmax(0,1fr) 360px;gap:14px;align-items:start}.panel{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 50px rgba(13,28,50,.04);overflow:hidden}.head{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}.head h2{margin:0;font-size:16px}.body{padding:14px;display:grid;gap:12px}
-    .tabs{display:grid;gap:8px}.tab{width:100%;text-align:left;background:#fff;border:1px solid var(--line);display:grid;gap:3px;height:auto;padding:10px}.tab.active{border-color:var(--brand);background:var(--brandSoft);box-shadow:inset 3px 0 0 var(--brand)}.tab b{font-size:13px}.tab small{color:var(--muted);font-weight:700}.pill{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;background:#eef4ff;color:#175cd3;font-size:12px;font-weight:850}.pill.hot{background:#fff2dc;color:#9a5b00}.pill.off{background:#f2f4f7;color:#667085}.pill.ok{background:#e9f8f1;color:#047857}.pill.warn{background:#fff7ed;color:#b45309}.tag-hot{background:rgba(255,153,0,.14);color:#9a5b00;border-color:rgba(255,153,0,.25)}.tag-region{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.24)}.tag-finance{background:rgba(22,163,74,.12);color:#047857;border-color:rgba(22,163,74,.24)}.tag-tech{background:rgba(79,70,229,.12);color:#4338ca;border-color:rgba(79,70,229,.24)}.tag-culture{background:rgba(219,39,119,.10);color:#be185d;border-color:rgba(219,39,119,.22)}.tag-education{background:rgba(124,58,237,.10);color:#6d28d9;border-color:rgba(124,58,237,.22)}.tag-military{background:rgba(71,85,105,.12);color:#475569;border-color:rgba(71,85,105,.24)}.tag-international{background:rgba(8,145,178,.12);color:#0e7490;border-color:rgba(8,145,178,.24)}.tag-consumer{background:rgba(234,88,12,.11);color:#c2410c;border-color:rgba(234,88,12,.23)}.tag-other{background:rgba(100,116,139,.10);color:#64748b;border-color:rgba(100,116,139,.22)}
+    .tabs{display:grid;gap:8px}.tab{width:100%;text-align:left;background:#fff;border:1px solid var(--line);display:grid;gap:3px;height:auto;padding:10px}.tab.active{border-color:var(--brand);background:var(--brandSoft);box-shadow:inset 3px 0 0 var(--brand)}.tab b{font-size:13px}.tab small{color:var(--muted);font-weight:700}.pill{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;background:#eef4ff;color:#175cd3;font-size:12px;font-weight:850}.pill.hot{background:#fff2dc;color:#9a5b00}.pill.off{background:#f2f4f7;color:#667085}.pill.ok{background:#e9f8f1;color:#047857}.pill.warn{background:#fff7ed;color:#b45309}.tag-hot{background:rgba(255,153,0,.14);color:#9a5b00;border-color:rgba(255,153,0,.25)}.tag-region{background:rgba(14,165,233,.12);color:#0369a1;border-color:rgba(14,165,233,.24)}.tag-finance{background:rgba(22,163,74,.12);color:#047857;border-color:rgba(22,163,74,.24)}.tag-tech{background:rgba(79,70,229,.12);color:#4338ca;border-color:rgba(79,70,229,.24)}.tag-culture{background:rgba(219,39,119,.10);color:#be185d;border-color:rgba(219,39,119,.22)}.tag-education{background:rgba(124,58,237,.10);color:#6d28d9;border-color:rgba(124,58,237,.22)}.tag-military{background:rgba(71,85,105,.12);color:#475569;border-color:rgba(71,85,105,.24)}.tag-international{background:rgba(8,145,178,.12);color:#0e7490;border-color:rgba(8,145,178,.24)}.tag-consumer{background:rgba(234,88,12,.11);color:#c2410c;border-color:rgba(234,88,12,.23)}.tag-food{background:rgba(217,45,32,.10);color:#b42318;border-color:rgba(217,45,32,.22)}.tag-life{background:rgba(13,148,136,.11);color:#0f766e;border-color:rgba(13,148,136,.23)}.tag-other{background:rgba(100,116,139,.10);color:#64748b;border-color:rgba(100,116,139,.22)}
     .editorTools{display:flex;gap:8px;flex-wrap:wrap}.editor{width:100%;min-height:560px;border:1px solid #d0d5dd;border-radius:8px;padding:12px;font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;line-height:1.55;resize:vertical;background:#fff;white-space:pre;overflow:auto}.editor:disabled,.field:disabled{background:#f6f7f9;color:#7a8290}.field{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:9px 10px;background:#fff;min-width:0}
     .split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.form{display:grid;gap:10px}.form label{display:grid;gap:5px;color:var(--muted);font-size:12px;font-weight:850}.fieldLabel{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;font-weight:850}.help{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#667085;font-size:11px;font-weight:950;line-height:1}.help::after{content:attr(data-tip);position:absolute;right:0;bottom:calc(100% + 7px);z-index:30;width:230px;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;background:#172033;color:#fff;font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 30px rgba(13,28,50,.18);opacity:0;pointer-events:none;transform:translateY(4px);transition:.12s}.help:hover::after{opacity:1;transform:translateY(0)}.kv{display:grid;gap:8px}.kvRow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0f4;padding-bottom:8px;font-size:13px}.kvRow span:last-child{text-align:right;color:var(--muted)}.timelineSummary{display:grid;gap:9px}.timelineSummary .summaryTop{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:9px;display:grid;gap:5px}.timelineDay{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;display:grid;gap:6px}.timelineDay b{font-size:13px}.timelineSlot{display:grid;gap:3px;border-top:1px solid #edf0f4;padding-top:6px;color:#475467;font-size:12px;line-height:1.4}.sourceList,.previewList,.profileList{display:grid;gap:7px;max-height:350px;overflow:auto}.sourceItem{border:1px solid var(--line);border-radius:8px;padding:9px;background:#fff;display:grid;gap:5px}.sourceItem b{font-size:13px}.sourceItem small{color:var(--muted)}.chips{display:flex;gap:5px;flex-wrap:wrap}
     .keywordCloud{display:flex;gap:7px;flex-wrap:wrap;max-height:170px;overflow:auto}.keywordCloud .pill{background:#f5f8ff}.preview{border-top:1px solid #edf0f4;padding-top:9px}.preview b{font-size:13px}.preview p{margin:4px 0 0;color:#475467;font-size:13px;line-height:1.45}.status{min-height:22px;color:var(--muted);font-size:13px}.status.bad{color:var(--risk)}.status.good{color:var(--green)}
     .smartPanel{display:grid;gap:12px}.smartCard{border:1px solid var(--line);border-radius:8px;padding:14px;background:#fff;display:grid;gap:12px}.smartCard h3{margin:0;font-size:16px}.groupGrid,.presetGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.groupCard,.presetCard{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fbfcff;display:grid;gap:8px}.presetCard.active{border-color:var(--brand);background:var(--brandSoft)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tagChecks{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.miniInput{border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;min-width:0;flex:1}.barWeek{display:grid;gap:6px}.barRow{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;font-size:12px}.barTrack{position:relative;height:24px;background:#eef2f7;border-radius:5px;overflow:hidden}.barBlock{position:absolute;top:3px;height:18px;border-radius:4px;background:#6b5df6;color:white;text-align:center;font-size:11px;white-space:nowrap;overflow:hidden}
-    .sourceEditorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sourceEditorItem{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:10px;display:grid;gap:8px}.sourceEditorItem.off{opacity:.72}.sourceEditorItem .sourceTop{display:grid;gap:6px;align-items:start}.sourceEditorItem b,.sourceEditorItem small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sourceToggles{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:850}.sourceToggles label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.sourceFields{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}.sourceFields .wide{grid-column:1/-1}.sourceEditorItem .tagChecks{gap:6px 8px}.tagOption{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid transparent;border-radius:6px;padding:3px 6px}
-    .presetButtons{display:flex;gap:7px;flex-wrap:wrap}.presetButtons button{background:#fff;border:1px solid #d0d5dd;color:var(--ink)}.presetButtons button.active{background:var(--brand);color:#fff;border-color:var(--brand)}.modulePanel{border:1px solid #dbe4f0;border-radius:8px;background:#fbfcff;padding:12px;display:grid;gap:12px}.moduleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modulePreview{display:grid;gap:7px;max-height:260px;overflow:auto}.moduleLine{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;border-bottom:1px solid #edf0f4;padding:6px 0;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}.moduleLine span:first-child{color:var(--muted)}.inlineForm{border:1px dashed #cbd5e1;border-radius:8px;padding:10px;display:grid;gap:8px;background:#fbfcff}.hidden{display:none}.inputAction{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:6px;align-items:center}.iconBtn{min-height:38px;padding:0;border:1px solid #d0d5dd;background:#fff;color:var(--dark);font-size:18px}.latencyBadge{display:inline-flex;width:max-content;border-radius:999px;padding:4px 9px;color:#fff;font-size:12px;font-weight:900}
+    .sourceEditorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sourceEditorItem{min-width:0;border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:10px;display:grid;gap:8px}.sourceEditorItem.off{opacity:.72}.sourceEditorItem .sourceTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.sourceEditorItem b,.sourceEditorItem small{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sourceCardActions{display:flex;align-items:center;gap:6px}.sourceHealthButton{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;height:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.sourceHealthButton:hover,.sourceHealthButton:focus-visible{background:transparent;outline:0}.sourceHealthButton:focus-visible .sourceHealthLight{outline:2px solid var(--brand);outline-offset:3px}.sourceHealthLight{position:relative;display:block;width:13px;height:13px;border:2px solid #98a2b3;border-radius:50%;background:transparent;box-shadow:none}.sourceHealthLight::after{content:'';position:absolute;left:2px;bottom:-5px;width:5px;height:3px;border-radius:0 0 2px 2px;background:currentColor}.sourceHealthButton.pending .sourceHealthLight{color:#98a2b3}.sourceHealthButton.checking .sourceHealthLight{color:#a15c07;border-color:#f59e0b;background:transparent;animation:sourcePulse 1s infinite}.sourceHealthButton.valid .sourceHealthLight{color:#047857;border-color:#12b76a;background:transparent;box-shadow:none}.sourceHealthButton.invalid .sourceHealthLight{color:#b42318;border-color:#f04438;background:transparent;box-shadow:none}.sourceDeleteButton{min-height:30px;padding:0 8px;font-size:12px}.sourceToggles{display:flex;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:850}.sourceToggles label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}.sourceFields{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}.sourceFields .wide{grid-column:1/-1}.sourceEditorItem .tagChecks{gap:6px 8px}.tagOption{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;border:1px solid transparent;border-radius:6px;padding:3px 6px}@keyframes sourcePulse{50%{opacity:.45}}
+    .presetButtons{display:flex;gap:7px;flex-wrap:wrap}.presetButtons button{background:#fff;border:1px solid #d0d5dd;color:var(--ink)}.presetButtons button.active{background:var(--brand);color:#fff;border-color:var(--brand)}.modulePanel{border:1px solid #dbe4f0;border-radius:8px;background:#fbfcff;padding:12px;display:grid;gap:12px}.moduleFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modulePreview{display:grid;gap:7px;max-height:260px;overflow:auto}.moduleLine{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;border-bottom:1px solid #edf0f4;padding:6px 0;font-family:Consolas,"Microsoft YaHei",monospace;font-size:12px}.moduleLine span:first-child{color:var(--muted)}.inlineForm{border:1px dashed #cbd5e1;border-radius:8px;padding:10px;display:grid;gap:8px;background:#fbfcff}.hidden{display:none}.inputAction{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:6px;align-items:center}.iconBtn{min-height:38px;padding:0;border:1px solid #d0d5dd;background:#fff;color:var(--dark);font-size:18px}.latencyBadge{display:inline-flex;width:max-content;border-radius:999px;padding:4px 9px;color:#fff;font-size:12px;font-weight:900}.dialogBackdrop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(13,28,50,.32)}.dialogBackdrop.hidden{display:none}.dialogCard{width:min(420px,100%);border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 20px 60px rgba(13,28,50,.2);padding:16px;display:grid;gap:12px}.dialogCard h2{margin:0;font-size:17px}.dialogCard p{margin:0;color:var(--muted);font-size:13px}.dialogActions{display:flex;justify-content:flex-end;gap:8px}.profilePicker{display:grid;gap:7px;max-height:280px;overflow:auto}.profilePicker button{min-height:0;padding:10px;text-align:left;background:#fbfcff;border:1px solid var(--line);color:var(--ink);display:grid;gap:3px}.profilePicker button.active{border-color:var(--brand);background:var(--brandSoft)}.profilePicker small{color:var(--muted);font-weight:700}.taskPanel{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:10px;display:grid;gap:8px}.taskPanel.hidden{display:none}.taskTop{display:flex;justify-content:space-between;align-items:center;gap:12px}.taskTop b{font-size:13px}.taskTop span{color:var(--muted);font-size:12px;font-weight:800}.taskTrack{height:7px;overflow:hidden;border-radius:4px;background:#e7edf7}.taskFill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#1f6bff 0%,#12b76a 50%,#f79009 100%);transform-origin:left;transition:width .25s ease}.taskPanel.running .taskFill{width:42%;animation:taskSweep 1.4s ease-in-out infinite}.taskPanel.success .taskFill{width:100%;background:#12b76a}.taskPanel.error .taskFill{width:100%;background:#f04438}.taskDetail{color:#475467;font-size:12px;line-height:1.5}.taskFailures{margin:0;padding-left:18px;color:#b42318;font-size:12px;line-height:1.45}@keyframes taskSweep{0%{transform:translateX(-110%)}100%{transform:translateX(240%)}}
+    .sourceEditorItem .sourceTop>.sourceCardActions{grid-column:2;grid-row:1}.sourceEditorItem .sourceTop>div:not(.sourceCardActions){grid-column:1}.sourceEditorItem .sourceTop>.sourceToggles{grid-row:2}.runtimeLogs{display:grid;gap:7px;max-height:310px;overflow:auto}.runtimeLog{border:1px solid var(--line);border-left:3px solid #98a2b3;border-radius:6px;padding:8px;background:#fff;display:grid;gap:3px}.runtimeLog.error{border-left-color:#f04438}.runtimeLog.warning{border-left-color:#f79009}.runtimeLog b{font-size:12px}.runtimeLog small{color:var(--muted);line-height:1.4;overflow-wrap:anywhere}.runtimeLog .logMeta{font-size:11px;color:#667085}
     @media(max-width:1200px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.top{display:grid}.split{grid-template-columns:1fr}.editor{min-height:420px}}
     @media(max-width:900px){.sourceEditorGrid{grid-template-columns:1fr}}
   </style>
@@ -33,18 +34,20 @@ def render_backend_config_center() -> str:
   <main class="shell">
     <header class="top">
       <div class="brand">
-        <small>AYX GROWTH INTEL · CONFIG CENTER</small>
+        <small>AiYX DATA TECH · CONFIG CENTER</small>
         <h1>可视化配置中心</h1>
-        <p>数据源、关键词、推送时间线、大模型提示词、方案与默认配置统一管理</p>
+        <p>数据源、关键词、推送时间线、大模型提示词、方案与默认配置统一管理。Copyright © 2026 AiYX DATA TECH.</p>
       </div>
       <div class="actions">
         <button class="ghost" onclick="loadAll()">读取配置</button>
         <button id="lockBtn" class="locked" onclick="toggleLock()">锁定编辑</button>
         <button class="ghost" onclick="loadDefaultFile()">加载默认</button>
-        <button class="ghost" onclick="saveProfile()">保存方案</button>
+        <button class="ghost" onclick="openLoadProfileDialog()">读取方案</button>
+        <button class="ghost" onclick="openSaveProfileDialog()">保存方案</button>
         <button class="ghost" onclick="copyActive()">复制</button>
         <button class="green" onclick="saveActive()">保存配置</button>
         <button class="orange" onclick="saveAndRun()">SAVE & RUN</button>
+        <button class="green" onclick="openFullLogViewer()">运行日志</button>
         <button class="ghost" onclick="location.href='http://127.0.0.1:15179/'">返回前端</button>
       </div>
     </header>
@@ -80,6 +83,12 @@ def render_backend_config_center() -> str:
             <button class="ghost" onclick="loadDefaultFile()">加载默认到当前文件</button>
             <button class="primary" onclick="applyToRuntime()">APPLY 应用同步</button>
           </div>
+          <section id="taskPanel" class="taskPanel hidden" aria-live="polite">
+            <div class="taskTop"><b id="taskTitle">执行任务</b><span id="taskPhase"></span></div>
+            <div class="taskTrack"><div id="taskFill" class="taskFill"></div></div>
+            <div id="taskDetail" class="taskDetail"></div>
+            <ul id="taskFailures" class="taskFailures hidden"></ul>
+          </section>
           <textarea id="fileEditor" class="editor" spellcheck="false" oninput="updateActiveContent()"></textarea>
           <div id="status" class="status"></div>
           <div id="smartPanel" class="smartPanel"></div>
@@ -111,28 +120,72 @@ def render_backend_config_center() -> str:
           </section>
 
           <section class="form">
-            <h2 style="font-size:16px;margin:0">关键词配置</h2>
-            <div id="keywordCloud" class="keywordCloud"></div>
-          </section>
-
-          <section class="form">
             <h2 style="font-size:16px;margin:0">推送配置</h2>
             <div id="timelinePreview" class="kv"></div>
-          </section>
-
-          <section class="form">
-            <h2 style="font-size:16px;margin:0">数据源与标签</h2>
-            <div id="sourceList" class="sourceList"></div>
           </section>
 
           <section class="form">
             <h2 style="font-size:16px;margin:0">最新内容</h2>
             <div id="articlePreview" class="previewList"></div>
           </section>
+          <section class="form">
+            <div class="row"><h2 style="font-size:16px;margin:0">最新运行日志</h2><button class="ghost" onclick="loadRuntimeLogs()">刷新</button></div>
+            <div id="runtimeLogs" class="runtimeLogs"><span class="status">正在读取运行日志...</span></div>
+          </section>
         </div>
       </aside>
     </section>
   </main>
+  <div id="saveProfileDialog" class="dialogBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="saveProfileTitle">
+    <section class="dialogCard">
+      <div><h2 id="saveProfileTitle">保存方案</h2><p>方案会保存当前编辑区的全部配置文件。</p></div>
+      <input id="saveProfileName" class="field" maxlength="64" placeholder="方案名称">
+      <div class="dialogActions"><button class="ghost" type="button" onclick="closeSaveProfileDialog()">取消</button><button class="green" type="button" onclick="saveProfile()">确认保存</button></div>
+    </section>
+  </div>
+  <div id="loadProfileDialog" class="dialogBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loadProfileTitle">
+    <section class="dialogCard">
+      <div><h2 id="loadProfileTitle">读取方案</h2><p>选择方案后会自动载入其全部配置到编辑区，点击 APPLY 应用同步后生效。</p></div>
+      <div id="profilePicker" class="profilePicker"></div>
+      <div class="dialogActions"><button class="ghost" type="button" onclick="closeLoadProfileDialog()">取消</button></div>
+    </section>
+  </div>
+
+  <div id="fullLogDialog" class="dialogBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fullLogTitle">
+    <section class="dialogCard" style="max-width:90vw;width:1200px;max-height:85vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 id="fullLogTitle">运行日志 / Runtime Logs</h2>
+        <button class="ghost" type="button" onclick="closeFullLogViewer()" style="min-height:32px;padding:0 12px">✕ 关闭</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)">
+          <span>选择日期:</span>
+          <select id="logDateSelector" class="field" style="width:auto;min-width:180px" onchange="switchFullLogDate(this.value)">
+            <option value="current">当前运行日志</option>
+          </select>
+        </label>
+        <button class="ghost" onclick="refreshFullLogs()" style="min-height:32px;padding:0 12px">刷新</button>
+        <button class="green" onclick="downloadFullLogs()" style="min-height:32px;padding:0 12px">下载日志</button>
+        <div style="display:flex;gap:6px;align-items:center;margin-left:auto">
+          <input type="text" id="logSearchInput" class="field" placeholder="搜索日志内容..." style="width:200px;min-height:32px;padding:6px 10px" onkeydown="if(event.key==='Enter')searchLogs()">
+          <button class="ghost" onclick="searchLogs()" style="min-height:32px;padding:0 12px">🔍 搜索</button>
+          <button class="ghost" onclick="clearLogSearch()" style="min-height:32px;padding:0 12px">✕ 清除</button>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px">
+            <input type="checkbox" id="autoScrollCheckbox" checked>
+            <span>自动滚动</span>
+          </label>
+        </div>
+      </div>
+      <div style="overflow:hidden;background:#1a1a1a;border-radius:8px;padding:12px;position:relative">
+        <div id="logSearchStatus" style="display:none;margin-bottom:8px;padding:6px 10px;background:rgba(31,107,255,0.1);border:1px solid rgba(31,107,255,0.3);border-radius:6px;color:#1f6bff;font-size:12px"></div>
+        <pre id="fullLogContent" style="margin:0;height:100%;overflow:auto;color:#4ade80;font-family:Consolas,monospace;font-size:13px;line-height:1.6;white-space:pre-wrap">加载中...</pre>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">
+        <span id="fullLogInfo">日志行数: 0 | 大小: 0 KB</span>
+        <span id="fullLogUpdateTime">最后更新: --</span>
+      </div>
+    </section>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -140,16 +193,19 @@ def render_backend_config_center() -> str:
       files: [],
       contents: {},
       active: 'config',
+      databaseConnection: {status: 'pending'},
       runtime: null,
       overview: null,
       profiles: [],
       latest: [],
       aiProviders: [],
+      sourceConnections: {},
       configModule: 1,
       locked: true,
       dirty: false
     };
-    const manualTags = ['热榜','地区','财经','科技','文旅','教育','军事','国际','消费','其他'];
+    let manualTags = [];
+    const sourceTagAliases = {'餐饮美食': '餐饮', '餐饮美食餐饮': '餐饮'};
     const configModules = [
       {index: 1, section: '1.', title: '基础设置', note: '应用时区、版本提示等全局基础项。', fields: [['时区','timezone','text'], ['版本提示','show_version_update','bool']]},
       {index: 2, section: '1.5', title: '调度系统', note: '控制定时采集、分析和推送使用的预设。', fields: [['启用调度','enabled','bool'], ['调度预设','preset','text']]},
@@ -169,6 +225,22 @@ def render_backend_config_center() -> str:
       return response.json();
     }
 
+    function setTaskState({title, phase, detail, tone = 'running', failures = []}) {
+      const panel = $('taskPanel');
+      panel.className = `taskPanel ${tone}`;
+      $('taskTitle').textContent = title || '执行任务';
+      $('taskPhase').textContent = phase || '';
+      $('taskDetail').textContent = detail || '';
+      const list = $('taskFailures');
+      list.innerHTML = failures.map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+      list.classList.toggle('hidden', !failures.length);
+    }
+
+    function clearTaskState() {
+      $('taskPanel').className = 'taskPanel hidden';
+      $('taskFailures').innerHTML = '';
+    }
+
     async function loadAll() {
       setStatus('读取配置中...');
       const [files, runtime, overview, profiles, summary, aiProviders] = await Promise.all([
@@ -181,10 +253,14 @@ def render_backend_config_center() -> str:
       ]);
       state.files = files.files;
       state.runtime = runtime;
+      manualTags = [...new Set((runtime.sources || []).flatMap((source) =>
+        (source.tags || []).filter((tag) => tag && tag !== fixedTagForSource(source))
+      ))];
       state.overview = overview;
       state.profiles = profiles.profiles || [];
       state.latest = summary.latest || [];
       state.aiProviders = aiProviders.providers || [];
+      refreshSourceConnections();
       await Promise.all(state.files.map(async (file) => {
         const loaded = await requestJson('/api/load?file=' + encodeURIComponent(file.key));
         state.contents[file.key] = loaded.content || '';
@@ -192,6 +268,7 @@ def render_backend_config_center() -> str:
       }));
       if (!state.files.some((file) => file.key === state.active)) state.active = state.files[0]?.key || 'sources';
       renderAll();
+      await loadRuntimeLogs();
       setStatus('配置已读取');
     }
 
@@ -262,28 +339,43 @@ def render_backend_config_center() -> str:
       $('aiStatus').textContent = ai.has_api_key ? '已配置 API Key' : '未检测到 API Key';
       $('aiStatus').className = 'status ' + (ai.has_api_key ? 'good' : 'bad');
       setLatency(null);
-
-      const frequency = state.contents.frequency || '';
-      const words = frequency.split(/\s+/).map((word) => word.trim()).filter(Boolean).slice(0, 80);
-      $('keywordCloud').innerHTML = words.length ? words.map((word) => `<span class="pill">${escapeHtml(word)}</span>`).join('') : '<span class="status">频率词文件为空。</span>';
-
       $('timelinePreview').innerHTML = renderTimelinePreview();
-
-      $('sourceList').innerHTML = (state.runtime?.sources || []).map((source) => {
-        const tags = (source.tags || []).map((tag) => `<span class="pill ${tagClass(tag)}">${escapeHtml(tag)}</span>`).join('');
-        return `<div class="sourceItem"><b>${escapeHtml(source.name)}</b><small>${escapeHtml(source.type)} · ${escapeHtml(source.id)}</small><div class="chips">${tags}${source.enabled ? '' : '<span class="pill off">停用</span>'}</div></div>`;
-      }).join('');
 
       $('articlePreview').innerHTML = state.latest.length ? state.latest.slice(0, 8).map((article) => `
         <div class="preview"><b>${escapeHtml(article.title || '')}</b><p>${escapeHtml(article.platform || '')} · 阅读 ${article.read_count || 0} · 评论 ${article.comment_count || 0}</p></div>
       `).join('') : '<span class="status">暂无最新内容。</span>';
     }
 
+    async function loadRuntimeLogs() {
+      const container = $('runtimeLogs');
+      if (!container) return;
+      try {
+        const logs = await requestJson('/api/runtime-logs?limit=40');
+        container.innerHTML = logs.length ? logs.map((item) => {
+          const level = String(item.level || 'INFO').toUpperCase();
+          const isError = ['ERROR', 'CRITICAL'].includes(level);
+          const isWarning = ['WARN', 'WARNING'].includes(level);
+          const color = isError ? '#ef4444' : isWarning ? '#f59e0b' : '#10b981';
+
+          // 格式化时间
+          const timestamp = item.created_at || '';
+          const message = item.message || '';
+
+          // 构建日志行：时间 [级别] 消息
+          const logLine = `${timestamp} [${level}] ${message}`;
+
+          return `<div style="padding:6px 8px;border-left:3px solid ${color};margin-bottom:4px;background:rgba(0,0,0,0.02);border-radius:4px"><code style="color:${color};font-size:12px;line-height:1.5;font-family:Consolas,monospace">${escapeHtml(logLine)}</code></div>`;
+        }).join('') : '<span class="status">暂无运行日志。</span>';
+      } catch (error) {
+        container.innerHTML = '<span class="status bad">运行日志读取失败。</span>';
+      }
+    }
+
     function renderSmartPanel() {
       const panel = $('smartPanel');
       if (!panel) return;
       if (state.active === 'frequency') {
-        panel.innerHTML = renderFrequencyEditor();
+        panel.innerHTML = renderDatabaseConfigPanel();
       } else if (state.active === 'timeline') {
         panel.innerHTML = renderTimelineEditor();
       } else if (state.active === 'sources') {
@@ -296,15 +388,41 @@ def render_backend_config_center() -> str:
       applyLockState();
     }
 
+    function renderDatabaseConfigPanel() {
+      const database = state.runtime?.cloud_database || {};
+      const status = state.databaseConnection?.status || 'pending';
+      const statusText = status === 'valid' ? '连接可用' : status === 'invalid' ? '连接失败' : status === 'checking' ? '验证中' : '未验证';
+      return `
+        <section class="smartCard">
+          <div class="row"><h3>数据库配置</h3><button class="sourceHealthButton ${status}" onclick="checkCloudDatabase()" title="验证数据库连接"><span class="sourceHealthLight"></span></button><span class="status">${statusText}；当前业务运行库：SQLite</span></div>
+          <div class="status">支持 Supabase、Neon、云厂商 PostgreSQL 或自建 PostgreSQL。保存档案和验证连接不会切换当前业务库。</div>
+          <label>服务商<select id="databaseProvider" class="field"><option value="supabase">Supabase</option><option value="custom">其他 PostgreSQL 服务</option></select></label>
+          <label>完整连接串<input id="databaseUrl" class="field" type="password" placeholder="${escapeAttr(database.connection_hint || 'postgresql://user:password@host:5432/postgres')}" /></label>
+          <div class="split">
+            <label>主机<input id="databaseHost" class="field" value="${escapeAttr(database.host || '')}" placeholder="aws-region.pooler.supabase.com" /></label>
+            <label>端口<input id="databasePort" class="field" type="number" value="${escapeAttr(database.port || '5432')}" /></label>
+            <label>数据库<input id="databaseName" class="field" value="${escapeAttr(database.database || 'postgres')}" /></label>
+            <label>用户名<input id="databaseUsername" class="field" value="${escapeAttr(database.username || '')}" /></label>
+            <label>密码<input id="databasePassword" class="field" type="password" placeholder="仅保存到 config/.env" /></label>
+            <label>SSL<select id="databaseSslmode" class="field"><option value="require">require</option><option value="verify-full">verify-full</option><option value="disable">disable</option></select></label>
+          </div>
+          <label>建议连接池大小<input id="databasePoolSize" class="field" type="number" value="${escapeAttr(database.pool_size || '5')}" min="1" /></label>
+          <div class="actions"><button class="ghost" onclick="checkCloudDatabase()">验证连接</button><button class="green" onclick="saveCloudDatabase()">保存数据库配置</button><button class="orange" onclick="backupDatabase()">备份数据</button></div>
+          <div id="databaseStatus" class="status"></div>
+        </section>`;
+    }
+
     function renderFrequencyEditor() {
       const parsed = parseFrequency(state.contents.frequency || '');
+      const frequencyTags = [...new Set(parsed.groups.flatMap((group) => group.tags))];
+      const selectableTags = [...new Set([...manualTags, ...frequencyTags])];
       const groups = parsed.groups.slice(0, 12).map((group, index) => `
         <div class="groupCard">
           <div class="row"><span class="pill hot">#${index + 1}</span><b>${escapeHtml(group.name)}</b><button class="danger" onclick="deleteFrequencyGroup('${escapeAttr(group.name)}')">删除</button></div>
           <div class="chips">${group.tags.map((tag) => `<span class="pill ${tagClass(tag)}">${escapeHtml(tag)}</span>`).join('') || '<span class="status">未设置标签</span>'}</div>
           <div class="chips">${group.keywords.slice(0, 12).map((word) => `<span class="pill">${escapeHtml(word)} <button onclick="removeKeyword('${escapeAttr(group.name)}','${escapeAttr(word)}')">×</button></span>`).join('')}</div>
           <div class="row"><input class="miniInput" id="kw-${index}" placeholder="+必含词 或 /正则词/" onkeydown="if(event.key==='Enter')addKeyword('${escapeAttr(group.name)}',this.value,this)"><button class="ghost" onclick="addKeyword('${escapeAttr(group.name)}',$('kw-${index}').value,$('kw-${index}'))">添加关键词</button></div>
-          <div class="tagChecks">${manualTags.map((tag) => `<label class="tagOption ${tagClass(tag)}"><input type="checkbox" ${group.tags.includes(tag) ? 'checked' : ''} onchange="toggleFrequencyTag('${escapeAttr(group.name)}','${tag}',this.checked)"> ${tag}</label>`).join('')}</div>
+          <div class="tagChecks">${selectableTags.map((tag) => `<label class="tagOption ${tagClass(tag)}"><input type="checkbox" ${group.tags.includes(tag) ? 'checked' : ''} onchange="toggleFrequencyTag('${escapeAttr(group.name)}','${escapeAttr(tag)}',this.checked)"> ${escapeHtml(tag)}</label>`).join('')}</div>
         </div>
       `).join('');
       return `
@@ -358,9 +476,20 @@ def render_backend_config_center() -> str:
     function renderSourceEditorItem(source) {
       const fixedTag = source.type === 'hotlist' ? '热榜' : source.type === 'rss' ? 'RSS源' : '';
       const businessTags = (source.tags || []).filter((tag) => tag && tag !== fixedTag);
+      const connection = state.sourceConnections[source.id] || {status: 'pending'};
+      const connectionTitles = {
+        pending: '尚未验证连接，点击重新检测',
+        checking: '正在验证数据源连接',
+        valid: `连接有效${connection.latency_ms === undefined ? '' : `，${connection.latency_ms} ms`}，点击重新检测`,
+        invalid: `无法连接${connection.message ? `：${connection.message}` : ''}，点击重新检测`
+      };
       return `
         <div class="sourceEditorItem ${source.enabled ? '' : 'off'}">
           <div class="sourceTop">
+            <div class="sourceCardActions">
+              <button class="sourceHealthButton ${connection.status}" type="button" onclick="checkSourceConnection('${escapeAttr(source.id)}')" title="${escapeAttr(connectionTitles[connection.status] || connectionTitles.pending)}" aria-label="${escapeAttr(connectionTitles[connection.status] || connectionTitles.pending)}"><span class="sourceHealthLight"></span></button>
+              <button class="danger sourceDeleteButton" type="button" onclick="deleteSource('${escapeAttr(source.id)}')">删除</button>
+            </div>
             <div>
               <b>${escapeHtml(source.name)}</b>
               <small>${escapeHtml(source.id)} · ${escapeHtml(source.platform || source.type)} · AI 可读取</small>
@@ -411,18 +540,59 @@ def render_backend_config_center() -> str:
       return (state.runtime?.sources || []).find((source) => source.id === id);
     }
 
+    async function checkSourceConnection(id) {
+      const source = findRuntimeSource(id);
+      if (!source) return;
+      state.sourceConnections[id] = {status: 'checking'};
+      renderSmartPanel();
+      try {
+        const result = await requestJson('/settings/source-connection', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({source_id: id, source: {id: source.id, type: source.type, url: source.url || ''}})
+        });
+        state.sourceConnections[id] = {
+          status: result.valid ? 'valid' : 'invalid',
+          latency_ms: result.latency_ms,
+          message: result.message || ''
+        };
+      } catch (error) {
+        state.sourceConnections[id] = {status: 'invalid', message: error.message || '连接验证失败'};
+      }
+      renderSmartPanel();
+    }
+
+    async function refreshSourceConnections() {
+      const sources = state.runtime?.sources || [];
+      state.sourceConnections = Object.fromEntries(sources.map((source) => [source.id, {status: 'pending'}]));
+      if (state.active === 'sources') renderSmartPanel();
+      for (let index = 0; index < sources.length; index += 3) {
+        await Promise.all(sources.slice(index, index + 3).map((source) => checkSourceConnection(source.id)));
+      }
+    }
+
+    function deleteSource(id) {
+      ensureUnlocked();
+      const source = findRuntimeSource(id);
+      if (!source) return;
+      if (!confirm(`确认删除数据源“${source.name}”吗？删除后请保存配置才会生效。`)) return;
+      state.runtime.sources = state.runtime.sources.filter((item) => item.id !== id);
+      delete state.sourceConnections[id];
+      syncSourcesContent();
+      setStatus(`数据源“${source.name}”已从编辑区删除，点击“保存配置”后生效。`, 'good');
+    }
+
     function fixedTagForSource(source) {
       return source.type === 'hotlist' ? '热榜' : source.type === 'rss' ? 'RSS源' : '';
     }
 
     function sourceTagsWithFixed(source, tags) {
       const fixed = fixedTagForSource(source);
-      const next = [...new Set([fixed, ...tags].filter(Boolean))];
-      return next.some((tag) => manualTags.includes(tag)) ? next : [...next, '其他'];
+      return [...new Set([fixed, ...tags].filter(Boolean))];
     }
 
     function splitTags(value) {
-      return String(value || '').split(/[，,]/).map((tag) => tag.trim()).filter(Boolean);
+      return String(value || '').split(/[，,]/).map((tag) => sourceTagAliases[tag.trim()] || tag.trim()).filter(Boolean);
     }
 
     function tagClass(tag) {
@@ -437,6 +607,8 @@ def render_backend_config_center() -> str:
         '军事': 'tag-military',
         '国际': 'tag-international',
         '消费': 'tag-consumer',
+        '餐饮': 'tag-food',
+        '生活': 'tag-life',
         '其他': 'tag-other'
       }[tag] || 'tag-other';
     }
@@ -1172,22 +1344,78 @@ def render_backend_config_center() -> str:
     }
 
     async function applyToRuntime() {
-      await saveAllFiles();
-      setStatus('所有配置已保存并同步到后端运行态', 'good');
+      setTaskState({title: '应用同步', phase: '正在保存配置', detail: '正在写入配置文件并重载后端运行态。'});
+      try {
+        await saveAllFiles();
+        setTaskState({title: '应用同步', phase: '已完成', detail: `已将 ${state.files.length} 个配置文件保存并同步到后端运行态。`, tone: 'success'});
+        setStatus('所有配置已保存并同步到后端运行态', 'good');
+      } catch (error) {
+        setTaskState({title: '应用同步', phase: '失败', detail: error.message || '应用同步失败，请检查配置格式与后端日志。', tone: 'error'});
+        throw error;
+      }
     }
 
     async function saveAndRun() {
-      await saveAllFiles();
-      setStatus('配置已保存，开始同步采集...');
-      const result = await requestJson('/api/refresh', {method: 'POST'});
-      await loadAll();
-      setStatus(`同步完成：保存 ${result.saved || 0} 条，失败 ${result.failures?.length || 0} 个源`, 'good');
+      setTaskState({title: '采集同步', phase: '正在保存配置', detail: '正在保存配置文件，随后启动全部启用数据源的采集。'});
+      try {
+        await saveAllFiles();
+        setTaskState({title: '采集同步', phase: '正在采集', detail: '正在依次采集全部启用数据源；外部源响应时间会影响完成时间。'});
+        setStatus('配置已保存，开始同步采集...');
+        const result = await requestJson('/api/refresh', {method: 'POST'});
+        await loadAll();
+        const failures = (result.failures || []).map((item) => `${item.source_id} [${item.error_category || 'collection_error'}]：${item.error}`);
+        setTaskState({
+          title: '采集同步',
+          phase: failures.length ? '部分完成' : '已完成',
+          detail: `已保存或更新 ${result.saved || 0} 条内容；失败 ${failures.length} 个数据源。`,
+          tone: failures.length ? 'error' : 'success',
+          failures
+        });
+        setStatus(`同步完成：保存 ${result.saved || 0} 条，失败 ${failures.length} 个源`, failures.length ? 'bad' : 'good');
+      } catch (error) {
+        setTaskState({title: '采集同步', phase: '失败', detail: error.message || '采集任务未能完成，请检查后端日志。', tone: 'error'});
+        throw error;
+      }
+    }
+
+    function openSaveProfileDialog() {
+      ensureUnlocked();
+      $('saveProfileName').value = '';
+      $('saveProfileDialog').classList.remove('hidden');
+      $('saveProfileName').focus();
+    }
+
+    function closeSaveProfileDialog() {
+      $('saveProfileDialog').classList.add('hidden');
+    }
+
+    function openLoadProfileDialog() {
+      ensureUnlocked();
+      const picker = $('profilePicker');
+      picker.innerHTML = state.profiles.length
+        ? state.profiles.map((profile) => `<button type="button" onclick="selectProfile('${escapeAttr(profile.name)}')"><b>${escapeHtml(profile.name)}</b><small>${escapeHtml(profile.updated_at || '')}</small></button>`).join('')
+        : '<span class="status">暂无已保存方案。</span>';
+      $('loadProfileDialog').classList.remove('hidden');
+    }
+
+    function closeLoadProfileDialog() {
+      $('loadProfileDialog').classList.add('hidden');
+    }
+
+    async function selectProfile(name) {
+      await loadProfile(name);
+      closeLoadProfileDialog();
+      setTaskState({title: '读取方案', phase: '已载入', detail: `方案“${name}”已自动匹配到编辑区，点击 APPLY 应用同步后生效。`, tone: 'success'});
     }
 
     async function saveProfile() {
       ensureUnlocked();
-      const name = prompt('方案名称');
-      if (!name) return;
+      const name = $('saveProfileName').value.trim();
+      if (!name) {
+        $('saveProfileName').focus();
+        setStatus('请输入方案名称', 'bad');
+        return;
+      }
       updateActiveContent();
       await requestJson('/api/profiles/save', {
         method: 'POST',
@@ -1197,6 +1425,7 @@ def render_backend_config_center() -> str:
       const profiles = await requestJson('/api/profiles/list');
       state.profiles = profiles.profiles || [];
       renderProfiles();
+      closeSaveProfileDialog();
       setStatus('方案已保存', 'good');
     }
 
@@ -1209,12 +1438,63 @@ def render_backend_config_center() -> str:
         state.contents[state.active] = loaded.content;
       }
       renderAll();
-      setStatus('方案已加载到编辑区，保存后生效');
+      setStatus(`方案“${name}”已加载到编辑区，点击 APPLY 应用同步后生效。`, 'good');
     }
 
     function copyActive() {
       navigator.clipboard?.writeText(state.contents[state.active] || '');
       setStatus('当前配置已复制');
+    }
+
+    function cloudDatabasePayload() {
+      return {
+        provider: $('databaseProvider').value, connection_url: $('databaseUrl').value.trim(),
+        host: $('databaseHost').value.trim(), port: $('databasePort').value.trim(),
+        database: $('databaseName').value.trim(), username: $('databaseUsername').value.trim(),
+        password: $('databasePassword').value, sslmode: $('databaseSslmode').value,
+        pool_size: $('databasePoolSize').value.trim()
+      };
+    }
+
+    async function checkCloudDatabase() {
+      ensureUnlocked();
+      state.databaseConnection = {status: 'checking'};
+      if (state.active === 'frequency') renderSmartPanel();
+      const statusNode = $('databaseStatus');
+      if (statusNode) { statusNode.textContent = '正在验证 PostgreSQL 连接...'; statusNode.className = 'status'; }
+      try {
+        const result = await requestJson('/api/check-cloud-database', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cloudDatabasePayload())});
+        state.databaseConnection = {status: result.success ? 'valid' : 'invalid', message: result.message || ''};
+        if (state.active === 'frequency') renderSmartPanel();
+        const refreshedStatus = $('databaseStatus');
+        refreshedStatus.textContent = result.success ? `连接成功：${result.database}，${result.server}，${result.latency_ms}ms` : `连接失败：${result.message || '未知错误'}`;
+        refreshedStatus.className = 'status ' + (result.success ? 'good' : 'bad');
+      } catch (error) {
+        state.databaseConnection = {status: 'invalid', message: error.message || ''};
+        if (state.active === 'frequency') renderSmartPanel();
+        $('databaseStatus').textContent = `连接失败：${error.message}`;
+        $('databaseStatus').className = 'status bad';
+      }
+    }
+
+    async function saveCloudDatabase() {
+      ensureUnlocked();
+      const result = await requestJson('/api/cloud-database-settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(cloudDatabasePayload())});
+      state.runtime.cloud_database = result.settings || {};
+      state.databaseConnection = {status: 'pending'};
+      renderSmartPanel();
+      $('databaseStatus').textContent = '云端 PostgreSQL 连接档案已保存；当前 SQLite 运行逻辑未改变。';
+      $('databaseStatus').className = 'status good';
+    }
+
+    async function backupDatabase() {
+      ensureUnlocked();
+      const result = await requestJson('/api/database-backup', {method: 'POST'});
+      const includes = result.includes || {};
+      const cloud = includes.cloud_runtime_logs ? `，云端运行日志 ${includes.cloud_runtime_logs} 条` : '';
+      const warning = result.warning ? ` 云端日志导出提示：${result.warning}` : '';
+      $('databaseStatus').textContent = `备份成功：${result.filename}。路径：${result.path}。已包含 SQLite 数据库、配置文件${cloud}。${warning}`;
+      $('databaseStatus').className = 'status good';
     }
 
     function renderModelOptions(provider, selectedModel) {
@@ -1336,7 +1616,7 @@ def render_backend_config_center() -> str:
     function applyLockState() {
       $('fileEditor').disabled = state.locked;
       document.querySelectorAll('.field').forEach((field) => { field.disabled = state.locked; });
-      $('lockBtn').textContent = state.locked ? '锁定编辑' : '解锁编辑';
+      $('lockBtn').textContent = state.locked ? '解锁编辑' : '锁定编辑';
       $('lockBtn').className = state.locked ? 'locked' : 'danger';
       $('lockStatus').textContent = state.locked ? '默认锁死，点击解锁后才能修改/保存' : '已解锁，可修改配置';
     }
@@ -1353,7 +1633,7 @@ def render_backend_config_center() -> str:
     }
 
     function ensureUnlocked() {
-      if (state.locked) throw new Error('当前处于锁定编辑状态，请先点击“锁定编辑”解锁。');
+      if (state.locked) throw new Error('当前处于锁定编辑状态，请先点击“解锁编辑”。');
     }
 
     function activeFileMeta() {
@@ -1379,6 +1659,263 @@ def render_backend_config_center() -> str:
 
     window.addEventListener('error', (event) => setStatus(event.message, 'bad'));
     window.addEventListener('unhandledrejection', (event) => setStatus(event.reason?.message || String(event.reason), 'bad'));
+
+    // 完整日志查看器功能
+    let fullLogRefreshInterval = null;
+
+    async function openFullLogViewer() {
+      $('fullLogDialog').classList.remove('hidden');
+      await loadAvailableLogDates();
+      await loadFullLogs('current');
+      startFullLogAutoRefresh();
+    }
+
+    function closeFullLogViewer() {
+      $('fullLogDialog').classList.add('hidden');
+      stopFullLogAutoRefresh();
+    }
+
+    async function loadAvailableLogDates() {
+      try {
+        const result = await requestJson('/api/logs/list');
+        const selector = $('logDateSelector');
+        selector.innerHTML = '<option value="current">当前运行日志</option>';
+        if (result.logs && result.logs.length > 0) {
+          result.logs.forEach(log => {
+            const option = document.createElement('option');
+            option.value = log.date;
+            // 格式化日期时间显示：YYYYMMDDHHmm -> YYYY-MM-DD HH:mm
+            const dateStr = log.date.length === 12
+              ? `${log.date.substring(0,4)}-${log.date.substring(4,6)}-${log.date.substring(6,8)} ${log.date.substring(8,10)}:${log.date.substring(10,12)}`
+              : log.date;
+            option.textContent = `${dateStr} (${log.size})`;
+            selector.appendChild(option);
+          });
+        }
+      } catch (error) {
+        console.error('加载日志列表失败:', error);
+      }
+    }
+
+    async function loadFullLogs(date = 'current') {
+      const logContent = $('fullLogContent');
+      const logInfo = $('fullLogInfo');
+      const logUpdateTime = $('fullLogUpdateTime');
+
+      logContent.textContent = '加载中...';
+
+      try {
+        const result = await requestJson(`/api/logs/read?date=${encodeURIComponent(date)}`);
+
+        if (result.success) {
+          const logs = result.content || '# 暂无日志内容';
+          logContent.innerHTML = highlightLogText(logs);
+
+          const lines = logs.split('\\n').length;
+          const sizeKB = (new Blob([logs]).size / 1024).toFixed(2);
+          logInfo.textContent = `日志行数: ${lines} | 大小: ${sizeKB} KB`;
+
+          const updateTime = new Date(result.timestamp || Date.now()).toLocaleString('zh-CN');
+          logUpdateTime.textContent = `最后更新: ${updateTime}`;
+
+          if ($('autoScrollCheckbox').checked) {
+            logContent.scrollTop = logContent.scrollHeight;
+          }
+        } else {
+          logContent.textContent = `# 加载失败: ${result.error || '未知错误'}`;
+        }
+      } catch (error) {
+        console.error('加载日志失败:', error);
+        logContent.textContent = `# 加载失败: ${error.message}`;
+      }
+    }
+
+    function highlightLogText(text) {
+      return text.split('\n').map(line => {
+        // 提取时间戳和日志级别
+        const timeMatch = line.match(/^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})/);
+        const levelMatch = line.match(/\[(ERROR|CRITICAL|WARN|WARNING|INFO|DEBUG|SUCCESS)\]/i);
+
+        if (!timeMatch || !levelMatch) {
+          // 非标准格式，使用原有逻辑
+          if (/ERROR|CRITICAL|Exception|Failed|失败|错误|Traceback/i.test(line)) {
+            return `<span style="color:#ef4444">${escapeHtml(line)}</span>`;
+          } else if (/WARNING|WARN|注意|警告/i.test(line)) {
+            return `<span style="color:#f59e0b">${escapeHtml(line)}</span>`;
+          } else {
+            return `<span style="color:#10b981">${escapeHtml(line)}</span>`;
+          }
+        }
+
+        const level = levelMatch[1].toUpperCase();
+        const isError = ['ERROR', 'CRITICAL'].includes(level);
+        const isWarning = ['WARN', 'WARNING'].includes(level);
+        const color = isError ? '#ef4444' : isWarning ? '#f59e0b' : '#10b981';
+
+        return `<span style="color:${color}">${escapeHtml(line)}</span>`;
+      }).join('\n');
+    }
+
+    function switchFullLogDate(date) {
+      loadFullLogs(date);
+      if (date !== 'current') {
+        stopFullLogAutoRefresh();
+      } else {
+        startFullLogAutoRefresh();
+      }
+    }
+
+    function refreshFullLogs() {
+      const date = $('logDateSelector').value;
+      loadFullLogs(date);
+    }
+
+    async function downloadFullLogs() {
+      const date = $('logDateSelector').value;
+      try {
+        const response = await fetch(`/api/logs/download?date=${encodeURIComponent(date)}`);
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          const filename = date === 'current'
+            ? `runtime_current_${new Date().toISOString().split('T')[0]}.log`
+            : `runtime_${date}.log`;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        } else {
+          alert('日志下载失败');
+        }
+      } catch (error) {
+        console.error('下载日志失败:', error);
+        alert('日志下载失败: ' + error.message);
+      }
+    }
+
+    function startFullLogAutoRefresh() {
+      stopFullLogAutoRefresh();
+      const date = $('logDateSelector').value;
+      if (date === 'current') {
+        fullLogRefreshInterval = setInterval(() => {
+          loadFullLogs('current');
+        }, 180000); // 3分钟
+      }
+    }
+
+    function stopFullLogAutoRefresh() {
+      if (fullLogRefreshInterval) {
+        clearInterval(fullLogRefreshInterval);
+        fullLogRefreshInterval = null;
+      }
+    }
+
+    // 日志搜索功能
+    let originalLogContent = '';
+    let currentSearchKeyword = '';
+
+    function searchLogs() {
+      const keyword = $('logSearchInput').value.trim();
+      if (!keyword) {
+        alert('请输入搜索关键词');
+        return;
+      }
+
+      currentSearchKeyword = keyword;
+      const logContent = $('fullLogContent');
+
+      // 保存原始内容
+      if (!originalLogContent) {
+        originalLogContent = logContent.textContent;
+      }
+
+      const lines = originalLogContent.split('\n');
+      const matchedLines = [];
+      let matchCount = 0;
+
+      lines.forEach((line, index) => {
+        if (line.toLowerCase().includes(keyword.toLowerCase())) {
+          matchCount++;
+          // 高亮匹配的关键词
+          const highlightedLine = line.replace(
+            new RegExp(escapeRegExp(keyword), 'gi'),
+            match => `<mark style="background:#fbbf24;color:#000;padding:2px 4px;border-radius:2px">${match}</mark>`
+          );
+          matchedLines.push({
+            lineNum: index + 1,
+            content: highlightedLine
+          });
+        }
+      });
+
+      if (matchCount === 0) {
+        showSearchStatus(`未找到包含 "${keyword}" 的日志`, 'warn');
+        return;
+      }
+
+      // 显示搜索结果
+      const resultHtml = matchedLines.map(item =>
+        `<div style="margin-bottom:4px;border-left:3px solid #1f6bff;padding-left:8px">` +
+        `<span style="color:#6b7280;margin-right:8px">[行 ${item.lineNum}]</span>` +
+        `${item.content}` +
+        `</div>`
+      ).join('');
+
+      logContent.innerHTML = resultHtml;
+      showSearchStatus(`找到 ${matchCount} 条匹配结果，关键词: "${keyword}"`, 'success');
+
+      // 关闭自动滚动
+      $('autoScrollCheckbox').checked = false;
+    }
+
+    function clearLogSearch() {
+      currentSearchKeyword = '';
+      $('logSearchInput').value = '';
+
+      if (originalLogContent) {
+        const logContent = $('fullLogContent');
+        logContent.innerHTML = highlightLogText(originalLogContent);
+        originalLogContent = '';
+      }
+
+      hideSearchStatus();
+      $('autoScrollCheckbox').checked = true;
+    }
+
+    function showSearchStatus(message, type = 'info') {
+      const status = $('logSearchStatus');
+      status.textContent = message;
+      status.style.display = 'block';
+
+      if (type === 'success') {
+        status.style.background = 'rgba(16,185,129,0.1)';
+        status.style.borderColor = 'rgba(16,185,129,0.3)';
+        status.style.color = '#10b981';
+      } else if (type === 'warn') {
+        status.style.background = 'rgba(245,158,11,0.1)';
+        status.style.borderColor = 'rgba(245,158,11,0.3)';
+        status.style.color = '#f59e0b';
+      } else {
+        status.style.background = 'rgba(31,107,255,0.1)';
+        status.style.borderColor = 'rgba(31,107,255,0.3)';
+        status.style.color = '#1f6bff';
+      }
+    }
+
+    function hideSearchStatus() {
+      $('logSearchStatus').style.display = 'none';
+    }
+
+    function stopFullLogAutoRefresh() {
+      if (fullLogRefreshInterval) {
+        clearInterval(fullLogRefreshInterval);
+        fullLogRefreshInterval = null;
+      }
+    }
+
     loadAll().catch((error) => setStatus('读取失败：' + error.message, 'bad'));
   </script>
 </body>

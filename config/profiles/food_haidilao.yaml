@@ -1,0 +1,431 @@
+# 海底捞品牌库配置 | Haidilao Brand Library Configuration
+# 创建时间 | Created: 2026-08-12 15:10
+# 创建人 | Author: Claude (Sonnet 5)
+# 版本 | Version: V1.0
+
+# ============================================================
+# 品牌基本信息 | Brand Basic Information
+# ============================================================
+brand:
+  id: food_haidilao
+  name: 海底捞
+  name_en: Haidilao
+  industry: 餐饮连锁
+  industry_en: Restaurant Chain
+  tier: 头部连锁品牌
+  tier_en: Leading Chain Brand
+
+  description: |
+    海底捞（Haidilao）是中国领先的火锅连锁品牌，成立于1994年，
+    以"服务至上"为核心理念，在全球拥有超过1300家门店。
+    以极致服务体验和标准化管理著称。
+
+  target_customer: |
+    连锁餐饮品牌、运营团队、区域管理、品牌公关、
+    餐饮代理商、门店管理者
+
+  demo_purpose: |
+    展示系统在连锁餐饮品牌的监控能力：
+    - 门店口碑分地区追踪
+    - 菜品反馈实时监控
+    - 服务体验痛点识别
+    - 排队体验优化建议
+
+# ============================================================
+# 监控关键词 | Monitoring Keywords
+# ============================================================
+keywords:
+  # 品牌主关键词
+  brand_core:
+    - 海底捞
+    - Haidilao
+    - 海底捞火锅
+    - 海底捞官方
+    - 海底捞门店
+
+  # 菜品关键词
+  dishes:
+    - 海底捞菜品
+    - 海底捞锅底
+    - 海底捞番茄锅
+    - 海底捞牛油锅
+    - 海底捞毛肚
+    - 海底捞虾滑
+    - 海底捞肥牛
+    - 海底捞小料台
+    - 海底捞甜品
+    - 海底捞水果
+
+  # 服务关键词
+  service:
+    - 海底捞服务
+    - 海底捞服务员
+    - 海底捞等位
+    - 海底捞排队
+    - 海底捞预约
+    - 海底捞包间
+    - 海底捞生日服务
+    - 海底捞儿童服务
+
+  # 价格关键词
+  price:
+    - 海底捞价格
+    - 海底捞人均
+    - 海底捞贵不贵
+    - 海底捞性价比
+    - 海底捞优惠
+    - 海底捞会员
+    - 海底捞涨价
+
+  # 区域关键词（示例）
+  locations:
+    - 海底捞上海
+    - 海底捞北京
+    - 海底捞深圳
+    - 海底捞杭州
+    - 海底捞成都
+    - 海底捞广州
+
+  # 用户场景关键词
+  scenarios:
+    - 海底捞怎么样
+    - 海底捞值得去吗
+    - 海底捞推荐
+    - 海底捞攻略
+    - 海底捞点单
+    - 海底捞踩雷
+
+# ============================================================
+# 竞品配置 | Competitor Configuration
+# ============================================================
+competitors:
+  - id: xiaolongkan
+    name: 小龙坎
+    name_en: Xiaolongkan
+    tier: 头部火锅连锁
+    monitor_level: 高
+    keywords:
+      - 小龙坎
+      - 小龙坎火锅
+      - 小龙坎牛油锅
+
+  - id: banu
+    name: 巴奴毛肚火锅
+    name_en: BANU
+    tier: 中高端火锅
+    monitor_level: 高
+    keywords:
+      - 巴奴
+      - 巴奴毛肚火锅
+      - 巴奴毛肚
+
+  - id: dalongyi
+    name: 大龙燚
+    name_en: Dalongyi
+    tier: 区域火锅连锁
+    monitor_level: 中
+    keywords:
+      - 大龙燚
+      - 大龙燚火锅
+
+  - id: xiabu
+    name: 呷哺呷哺
+    name_en: Xiabuxiabu
+    tier: 平价小火锅
+    monitor_level: 中
+    keywords:
+      - 呷哺呷哺
+      - 呷哺
+
+# ============================================================
+# 核心风险词 | Core Risk Terms
+# ============================================================
+risk_terms:
+  # 食品安全风险（极高优先级）
+  food_safety:
+    - 食品安全
+    - 食物中毒
+    - 拉肚子
+    - 不新鲜
+    - 过期
+    - 变质
+    - 有虫子
+    - 头发
+    - 异物
+    - 不卫生
+    - 后厨脏
+
+  # 服务投诉
+  service_complaint:
+    - 服务态度差
+    - 服务员不耐烦
+    - 催单
+    - 忽视客人
+    - 服务下降
+    - 服务变差
+    - 不像以前
+
+  # 排队体验
+  queue_experience:
+    - 排队太久
+    - 等位时间长
+    - 预约失败
+    - 插队
+    - 黄牛
+    - 排队系统问题
+
+  # 菜品质量
+  dish_quality:
+    - 菜品不新鲜
+    - 分量少
+    - 肉质差
+    - 不好吃
+    - 难吃
+    - 口味下降
+
+  # 价格争议
+  price_dispute:
+    - 太贵
+    - 涨价
+    - 性价比低
+    - 不值
+    - 强制消费
+    - 隐形收费
+    - 锅底费贵
+
+  # 卫生问题
+  hygiene:
+    - 不干净
+    - 油腻
+    - 餐具不干净
+    - 桌子脏
+    - 地板脏
+
+# ============================================================
+# 监控维度配置 | Monitoring Dimensions
+# ============================================================
+monitoring_dimensions:
+  # 门店口碑监控
+  store_reputation:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 门店评分
+      - 门店评价数
+      - 门店情绪分布
+      - 区域差异对比
+
+  # 菜品反馈监控
+  dish_feedback:
+    enabled: true
+    priority: 高
+    metrics:
+      - 菜品好评Top10
+      - 菜品差评Top10
+      - 新品反馈
+      - 菜品质量投诉
+
+  # 服务体验监控
+  service_experience:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 服务好评率
+      - 服务痛点聚类
+      - 等位时间反馈
+      - 服务标准执行度
+
+  # 价格感知监控
+  price_perception:
+    enabled: true
+    priority: 高
+    metrics:
+      - 人均消费讨论
+      - 性价比评价
+      - 涨价争议
+      - 优惠活动反馈
+
+  # 区域对比分析
+  regional_comparison:
+    enabled: true
+    priority: 高
+    metrics:
+      - 不同城市口碑对比
+      - 不同门店表现对比
+      - 区域特色问题识别
+
+  # 竞品对标
+  competitor_benchmark:
+    enabled: true
+    priority: 高
+    metrics:
+      - 竞品服务对比
+      - 竞品价格对比
+      - 用户选择理由
+
+  # 风险信号
+  risk_signal:
+    enabled: true
+    priority: 极高
+    metrics:
+      - 食品安全事件
+      - 服务投诉激增
+      - 负面扩散速度
+
+# ============================================================
+# 数据源配置 | Data Source Configuration
+# ============================================================
+data_sources:
+  # 点评平台（核心数据源）
+  review_platforms:
+    - platform: 大众点评
+      enabled: true
+      priority: 极高
+      note: 餐饮口碑主战场
+
+    - platform: 美团
+      enabled: true
+      priority: 极高
+      note: 外卖和到店评价
+
+  # 社交媒体平台
+  social_media:
+    - platform: 小红书
+      enabled: true
+      priority: 高
+      note: 用户打卡和体验分享
+
+    - platform: 抖音
+      enabled: true
+      priority: 高
+      note: 探店视频和吃播
+
+    - platform: 微博
+      enabled: true
+      priority: 中
+      note: 品牌事件和热点讨论
+
+    - platform: B站
+      enabled: true
+      priority: 低
+      note: 深度探店视频
+
+  # 新闻媒体
+  news_media:
+    - platform: 红餐网
+      enabled: true
+      rss_feed: true
+      note: 餐饮行业专业媒体
+
+    - platform: CBNData餐饮
+      enabled: true
+      rss_feed: true
+
+    - platform: 虎嗅商业消费
+      enabled: true
+      rss_feed: true
+
+# ============================================================
+# 报告生成配置 | Report Generation Config
+# ============================================================
+report_config:
+  daily_report:
+    enabled: true
+    generate_time: "08:00"
+    sections:
+      - 数据概览
+      - 食品安全监控
+      - 服务投诉
+      - 门店异常
+
+  weekly_report:
+    enabled: true
+    generate_time: "周一 09:00"
+    sections:
+      - 数据概览
+      - 门店口碑分析
+      - 菜品反馈Top榜
+      - 服务痛点识别
+      - 区域差异对比
+      - 竞品对标
+      - 行动建议
+
+  monthly_report:
+    enabled: true
+    generate_time: "每月1日 09:00"
+    sections:
+      - 月度总结
+      - 门店表现排名
+      - 重点事件复盘
+      - 优化建议
+
+# ============================================================
+# 示范数据准备 | Demo Data Preparation
+# ============================================================
+demo_data:
+  time_range: "2026-08-01 至 2026-08-11"
+  sample_size_target: 3000
+
+  demo_scenarios:
+    - title: 上海某门店服务投诉激增分析
+      type: 门店监控示范
+      data_points: 400+
+
+    - title: 用户对涨价的真实态度
+      type: 价格感知示范
+      data_points: 350+
+
+    - title: 排队等位体验痛点识别
+      type: 体验优化示范
+      data_points: 300+
+
+    - title: 竞品巴奴"产品主义"策略对比
+      type: 竞品对标示范
+      data_points: 250+
+
+# ============================================================
+# 区域监控配置 | Regional Monitoring Config
+# ============================================================
+regional_monitoring:
+  enabled: true
+  priority_cities:
+    - 上海
+    - 北京
+    - 深圳
+    - 成都
+    - 杭州
+    - 广州
+    - 重庆
+    - 西安
+
+  regional_metrics:
+    - 区域评分对比
+    - 区域投诉主题
+    - 区域客流反馈
+    - 区域竞争态势
+
+# ============================================================
+# 可信度标准 | Credibility Standards
+# ============================================================
+credibility_standards:
+  high_confidence:
+    min_sample_size: 150
+    min_sources: 3
+    multi_source_verify: true
+
+  medium_confidence:
+    min_sample_size: 80
+    min_sources: 2
+
+  low_confidence:
+    min_sample_size: 30
+    min_sources: 1
+
+# ============================================================
+# 更新历史 | Update History
+# ============================================================
+update_history:
+  - date: 2026-08-12
+    time: "15:10"
+    author: Claude
+    changes: 初始创建海底捞品牌库配置

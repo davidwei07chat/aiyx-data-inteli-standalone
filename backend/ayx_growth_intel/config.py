@@ -8,6 +8,14 @@ from typing import Any
 import yaml
 
 
+SOURCE_FIXED_TAGS = {"hotlist": "热榜", "rss": "RSS源"}
+# 修复历史数据源标签，同时保持数据源配置为业务标签的唯一来源。
+SOURCE_TAG_ALIASES = {
+    "餐饮美食": "餐饮",
+    "餐饮美食餐饮": "餐饮",
+}
+
+
 @dataclass
 class SourceConfig:
     id: str
@@ -70,7 +78,10 @@ def load_config(path: str | Path) -> AppConfig:
             "model": ai.get("model", ""),
             "timeout": ai.get("timeout", 60),
         }
-    all_sources = [SourceConfig(**item) for item in raw.get("sources", [])]
+    all_sources = [
+        SourceConfig(**{**item, "tags": normalize_source_tags(item)})
+        for item in raw.get("sources", [])
+    ]
     sources = [source for source in all_sources if source.enabled]
     report_defaults_raw = raw.get("report_defaults", {})
     report_defaults = ReportDefaults(
@@ -100,6 +111,18 @@ def load_config(path: str | Path) -> AppConfig:
         all_sources=all_sources,
         report_defaults=report_defaults,
     )
+
+
+def normalize_source_tags(source: dict[str, Any]) -> list[str]:
+    raw_tags = source.get("tags", [])
+    if isinstance(raw_tags, str):
+        tags = [tag.strip() for tag in raw_tags.replace("，", ",").split(",")]
+    else:
+        tags = [str(tag).strip() for tag in raw_tags or []]
+    fixed_tag = SOURCE_FIXED_TAGS.get(str(source.get("type", "")))
+    if fixed_tag:
+        tags.insert(0, fixed_tag)
+    return list(dict.fromkeys(SOURCE_TAG_ALIASES.get(tag, tag) for tag in tags if tag))
 
 
 def project_root() -> Path:

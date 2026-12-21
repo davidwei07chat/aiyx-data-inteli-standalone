@@ -42,6 +42,8 @@ class Metric:
     like_count: int = 0
     comment_count: int = 0
     share_count: int = 0
+    # Only contains fields supplied by the source or an approved extractor.
+    values: dict[str, int] = field(default_factory=dict)
     collected_at: str = field(default_factory=utc_now)
 
 

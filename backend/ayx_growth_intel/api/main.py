@@ -5,6 +5,8 @@ import json
 import os
 import re
 import time
+import zipfile
+from urllib.parse import quote
 from pathlib import Path
 from threading import Event, Thread
 from typing import Any
@@ -12,19 +14,23 @@ from typing import Any
 import requests
 import uvicorn
 import yaml
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from ayx_growth_intel.api.config_center_view import render_backend_config_center
 from ayx_growth_intel.analysis.report_generator import AIReportGenerator
+from ayx_growth_intel.analysis.frequency_rules import load_frequency_rules
+from ayx_growth_intel.collectors.hotlist_collector import HOTLIST_REQUEST_HEADERS
 from ayx_growth_intel.config import load_config, resolve_path
 from ayx_growth_intel.pipeline import CollectionPipeline
 from ayx_growth_intel.storage import Repository
+from ayx_growth_intel.runtime_logging import classify_collection_error, configure_runtime_logging
 
 
-SOURCE_MANUAL_TAGS = ['热榜', '地区', '财经', '科技', '文旅', '教育', '军事', '国际', '消费', '餐饮美食', '其他']
+SOURCE_MANUAL_TAGS = ['热榜', '地区', '财经', '科技', '文旅', '教育', '军事', '国际', '消费', '餐饮', '生活', '其他']
+SOURCE_TAG_ALIASES = {"餐饮美食": "餐饮"}
 SOURCE_FIXED_TAGS = {"hotlist": "热榜", "rss": "RSS源"}
 CONFIG_FILE_MAP = {
     "config": ("AYX 主配置", "config.yaml"),
@@ -37,6 +43,9 @@ CONFIG_FILE_MAP = {
     "industry_packs": ("行业词包", "industry_packs.yaml"),
     "skills": ("技能配置", "skills.yaml"),
 }
+APP_NAME = "AiYX DATA INTELI"
+COPYRIGHT_HOLDER = "AiYX DATA TECH"
+COPYRIGHT_TEXT = "Copyright © 2026 AiYX DATA TECH. All rights reserved."
 
 
 class SearchTaskRequest(BaseModel):
@@ -62,21 +71,29 @@ class DailyReportRequest(BaseModel):
     days: int = 2
 
 
+class EventStatusRequest(BaseModel):
+    status: str = Field(pattern="^(alert|monitoring|resolved)$")
+
+
 def create_app(config_path: str | None = None) -> FastAPI:
+    logger = configure_runtime_logging()
     config_file = config_path or os.environ.get("AYX_CONFIG", "config/sources.yaml")
     config = load_config(config_file)
     repo = Repository(resolve_path(config.database_path))
-    pipeline = CollectionPipeline(config, repo)
+    frequency_rules = load_frequency_rules(config_file_path(config_file, "frequency"))
+    pipeline = CollectionPipeline(config, repo, frequency_rules)
     report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
 
     def reload_runtime() -> None:
-        nonlocal config, repo, pipeline, report_generator
+        nonlocal config, repo, pipeline, report_generator, frequency_rules
         config = load_config(config_file)
         repo = Repository(resolve_path(config.database_path))
-        pipeline = CollectionPipeline(config, repo)
+        frequency_rules = load_frequency_rules(config_file_path(config_file, "frequency"))
+        pipeline = CollectionPipeline(config, repo, frequency_rules)
         report_generator = AIReportGenerator(config, config_file_path(config_file, "analysis_prompt"))
+        repo.record_runtime_log("INFO", "runtime", "runtime_reloaded", "运行配置已重载", details={"config": config_file})
 
-    app = FastAPI(title="AiYX DATA INTELI", version="0.1.0")
+    app = FastAPI(title=APP_NAME, version="0.1.0")
     stop_auto_collect = Event()
     app.add_middleware(
         CORSMiddleware,
@@ -117,8 +134,9 @@ def create_app(config_path: str | None = None) -> FastAPI:
     @app.get("/api")
     def api_info() -> dict[str, Any]:
         return {
-            "name": "AiYX DATA INTELI",
-            "developer": "魏杰",
+            "name": APP_NAME,
+            "developer": COPYRIGHT_HOLDER,
+            "copyright": COPYRIGHT_TEXT,
             "service": "api",
             "status": "running",
             "docs": "/docs",
@@ -132,8 +150,9 @@ def create_app(config_path: str | None = None) -> FastAPI:
         env_values = read_env_values(config_root_dir(config_file) / ".env")
         return {
             "app": {
-                "name": "AiYX DATA INTELI",
-                "developer": "魏杰",
+                "name": APP_NAME,
+                "developer": COPYRIGHT_HOLDER,
+                "copyright": COPYRIGHT_TEXT,
                 "database_path": config.database_path,
             },
             "sources": [
@@ -162,6 +181,10 @@ def create_app(config_path: str | None = None) -> FastAPI:
                     for industry in config.report_defaults.industries
                 ],
             },
+            "frequency_groups": [
+                {"name": group.name, "tags": group.tags}
+                for group in frequency_rules.groups
+            ],
             "ai_report": {
                 "enabled": config.ai_report_enabled,
                 "api_base": config.ai_report_api_base,
@@ -170,17 +193,204 @@ def create_app(config_path: str | None = None) -> FastAPI:
                 "key_hint": mask_secret(config.ai_report_api_key),
                 "timeout": config.ai_report_timeout,
             },
+            "cloud_database": cloud_database_settings(env_values),
             "ai_roles": {
                 "backend": ai_role_settings(env_values, "BACKEND", config.ai_report_api_base, config.ai_report_model, config.ai_report_api_key, config.ai_report_timeout, "增长情报分析师"),
                 "frontend": ai_role_settings(env_values, "FRONTEND", "", "", "", 60, "交互式情报助理"),
             },
         }
 
+    @app.get("/api/cloud-database-settings")
+    def get_cloud_database_settings() -> dict[str, Any]:
+        return cloud_database_settings(read_env_values(config_root_dir(config_file) / ".env"))
+
+    @app.post("/api/cloud-database-settings")
+    def save_cloud_database_settings(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        """Save an optional PostgreSQL profile only; current SQLite storage remains unchanged."""
+        provider = str(payload.get("provider") or "custom").strip().lower()
+        if provider not in {"supabase", "custom"}:
+            raise HTTPException(status_code=400, detail="provider must be supabase or custom")
+        host = str(payload.get("host") or "").strip()
+        port = str(payload.get("port") or "5432").strip()
+        database = str(payload.get("database") or "postgres").strip()
+        username = str(payload.get("username") or "").strip()
+        password = str(payload.get("password") or "")
+        sslmode = str(payload.get("sslmode") or "require").strip()
+        pool_size = str(payload.get("pool_size") or "5").strip()
+        connection_url = str(payload.get("connection_url") or "").strip()
+        if connection_url and not connection_url.startswith(("postgres://", "postgresql://")):
+            raise HTTPException(status_code=400, detail="connection_url must be a PostgreSQL URL")
+        if not connection_url and any((host, username, password)) and not all((host, username, password)):
+            raise HTTPException(status_code=400, detail="host, username and password are required together")
+        if not connection_url and host:
+            connection_url = f"postgresql://{quote(username, safe='')}:{quote(password, safe='')}@{host}:{port}/{quote(database, safe='')}?sslmode={quote(sslmode, safe='')}"
+        env_path = config_root_dir(config_file) / ".env"
+        existing = read_env_values(env_path)
+        write_env_values(env_path, {
+            "DATABASE_PROVIDER": provider, "DATABASE_URL": connection_url or existing.get("DATABASE_URL", ""),
+            "DATABASE_HOST": host, "DATABASE_PORT": port, "DATABASE_NAME": database,
+            "DATABASE_USERNAME": username, "DATABASE_SSLMODE": sslmode, "DATABASE_POOL_SIZE": pool_size,
+        })
+        # Make the optional log mirror available immediately; it does not switch SQLite storage.
+        os.environ.update({
+            "DATABASE_PROVIDER": provider,
+            "DATABASE_URL": connection_url or existing.get("DATABASE_URL", ""),
+            "DATABASE_HOST": host,
+            "DATABASE_PORT": port,
+            "DATABASE_NAME": database,
+            "DATABASE_USERNAME": username,
+            "DATABASE_SSLMODE": sslmode,
+            "DATABASE_POOL_SIZE": pool_size,
+        })
+        return {"success": True, "settings": cloud_database_settings(read_env_values(env_path))}
+
+    @app.post("/api/check-cloud-database")
+    def check_cloud_database(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        """Test a PostgreSQL endpoint without saving it or changing the active database."""
+        import psycopg2
+
+        connection_url = str(payload.get("connection_url") or "").strip()
+        if not connection_url:
+            host = str(payload.get("host") or "").strip()
+            username = str(payload.get("username") or "").strip()
+            password = str(payload.get("password") or "")
+            if not all((host, username, password)):
+                raise HTTPException(status_code=400, detail="provide a connection URL or host, username and password")
+            port = str(payload.get("port") or "5432").strip()
+            database = str(payload.get("database") or "postgres").strip()
+            sslmode = str(payload.get("sslmode") or "require").strip()
+            connection_url = f"postgresql://{quote(username, safe='')}:{quote(password, safe='')}@{host}:{port}/{quote(database, safe='')}?sslmode={quote(sslmode, safe='')}"
+        started_at = time.perf_counter()
+        try:
+            with psycopg2.connect(connection_url, connect_timeout=8) as connection:
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT current_database(), version()")
+                    database_name, version = cursor.fetchone()
+            return {"success": True, "latency_ms": round((time.perf_counter() - started_at) * 1000), "database": database_name, "server": str(version).split(",")[0]}
+        except Exception as exc:
+            return {"success": False, "latency_ms": round((time.perf_counter() - started_at) * 1000), "message": str(exc)}
+
+    @app.post("/api/database-backup")
+    def create_database_backup() -> dict[str, Any]:
+        """Create a portable backup of the current SQLite data, config, and optional cloud runtime logs."""
+        timestamp = time.strftime("%Y%m%d-%H%M%S", time.localtime())
+        backup_dir = resolve_path("data/backups")
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        archive_path = backup_dir / f"aiyx-data-inteli-backup-{timestamp}.zip"
+        database_path = resolve_path(config.database_path)
+        cloud_log_count = 0
+        cloud_export_error = ""
+        cloud_logs_path = backup_dir / f"aiyx-runtime-logs-{timestamp}.json"
+        database_url = os.environ.get("DATABASE_URL", "").strip()
+        if database_url:
+            try:
+                import psycopg2
+
+                with psycopg2.connect(database_url, connect_timeout=8) as connection:
+                    with connection.cursor() as cursor:
+                        cursor.execute("SELECT created_at, level, component, event, message, job_id, source_id, details_json FROM aiyx_runtime_logs ORDER BY id")
+                        columns = [column.name for column in cursor.description]
+                        rows = [dict(zip(columns, row)) for row in cursor.fetchall()]
+                cloud_log_count = len(rows)
+                cloud_logs_path.write_text(json.dumps(rows, ensure_ascii=False, default=str, indent=2), encoding="utf-8")
+            except Exception as exc:
+                cloud_export_error = str(exc)
+        try:
+            with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                if database_path.exists():
+                    archive.write(database_path, arcname=f"data/{database_path.name}")
+                config_dir = config_root_dir(config_file)
+                for item in config_dir.iterdir():
+                    if item.is_file() and item.name != ".env":
+                        archive.write(item, arcname=f"config/{item.name}")
+                if cloud_logs_path.exists():
+                    archive.write(cloud_logs_path, arcname=f"cloud/{cloud_logs_path.name}")
+            return {
+                "success": True,
+                "filename": archive_path.name,
+                "path": str(archive_path),
+                "includes": {"sqlite_database": database_path.exists(), "configuration": True, "cloud_runtime_logs": cloud_log_count},
+                "warning": cloud_export_error,
+            }
+        finally:
+            if cloud_logs_path.exists():
+                cloud_logs_path.unlink()
+
     @app.get("/settings/config")
     def settings_config() -> dict[str, Any]:
         return {
-            "taxonomy": source_taxonomy(),
+            "taxonomy": source_taxonomy(config.all_sources),
             "config": read_config_document(config_file),
+        }
+
+    @app.post("/settings/source-connection")
+    def check_source_connection(payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        """Check that a configured source endpoint can be reached without collecting content."""
+        source_id = str(payload.get("source_id") or "").strip()
+        configured_source = next((item for item in config.all_sources if item.id == source_id), None)
+        if configured_source is None:
+            raise HTTPException(status_code=404, detail="source not found")
+        candidate = payload.get("source") if isinstance(payload.get("source"), dict) else {}
+        source_type = str(candidate.get("type") or configured_source.type)
+        source_url = str(candidate.get("url") or configured_source.url or "").strip()
+        source_check_id = str(candidate.get("id") or configured_source.id).strip()
+
+        started_at = time.perf_counter()
+        try:
+            if source_type == "hotlist":
+                response = requests.get(
+                    "https://newsnow.busiyi.world/api/s",
+                    params={"id": source_check_id, "latest": ""},
+                    headers=HOTLIST_REQUEST_HEADERS,
+                    timeout=8,
+                )
+                response.raise_for_status()
+                response.json()
+            elif source_type == "rss":
+                if not source_url:
+                    raise ValueError("RSS URL is empty")
+                response = requests.get(
+                    source_url,
+                    timeout=8,
+                    headers={"User-Agent": "AiYX-DATA-INTELI/0.1"},
+                )
+                response.raise_for_status()
+            else:
+                raise ValueError(f"unsupported source type: {source_type}")
+        except (requests.RequestException, ValueError) as exc:
+            latency_ms = round((time.perf_counter() - started_at) * 1000)
+            repo.record_runtime_log(
+                "ERROR",
+                "source_health",
+                "source_connection_failed",
+                f"数据源连接检测失败：{exc}",
+                source_id=source_id,
+                details={
+                    "error_type": type(exc).__name__,
+                    "error_category": classify_collection_error(exc),
+                    "source_type": source_type,
+                    "latency_ms": latency_ms,
+                },
+            )
+            return {
+                "source_id": source_id,
+                "valid": False,
+                "latency_ms": latency_ms,
+                "message": str(exc),
+            }
+        latency_ms = round((time.perf_counter() - started_at) * 1000)
+        repo.record_runtime_log(
+            "INFO",
+            "source_health",
+            "source_connection_succeeded",
+            "数据源连接检测通过",
+            source_id=source_id,
+            details={"source_type": source_type, "latency_ms": latency_ms},
+        )
+        return {
+            "source_id": source_id,
+            "valid": True,
+            "latency_ms": latency_ms,
         }
 
     @app.post("/settings/config")
@@ -195,7 +405,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         except OSError as exc:
             raise HTTPException(status_code=500, detail=f"failed to save config: {exc}") from exc
         reload_runtime()
-        return {"saved": True, "taxonomy": source_taxonomy(), "runtime": runtime_settings()}
+        return {"saved": True, "taxonomy": source_taxonomy(config.all_sources), "runtime": runtime_settings()}
 
     @app.get("/config-files")
     def config_files() -> dict[str, Any]:
@@ -240,9 +450,10 @@ def create_app(config_path: str | None = None) -> FastAPI:
                 raise HTTPException(status_code=400, detail=f"invalid YAML: {exc}") from exc
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
-        if file_key in {"sources", "analysis_prompt"} or path.resolve() == Path(config_file).resolve():
+        if file_key in {"sources", "frequency", "analysis_prompt"} or path.resolve() == Path(config_file).resolve():
             reload_runtime()
-        return {"success": True, "saved": True, "file": file_key, "updated_at": file_mtime(path)}
+        reanalyzed = pipeline.reanalyze_existing() if file_key == "frequency" else 0
+        return {"success": True, "saved": True, "file": file_key, "updated_at": file_mtime(path), "reanalyzed": reanalyzed}
 
     @app.get("/api/profiles/list")
     def api_profiles_list() -> dict[str, Any]:
@@ -296,6 +507,89 @@ def create_app(config_path: str | None = None) -> FastAPI:
     def api_refresh() -> dict[str, Any]:
         reload_runtime()
         return pipeline.run_all()
+
+    @app.get("/api/logs/list")
+    def api_logs_list() -> dict[str, Any]:
+        """列出可用的历史日志文件"""
+        logs_dir = Path("logs")
+        logs = []
+        if logs_dir.exists():
+            # 匹配新的命名格式：YYYYMMDDHHmm aiyx intel runtime log.log
+            for log_file in sorted(logs_dir.glob("*aiyx intel runtime log.log"), reverse=True):
+                try:
+                    stat = log_file.stat()
+                    size_kb = stat.st_size / 1024
+                    # 提取日期时间部分
+                    date_str = log_file.stem.split()[0] if log_file.stem else log_file.name
+                    logs.append({
+                        "date": date_str,
+                        "filename": log_file.name,
+                        "size": f"{size_kb:.2f} KB",
+                        "timestamp": int(stat.st_mtime)
+                    })
+                except Exception:
+                    pass
+        return {"success": True, "logs": logs}
+
+    @app.get("/api/logs/read")
+    def api_logs_read(date: str = "current") -> dict[str, Any]:
+        """读取指定日期的日志内容"""
+        logs_dir = Path("logs")
+
+        if date == "current":
+            # 读取当前日志链接指向的文件
+            current_log_link = logs_dir / "runtime_current.log"
+            if current_log_link.exists():
+                try:
+                    # 读取链接文件中保存的实际日志文件路径
+                    actual_log_path = current_log_link.read_text(encoding="utf-8").strip()
+                    log_file = Path(actual_log_path)
+                except Exception:
+                    # 如果读取失败，尝试查找最新的日志文件
+                    log_files = sorted(logs_dir.glob("*aiyx intel runtime log.log"), reverse=True)
+                    log_file = log_files[0] if log_files else None
+            else:
+                # 如果链接不存在，查找最新的日志文件
+                log_files = sorted(logs_dir.glob("*aiyx intel runtime log.log"), reverse=True)
+                log_file = log_files[0] if log_files else None
+        else:
+            # 根据日期查找对应的日志文件
+            log_file = logs_dir / f"{date} aiyx intel runtime log.log"
+
+        if not log_file or not log_file.exists():
+            raise HTTPException(status_code=404, detail="日志文件不存在")
+
+        try:
+            content = log_file.read_text(encoding="utf-8")
+            return {
+                "success": True,
+                "content": content,
+                "timestamp": time.time(),
+                "date": date,
+                "filename": log_file.name
+            }
+        except Exception as e:
+            raise HTTPException(status_code=500, detail=f"读取日志失败: {str(e)}")
+
+    @app.get("/api/logs/download")
+    def api_logs_download(date: str = "current"):
+        """下载指定日期的日志文件"""
+        from fastapi.responses import FileResponse
+        logs_dir = Path("logs")
+        if date == "current":
+            log_file = logs_dir / "runtime_current.log"
+        else:
+            log_file = logs_dir / f"runtime_{date}.log"
+
+        if not log_file.exists():
+            raise HTTPException(status_code=404, detail="日志文件不存在")
+
+        filename = f"runtime_{date}.log" if date != "current" else f"runtime_current_{time.strftime('%Y%m%d_%H%M%S')}.log"
+        return FileResponse(
+            path=str(log_file),
+            filename=filename,
+            media_type="text/plain"
+        )
 
     @app.post("/api/check_ai_connection")
     def api_check_ai_connection(payload: dict[str, Any] | None = Body(None)) -> dict[str, Any]:
@@ -448,19 +742,49 @@ def create_app(config_path: str | None = None) -> FastAPI:
         ]
         return {"output": "\n".join(lines)}
 
+    @app.get("/api/runtime-logs")
+    def runtime_logs(limit: int = 100, level: str = "", source_id: str = "", job_id: int | None = None) -> list[dict[str, Any]]:
+        return repo.latest_runtime_logs(limit, level, source_id, job_id)
+
     @app.get("/overview")
     def overview() -> dict[str, Any]:
-        return repo.overview()
+        payload = repo.overview()
+        payload.update(repo.intelligence_event_summary(days=30))
+        return payload
 
     @app.get("/articles")
-    def articles(limit: int = 100, days: int = 15, offset: int = 0, q: str = "") -> list[dict[str, Any]]:
-        return repo.latest_articles(limit, days, offset, q)
+    def articles(
+        limit: int = 100,
+        days: int = 15,
+        offset: int = 0,
+        q: str = "",
+        risk: str = "",
+        sentiment: str = "",
+    ) -> list[dict[str, Any]]:
+        return repo.latest_articles(limit, days, offset, q, risk, sentiment)
 
     @app.get("/api/hot-words")
     def hot_words(limit: int = 500, days: int = 15) -> list[dict[str, Any]]:
         safe_limit = max(1, min(limit, 500))
         safe_days = max(1, min(days, 60))
         return build_hot_words(repo.latest_article_signals(safe_limit, safe_days), {source.id: source.tags for source in config.all_sources})
+
+    @app.get("/events")
+    def events(days: int = 30, limit: int = 30) -> list[dict[str, Any]]:
+        return repo.refresh_intelligence_events(days=days, limit=max(1, min(limit, 100)))
+
+    @app.get("/events/{event_id}/evidence")
+    def event_evidence(event_id: int) -> list[dict[str, Any]]:
+        evidence = repo.event_evidence_articles(event_id)
+        if not evidence and not any(event["id"] == event_id for event in repo.list_intelligence_events(days=90, limit=100)):
+            raise HTTPException(status_code=404, detail="event not found")
+        return evidence
+
+    @app.post("/events/{event_id}/status")
+    def update_event_status(event_id: int, payload: EventStatusRequest) -> dict[str, Any]:
+        if not repo.update_intelligence_event_status(event_id, payload.status):
+            raise HTTPException(status_code=404, detail="event not found")
+        return {"success": True, "events": repo.list_intelligence_events()}
 
     @app.post("/collect/run")
     def run_collection(payload: SearchTaskRequest) -> dict[str, Any]:
@@ -512,7 +836,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         high_risk = sum(1 for row in matched_rows if row.get("risk_level") == "high")
         negative = sum(1 for row in matched_rows if row.get("sentiment") == "negative")
         base_report = {
-            "title": "大消费数据洞察分析",
+            "title": "大消费市场情绪分析",
             "report_date": payload.report_date or "latest",
             "executive_summary": build_executive_summary(total_events, high_risk, negative),
             "total_events": total_events,
@@ -728,6 +1052,23 @@ def article_hot_word_heat(row: dict[str, Any]) -> float:
         + float(row.get("comment_count") or 0) * 0.5
         + float(row.get("share_count") or 0) * 0.8
     )
+
+    @app.middleware("http")
+    async def log_api_requests(request: Request, call_next):
+        started_at = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            details = {"method": request.method, "path": request.url.path, "error_type": type(exc).__name__}
+            repo.record_runtime_log("ERROR", "api", "request_failed", str(exc), details=details)
+            logger.exception("request_failed details=%s", details)
+            raise
+        if response.status_code >= 400:
+            repo.record_runtime_log(
+                "WARNING", "api", "request_completed", f"HTTP {response.status_code}",
+                details={"method": request.method, "path": request.url.path, "duration_ms": round((time.perf_counter() - started_at) * 1000)},
+            )
+        return response
     if engagement <= 0:
         engagement = parse_heat_text(row.get("summary")) or raw_json_heat(row.get("raw_json"))
     return max(engagement, 1.0)
@@ -780,9 +1121,20 @@ def is_hot_word(term: str) -> bool:
     return 2 <= len(value) <= 8 and value not in STOP_WORDS and not value.isdigit()
 
 
-def source_taxonomy() -> dict[str, Any]:
+def source_taxonomy(sources: list[Any] | None = None) -> dict[str, Any]:
+    if sources is None:
+        return {"manual_tags": SOURCE_MANUAL_TAGS, "fixed_tags": SOURCE_FIXED_TAGS}
+    fixed_tags = set(SOURCE_FIXED_TAGS.values())
+    manual_tags = list(
+        dict.fromkeys(
+            tag
+            for source in sources
+            for tag in source.tags
+            if tag and tag not in fixed_tags
+        )
+    )
     return {
-        "manual_tags": SOURCE_MANUAL_TAGS,
+        "manual_tags": manual_tags,
         "fixed_tags": SOURCE_FIXED_TAGS,
     }
 
@@ -795,7 +1147,7 @@ def config_center_html() -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:," />
-  <title>AYX Growth Intel 可视化配置中心</title>
+  <title>AiYX DATA INTELI 配置中心</title>
   <style>
     :root{--ink:#172033;--muted:#68707d;--line:#e4e5e8;--paper:#fff;--canvas:#f5f3f2;--brand:#1f6bff;--dark:#0d1c32;--action:#ff5722;--green:#16825d;--risk:#b42318}
     *{box-sizing:border-box} body{margin:0;background:var(--canvas);color:var(--ink);font-family:Manrope,"Microsoft YaHei",sans-serif} button,input,select,textarea{font:inherit}
@@ -815,7 +1167,7 @@ def config_center_html() -> str:
 <body>
   <main class="shell">
     <header class="top">
-      <div class="brand"><small>AYX GROWTH INTEL · BACKEND CONFIG CENTER</small><h1>可视化配置中心</h1></div>
+      <div class="brand"><small>AiYX DATA TECH · BACKEND CONFIG CENTER</small><h1>可视化配置中心</h1></div>
       <div class="actions">
         <button class="ghost" onclick="loadAll()">读取配置</button>
         <button class="green" onclick="saveConfig()">保存配置</button>
@@ -958,6 +1310,7 @@ def normalize_source_tags(source: dict[str, Any]) -> list[str]:
     fixed_tag = SOURCE_FIXED_TAGS.get(str(source.get("type", "")))
     if fixed_tag:
         tags.insert(0, fixed_tag)
+    tags = [SOURCE_TAG_ALIASES.get(tag, tag) for tag in tags]
     manual_tags = [tag for tag in tags if tag in SOURCE_MANUAL_TAGS]
     if not manual_tags:
         tags.append("其他")
@@ -1049,6 +1402,28 @@ def mask_secret(value: str) -> str:
     if len(value) <= 8:
         return "已设置"
     return f"{value[:4]}...{value[-4:]}"
+
+
+def cloud_database_settings(env_values: dict[str, str]) -> dict[str, Any]:
+    connection_url = env_values.get("DATABASE_URL", "")
+    return {
+        "provider": env_values.get("DATABASE_PROVIDER", "custom"),
+        "host": env_values.get("DATABASE_HOST", ""),
+        "port": env_values.get("DATABASE_PORT", "5432"),
+        "database": env_values.get("DATABASE_NAME", "postgres"),
+        "username": env_values.get("DATABASE_USERNAME", ""),
+        "sslmode": env_values.get("DATABASE_SSLMODE", "require"),
+        "pool_size": env_values.get("DATABASE_POOL_SIZE", "5"),
+        "has_connection_url": bool(connection_url),
+        "connection_hint": mask_database_url(connection_url),
+        "active_runtime": "sqlite",
+    }
+
+
+def mask_database_url(value: str) -> str:
+    if not value:
+        return ""
+    return re.sub(r"(://[^:/?#]+:)[^@/]+@", r"\1********@", value)
 
 
 def ai_role_settings(

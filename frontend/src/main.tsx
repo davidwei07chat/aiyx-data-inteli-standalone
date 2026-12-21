@@ -28,7 +28,7 @@ import "./styles/app.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://127.0.0.1:18088";
 
-type ViewMode = "industry" | "platform" | "keyword";
+type ViewMode = "industry" | "platform" | "frequency_group";
 type RiskFilter = "all" | "high" | "medium" | "low" | "critical";
 type SentimentFilter = "all" | "positive" | "neutral" | "negative";
 
@@ -37,6 +37,8 @@ type Overview = {
   high_risk: number;
   medium_risk: number;
   negative: number;
+  events: number;
+  active_events: number;
   platforms: Array<{ platform: string; count: number }>;
 };
 
@@ -54,9 +56,12 @@ type Article = {
   heat_score: number;
   matched_keywords: string | string[];
   matched_core_terms: string | string[];
+  matched_frequency_groups: string | string[];
+  matched_frequency_tags: string | string[];
   read_count: number;
   comment_count: number;
   share_count: number;
+  source_metrics?: Record<string, number>;
   last_seen_at: string;
 };
 
@@ -67,6 +72,26 @@ type HotWord = {
   sources: string[];
   industry: string;
   sample_title: string;
+};
+
+type IntelligenceEvent = {
+  id: number;
+  title: string;
+  risk_level: string;
+  status: "alert" | "monitoring" | "resolved" | string;
+  stage: string;
+  trend: string;
+  summary: string;
+  article_count: number;
+  source_count: number;
+  last_seen_at: string;
+  lead_url: string;
+  lead_source_id: string;
+  lead_platform: string;
+  lead_author: string;
+  lead_published_at: string;
+  recommendations: string[];
+  evidence_urls: string[];
 };
 
 type ReportEvent = {
@@ -104,6 +129,9 @@ type DailyReport = {
   negative: number;
   ai_status?: "disabled" | "generated" | "fallback" | "failed";
   model?: string;
+  analysis_method?: "configured_prompt_model" | "rules_only";
+  analysis_prompt?: string;
+  analysis_dimensions?: string[];
   industries: IndustrySection[];
   core_trends?: string;
   sentiment_controversy?: string;
@@ -137,6 +165,10 @@ type RuntimeSettings = {
       core_terms: string[];
     }>;
   };
+  frequency_groups: Array<{
+    name: string;
+    tags: string[];
+  }>;
   ai_report: {
     enabled: boolean;
     api_base: string;
@@ -208,13 +240,15 @@ const processSteps: ProcessStep[] = [
   { id: "report", label: "报告生成", detail: "输出热点总结与证据流" }
 ];
 
-const DISPLAY_ARTICLE_LIMIT = 350;
+const DISPLAY_ARTICLE_LIMIT = 500;
 const DISPLAY_ARTICLE_DAYS = 3;
-const SEARCH_ARTICLE_LIMIT = 200;
+const SEARCH_ARTICLE_LIMIT = 500;
 const SEARCH_ARTICLE_DAYS = 30;
 const REPORT_ARTICLE_LIMIT = 350;
 const REPORT_ARTICLE_DAYS = 2;
 const AUTO_REFRESH_MS = 5 * 60 * 1000;
+const ARTICLE_PAGE_SIZE = 50;
+const EVENT_PAGE_SIZE = 10;
 
 function App() {
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -222,11 +256,15 @@ function App() {
   const [runtime, setRuntime] = useState<RuntimeSettings | null>(null);
   const [articles, setArticles] = useState<Article[]>([]);
   const [hotWords, setHotWords] = useState<HotWord[]>([]);
+  const [events, setEvents] = useState<IntelligenceEvent[]>([]);
   const [industries, setIndustries] = useState<IndustryDraft[]>(defaultIndustries);
   const [globalKeywords, setGlobalKeywords] = useState("品牌,产品,竞品,用户反馈");
   const [globalCoreTerms, setGlobalCoreTerms] = useState("投诉,维权,故障,召回,涨价,差评");
   const [viewMode, setViewMode] = useState<ViewMode>("industry");
   const [query, setQuery] = useState("");
+  const [contentSearch, setContentSearch] = useState("");
+  const [articlePage, setArticlePage] = useState(1);
+  const [eventPage, setEventPage] = useState(1);
   const [viewFilter, setViewFilter] = useState("all");
   const [platformFilter, setPlatformFilter] = useState("all");
   const [riskFilter, setRiskFilter] = useState<RiskFilter>("all");
@@ -261,6 +299,13 @@ function App() {
       setHotWords(Array.isArray(nextHotWords) ? nextHotWords : []);
     } catch {
       setHotWords([]);
+    }
+    try {
+      const eventResponse = await fetch(`${API_BASE}/events?days=30&limit=100`);
+      const nextEvents = await eventResponse.json();
+      setEvents(Array.isArray(nextEvents) ? nextEvents : []);
+    } catch {
+      setEvents([]);
     }
   }
 
@@ -430,60 +475,51 @@ function App() {
   }, [frontendSources]);
 
   const industryOptions = useMemo(() => {
-    const tagOptions = unique(frontendSources.flatMap((source) => businessTagsForSource(source)));
-    return tagOptions.length ? tagOptions : industries.map((industry) => industry.name);
-  }, [frontendSources, industries]);
+    return unique(frontendSources.flatMap((source) => businessTagsForSource(source)));
+  }, [frontendSources]);
 
-  const keywordOptions = useMemo(() => {
-    return unique([...splitTerms(globalKeywords), ...splitTerms(globalCoreTerms)]);
-  }, [globalCoreTerms, globalKeywords]);
+  const frequencyGroupOptions = useMemo(() => {
+    return runtime?.frequency_groups.map((group) => group.name) ?? [];
+  }, [runtime]);
 
-  const keywordStats = useMemo(() => {
-    return keywordOptions
-      .map((term) => {
-        const matched = articles.filter((article) =>
-          articleSearchText(article, sourceNameById, sourceTagsById).includes(term.toLowerCase())
-        );
-        return {
-          term,
-          count: matched.length,
-          negative: matched.filter((item) => item.sentiment === "negative").length,
-          heat: Math.round(matched.reduce((sum, item) => sum + Number(item.heat_score ?? 0), 0))
-        };
-      })
-      .filter((item) => item.count > 0)
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 18);
-  }, [articles, keywordOptions, sourceNameById, sourceTagsById]);
-
-  const lensOptions = viewMode === "industry" ? industryOptions : viewMode === "platform" ? platformOptions : keywordOptions;
-  const lensLabel = viewMode === "industry" ? "行业标签" : viewMode === "platform" ? "平台标签" : "关键词标签";
+  const lensOptions = viewMode === "industry"
+    ? industryOptions
+    : viewMode === "platform"
+      ? platformOptions
+      : frequencyGroupOptions;
+  const lensLabel = viewMode === "industry"
+    ? "业务标签"
+    : viewMode === "platform"
+      ? "平台标签"
+      : "频率词组";
   const activeLensFilter = viewMode === "platform" ? platformFilter : viewFilter;
   const activeLensSummary = activeLensFilter === "all" ? `展示全部${lensLabel}` : `已筛选：${activeLensFilter}`;
 
   const filteredArticles = useMemo(() => {
-    const keyword = query.trim().toLowerCase();
+    const keyword = contentSearch.trim().toLowerCase();
     return articles
       .filter((article) => frontendSourceIds.has(article.source_id))
       .filter((article) => {
-        const text = articleSearchText(article, sourceNameById, sourceTagsById);
+        const text = `${article.title} ${cleanText(article.summary)}`.toLowerCase();
         return keyword ? text.includes(keyword) : true;
       })
       .filter((article) => {
         if (viewFilter === "all" || viewMode === "platform") {
           return true;
         }
-        if (viewMode === "keyword") {
-          const text = articleSearchText(article, sourceNameById, sourceTagsById);
-          return text.includes(viewFilter.toLowerCase());
+        if (viewMode === "frequency_group") {
+          return parseList(article.matched_frequency_groups).includes(viewFilter);
         }
-        return articleSourceTags(article, sourceTagsById).includes(viewFilter);
+        return articleBusinessTags(article, sourceTagsById).includes(viewFilter);
       })
       .filter((article) => (platformFilter === "all" ? true : articleSourceName(article, sourceNameById) === platformFilter))
       .filter((article) => (riskFilter === "all" ? true : article.risk_level === riskFilter))
       .filter((article) => (sentimentFilter === "all" ? true : article.sentiment === sentimentFilter))
-      .sort((a, b) => Number(b.heat_score ?? 0) - Number(a.heat_score ?? 0));
-  }, [articles, frontendSourceIds, platformFilter, query, riskFilter, sentimentFilter, sourceNameById, sourceTagsById, viewFilter, viewMode]);
+      .sort((a, b) => articleTime(b) - articleTime(a));
+  }, [articles, contentSearch, frontendSourceIds, platformFilter, riskFilter, sentimentFilter, sourceNameById, sourceTagsById, viewFilter, viewMode]);
+
+  const articlePageCount = Math.max(1, Math.ceil(filteredArticles.length / ARTICLE_PAGE_SIZE));
+  const visibleArticles = filteredArticles.slice((articlePage - 1) * ARTICLE_PAGE_SIZE, articlePage * ARTICLE_PAGE_SIZE);
 
   function switchViewMode(nextMode: ViewMode) {
     setViewMode(nextMode);
@@ -491,13 +527,67 @@ function App() {
     setPlatformFilter("all");
   }
 
+  useEffect(() => {
+    setArticlePage(1);
+  }, [contentSearch, query, viewFilter, platformFilter, riskFilter, sentimentFilter, viewMode]);
+
+  useEffect(() => {
+    setArticlePage((page) => Math.min(page, articlePageCount));
+  }, [articlePageCount]);
+
+  useEffect(() => {
+    setEventPage(1);
+  }, [events]);
+
   const selected = selectedArticle ?? filteredArticles[0] ?? null;
+
+  async function focusEvidence(nextRisk: RiskFilter, nextSentiment: SentimentFilter, fullLibrary = false) {
+    setQuery("");
+    setViewFilter("all");
+    setPlatformFilter("all");
+    setRiskFilter(nextRisk);
+    setSentimentFilter(nextSentiment);
+    if (fullLibrary) {
+      const params = new URLSearchParams({ limit: "350", days: "0" });
+      if (nextRisk !== "all") params.set("risk", nextRisk);
+      if (nextSentiment !== "all") params.set("sentiment", nextSentiment);
+      try {
+        const response = await fetch(`${API_BASE}/articles?${params.toString()}`);
+        const nextArticles = await response.json();
+        setArticles(Array.isArray(nextArticles) ? nextArticles : nextArticles.value ?? []);
+      } catch {
+        setMessage("无法读取与该指标一致的证据清单。");
+      }
+    }
+    document.getElementById("evidence-stream")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function openEventEvidence(event: IntelligenceEvent) {
+    setQuery("");
+    setViewFilter("all");
+    setPlatformFilter("all");
+    setRiskFilter("all");
+    setSentimentFilter("all");
+    try {
+      const response = await fetch(`${API_BASE}/events/${event.id}/evidence`);
+      if (!response.ok) throw new Error("evidence unavailable");
+      const nextArticles = await response.json();
+      const evidence = Array.isArray(nextArticles) ? nextArticles : [];
+      setArticles(evidence);
+      setSelectedArticle(evidence[0] ?? null);
+      setMessage(evidence.length ? `已加载“${event.title}”的 ${evidence.length} 条原始证据。` : "该事件尚无可展示的原始证据。");
+      document.getElementById("evidence-stream")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch {
+      setMessage("无法读取该事件关联的原始证据。");
+    }
+  }
+
   return (
     <main className="radarShell">
       <header className="topCommand">
         <div className="brandCluster">
           <div className="brandCopy">
-            <p className="brandLine">AYX GROWTH INTEL · CONSUMER MARKET RADAR</p>
+            <p className="brandLine">AiYX DATA TECH · CONSUMER MARKET RADAR</p>
             <h1 className="brandLine">大消费经济情报舱</h1>
           </div>
         </div>
@@ -528,10 +618,48 @@ function App() {
           <p>{report?.executive_summary ?? "正在读取行业舆情与热点事件，生成可执行的市场情报摘要。"}</p>
         </div>
         <div className="heroMetrics">
-          <MetricCard icon={<Newspaper size={18} />} label="入库内容" value={overview?.articles ?? 0} />
-          <MetricCard icon={<TrendingUp size={18} />} label="今日事件" value={report?.total_events ?? 0} />
-          <MetricCard icon={<AlertTriangle size={18} />} label="高风险" value={report?.high_risk ?? 0} tone="risk" />
-          <MetricCard icon={<MessageSquare size={18} />} label="负面内容" value={report?.negative ?? 0} tone="warn" />
+          <MetricCard
+            icon={<Newspaper size={18} />}
+            label="内容资产"
+            value={overview?.articles ?? 0}
+            scope="累计入库，可检索"
+            detail="覆盖多源市场内容，支持趋势检索与证据回溯"
+            emptyDetail="当前尚无入库内容，请先同步数据源"
+            actionLabel="浏览最新"
+            onClick={() => focusEvidence("all", "all")}
+          />
+          <MetricCard
+            icon={<TrendingUp size={18} />}
+            label="待跟踪事件"
+            value={overview?.active_events ?? 0}
+            scope="近 30 日，未闭环"
+            detail="用于安排复核、响应与闭环跟踪"
+            emptyDetail="当前范围内没有待跟踪事件"
+            actionLabel="查看事件"
+            onClick={() => document.getElementById("event-intel")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          />
+          <MetricCard
+            icon={<AlertTriangle size={18} />}
+            label="高风险证据"
+            value={overview?.high_risk ?? 0}
+            scope="全量库，规则识别"
+            detail="优先核验事实、影响范围与处置口径"
+            emptyDetail="当前全量库未识别高风险内容"
+            actionLabel="查看风险"
+            onClick={() => void focusEvidence("high", "all", true)}
+            tone="risk"
+          />
+          <MetricCard
+            icon={<MessageSquare size={18} />}
+            label="负面消费信号"
+            value={overview?.negative ?? 0}
+            scope="全量库，情绪分析"
+            detail="用于发现消费者痛点与产品改进线索"
+            emptyDetail="当前全量库未识别负面消费信号"
+            actionLabel="查看信号"
+            onClick={() => void focusEvidence("all", "negative", true)}
+            tone="warn"
+          />
         </div>
       </section>
 
@@ -613,6 +741,15 @@ function App() {
 
       <GrowthReportPanel report={report} loading={loading} />
 
+      <EventAlertPanel events={events} page={eventPage} onPageChange={setEventPage} activeEventCount={overview?.active_events ?? 0} onOpenEvidence={openEventEvidence} onStatusChange={async (id, status) => {
+        await fetch(`${API_BASE}/events/${id}/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status })
+        });
+        await refreshOverview();
+      }} />
+
       <HotWordCloud
         words={hotWords}
         activeTerm={query}
@@ -631,15 +768,15 @@ function App() {
           <div className="segmentedControl" aria-label="切换分析视角">
             <button className={viewMode === "industry" ? "active" : ""} onClick={() => switchViewMode("industry")}>
               <BriefcaseBusiness size={16} />
-              按行业
+              按业务标签
             </button>
             <button className={viewMode === "platform" ? "active" : ""} onClick={() => switchViewMode("platform")}>
               <Globe2 size={16} />
               按平台
             </button>
-            <button className={viewMode === "keyword" ? "active" : ""} onClick={() => switchViewMode("keyword")}>
+            <button className={viewMode === "frequency_group" ? "active" : ""} onClick={() => switchViewMode("frequency_group")}>
               <Hash size={16} />
-              按关键词
+              按频率词组
             </button>
           </div>
         </div>
@@ -673,10 +810,16 @@ function App() {
               <p className="eyebrow">EVIDENCE STREAM</p>
               <h2>相关内容搜索与筛选结果</h2>
             </div>
-            <span>{filteredArticles.length} / {articles.length} 条</span>
+            <div className="contentSectionTools">
+              <label className="sectionSearchField">
+                <Search size={16} />
+                <input value={contentSearch} onChange={(event) => setContentSearch(event.target.value)} placeholder="搜索标题或摘要" aria-label="搜索标题或摘要" />
+              </label>
+              <span>{filteredArticles.length} / {articles.length} 条</span>
+            </div>
           </div>
           <div className="articleList">
-            {filteredArticles.slice(0, 36).map((article) => (
+            {visibleArticles.map((article) => (
               <article
                 className={`articleItem ${selected?.url === article.url ? "selected" : ""}`}
                 key={article.url}
@@ -684,21 +827,21 @@ function App() {
               >
                 <div className="articleMeta">
                   <span>{articleSourceName(article, sourceNameById)}</span>
-                  <TagChips tags={articleSourceTags(article, sourceTagsById)} />
+                  <TagChips tags={articleDisplayTags(article, sourceTagsById)} />
                   <Badge label={article.risk_level || "low"} tone={article.risk_level || "low"} />
                   <Badge label={article.sentiment || "neutral"} tone={article.sentiment || "neutral"} />
                 </div>
                 <h3>{cleanText(article.title)}</h3>
-                <div className="readonlyMetrics" aria-label="文章指标">
-                  <span>发布 {formatDateTime(article.published_at || article.last_seen_at)}</span>
-                  <span>采集 {formatDateTime(article.last_seen_at)}</span>
-                  <span>阅读 {displayReadCount(article)}</span>
-                  <span>评论 {displayCommentCount(article)}</span>
-                  <span>转发 {displayShareCount(article)}</span>
-                  <span>热度 {Math.round(Number(article.heat_score ?? 0))}</span>
+                <div className="readonlyMetrics" aria-label="文章元数据">
+                  <span>发布 {article.published_at ? formatDateTime(article.published_at) : "源未提供发布时间"}</span>
+                  <span>记录入库 {formatDateTime(article.last_seen_at)}</span>
+                  <SourceMetrics article={article} />
                 </div>
-                <p>{truncate(cleanText(article.summary), 168)}</p>
+                <p>{article.summary ? truncate(cleanText(article.summary), 168) : "未采集摘要"}</p>
                 <div className="signalRow">
+                  {parseList(article.matched_frequency_groups).slice(0, 3).map((group) => (
+                    <em key={group}>{group}</em>
+                  ))}
                   {parseList(article.matched_core_terms).slice(0, 4).map((term) => (
                     <em key={term}>{term}</em>
                   ))}
@@ -713,6 +856,7 @@ function App() {
               </div>
             )}
           </div>
+          <Pagination page={articlePage} pageCount={articlePageCount} onPageChange={setArticlePage} ariaLabel="内容结果分页" />
         </section>
 
         <aside className="insightPanel">
@@ -727,19 +871,16 @@ function App() {
               <div className="selectedFixedHead">
                 <div className="articleMeta">
                   <span>{articleSourceName(selected, sourceNameById)}</span>
-                  <TagChips tags={articleSourceTags(selected, sourceTagsById)} />
+                  <TagChips tags={articleDisplayTags(selected, sourceTagsById)} />
                   <Badge label={selected.risk_level || "low"} tone={selected.risk_level || "low"} />
                   <Badge label={selected.sentiment || "neutral"} tone={selected.sentiment || "neutral"} />
                 </div>
                 <h3>{cleanText(selected.title)}</h3>
                 <div className="publishLine">
-                  发布 {formatDateTime(selected.published_at || selected.last_seen_at)} · 采集 {formatDateTime(selected.last_seen_at)}
+                  发布 {selected.published_at ? formatDateTime(selected.published_at) : "源未提供发布时间"} · 记录入库 {formatDateTime(selected.last_seen_at)}
                 </div>
-                <div className="detailMetricRow" aria-label="文章指标">
-                  <span>阅读 {displayReadCount(selected)}</span>
-                  <span>评论 {displayCommentCount(selected)}</span>
-                  <span>转发 {displayShareCount(selected)}</span>
-                  <span>热度 {Math.round(Number(selected.heat_score ?? 0))}</span>
+                <div className="detailMetricRow" aria-label="文章源站元数据">
+                  <SourceMetrics article={selected} />
                 </div>
                 <a className="sourceLinkButton" href={selected.url} target="_blank" rel="noreferrer">
                   打开原文 <ExternalLink size={15} />
@@ -821,7 +962,7 @@ function App() {
         <div className="footerMain">
           <div className="footerBrand">
             <strong translate="no">AiYX DATA TECH</strong>
-            <span>© 2024 Ai Data Technology Co., Ltd. All rights reserved.</span>
+            <span>Copyright © 2026 AiYX DATA TECH. All rights reserved.</span>
             <span>上海爱元飨数据科技有限公司保留所有权利。</span>
           </div>
           <nav className="footerLinks" aria-label="Footer navigation">
@@ -847,13 +988,35 @@ function App() {
   );
 }
 
-function MetricCard({ icon, label, value, tone = "normal" }: { icon: React.ReactNode; label: string; value: number; tone?: string }) {
+function MetricCard({
+  icon,
+  label,
+  value,
+  scope,
+  detail,
+  emptyDetail,
+  actionLabel,
+  tone = "normal",
+  onClick
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: number;
+  scope: string;
+  detail: string;
+  emptyDetail: string;
+  actionLabel: string;
+  tone?: string;
+  onClick: () => void;
+}) {
   return (
-    <div className={`metricCard metric-${tone}`}>
-      {icon}
-      <span>{label}</span>
+    <button className={`metricCard metric-${tone}`} onClick={onClick} type="button" aria-label={`${label}：${value}，${actionLabel}`}>
+      <div className="metricCardHead">{icon}<span>{label}</span><ArrowUpRight size={15} /></div>
       <strong>{value}</strong>
-    </div>
+      <small>{scope}</small>
+      <p>{value === 0 ? emptyDetail : detail}</p>
+      <em>{actionLabel}</em>
+    </button>
   );
 }
 
@@ -894,20 +1057,85 @@ function GrowthReportPanel({ report, loading }: { report: DailyReport | null; lo
   return (
     <section className="growthReport">
       <div className="growthReportHead">
-        <div><p className="eyebrow">AI GROWTH INTELLIGENCE</p><h2>大消费增长情报报告</h2></div>
+        <div><p className="eyebrow">AI GROWTH INTELLIGENCE</p><h2>大消费市场情绪分析</h2></div>
         <div className="growthMeta"><span>{report?.report_date ?? "latest"}</span><span>{report?.model || "规则报告"}</span><Badge label={report?.ai_status ?? (loading ? "generating" : "pending")} tone={report?.ai_status ?? "neutral"} /></div>
       </div>
       <div className="growthSummary"><FileText size={18} /><p>{report?.executive_summary || "生成报告后展示竞品战情、风险信号和增长建议。"}</p></div>
+      <div className="analysisMethod">
+        <strong>{report?.analysis_method === "configured_prompt_model" ? `已使用配置中心提示词：${report.analysis_prompt}` : "规则统计：未调用大模型"}</strong>
+        <span>{report?.analysis_method === "configured_prompt_model" ? `分析范围：${(report.analysis_dimensions ?? []).join("、")}` : "仅展示原始内容的匹配、风险和情绪统计，不生成推测性结论。"}</span>
+      </div>
       {report?.ai_error && <div className="reportError">AI 报告生成失败：{report.ai_error}</div>}
       <div className="growthMetrics"><MetricMini label="匹配事件" value={report?.total_events ?? 0} /><MetricMini label="高风险" value={report?.high_risk ?? 0} /><MetricMini label="负面" value={report?.negative ?? 0} /></div>
       <div className="growthSections">
         {hasIntel ? intelBlocks.map(([label, value]) => (
           <article className="growthSection intelSection" key={label}><div className="growthSectionTitle"><h3>{label}</h3></div><div className="intelCopy">{String(value).split("\n\n").map((paragraph, index) => <p key={`${label}-${index}`}>{paragraph}</p>)}</div></article>
         )) : sections.length ? sections.map((section) => (
-          <article className="growthSection" key={section.industry}><div className="growthSectionTitle"><div><h3>{section.industry}</h3><p>{section.summary}</p></div><strong>{Math.round(section.heat_index)}</strong></div><div className="growthSectionMetrics"><span>事件 {section.event_count}</span><span>高风险 {section.high_risk_count}</span><span>负面 {section.negative_count}</span></div><div className="growthSubgrid"><div><h4>舆情发展与风险信号</h4>{section.top_events.slice(0, 3).map((event) => <a className="growthEvent" href={event.url} target="_blank" rel="noreferrer" key={event.url || event.title}><span>{event.title}</span><small>{event.source} · 热度 {Math.round(event.heat_score)} · {event.risk_level}</small></a>)}</div><div><h4>商业行动建议</h4><ol>{section.recommendations.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ol></div></div></article>
+          <article className="growthSection" key={section.industry}><div className="growthSectionTitle"><div><h3>{section.industry}</h3><p>{section.summary}</p></div><strong>{section.event_count} 条</strong></div><div className="growthSectionMetrics"><span>事件 {section.event_count}</span><span>高风险 {section.high_risk_count}</span><span>负面 {section.negative_count}</span></div><div className="growthSubgrid"><div><h4>舆情发展与风险信号</h4>{section.top_events.slice(0, 3).map((event) => <a className="growthEvent" href={event.url} target="_blank" rel="noreferrer" key={event.url || event.title}><span>{event.title}</span><small>{event.source} · {event.risk_level}</small></a>)}</div><div><h4>商业行动建议</h4><ol>{section.recommendations.slice(0, 4).map((item) => <li key={item}>{item}</li>)}</ol></div></div></article>
         )) : <div className="emptyState"><BarChart3 size={24} /><strong>{loading ? "大消费增长情报生成中" : "暂无报告"}</strong><span>点击“生成报告”或“同步并生成”后展示完整研判内容。</span></div>}
       </div>
     </section>
+  );
+}
+
+function EventAlertPanel({ events, page, onPageChange, activeEventCount, onOpenEvidence, onStatusChange }: { events: IntelligenceEvent[]; page: number; onPageChange: (page: number) => void; activeEventCount: number; onOpenEvidence: (event: IntelligenceEvent) => void; onStatusChange: (id: number, status: string) => void }) {
+  const pageCount = Math.max(1, Math.ceil(events.length / EVENT_PAGE_SIZE));
+  const visibleEvents = events.slice((page - 1) * EVENT_PAGE_SIZE, page * EVENT_PAGE_SIZE);
+  return (
+    <section className="eventPanel" id="event-intel">
+      <div className="sectionBar">
+        <div>
+          <p className="eyebrow">EVENT INTELLIGENCE</p>
+          <h2>舆情事件预警与跟踪</h2>
+        </div>
+        <span>共 {events.length} 条 / 近 30 日待跟踪 {activeEventCount} 条</span>
+      </div>
+      {events.length ? <div className="eventTableWrap">
+        <table className="eventTable">
+          <colgroup>
+            <col className="eventPrimaryColumn" /><col className="eventStageColumn" /><col className="eventTrendColumn" />
+            <col className="eventEvidenceColumn" /><col className="eventStatusColumn" /><col className="eventActionColumn" />
+          </colgroup>
+          <thead><tr><th>事件</th><th>阶段</th><th>趋势</th><th>证据量</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>{visibleEvents.map((event) => (
+            <tr key={event.id}>
+              <td className="eventPrimary">
+                <strong>{truncate(cleanText(event.title), 58)}</strong>
+                <small>{truncate(cleanText(event.summary), 100)}</small>
+                <div className="eventEvidenceMeta" aria-label="主证据元数据">
+                  <span>来源 {event.lead_platform || "源未提供来源"}</span>
+                  <span>发布者 {event.lead_author || "源未提供发布者"}</span>
+                  <span>发布 {event.lead_published_at ? formatDateTime(event.lead_published_at) : "源未提供发布时间"}</span>
+                </div>
+                <button className="eventEvidenceButton" type="button" onClick={() => onOpenEvidence(event)}>
+                  查看关联证据 {event.article_count} 条
+                </button>
+              </td>
+              <td className="eventStage">{event.stage}</td>
+              <td className="eventTrend"><Badge label={event.trend} tone={event.risk_level} /></td>
+              <td className="eventEvidence">{event.article_count} 条 · {event.source_count} 源</td>
+              <td className="eventStatus"><Badge label={event.status === "alert" ? "预警" : event.status === "resolved" ? "已复盘" : "跟踪"} tone={event.status === "resolved" ? "positive" : event.risk_level} /></td>
+              <td className="eventActions">
+                {event.status !== "resolved" && <button className="ghostButton compactButton" onClick={() => onStatusChange(event.id, "resolved")} title="标记为已复盘"><CheckCircle2 size={15} />闭环</button>}
+                {event.status === "resolved" && <button className="ghostButton compactButton" onClick={() => onStatusChange(event.id, "monitoring")} title="恢复跟踪"><RefreshCw size={15} />跟踪</button>}
+              </td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div> : <div className="emptyState"><AlertTriangle size={24} /><strong>暂无事件</strong><span>完成一次采集后，系统会按风险和核心词生成事件索引。</span></div>}
+      {events.length > 0 && <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} ariaLabel="事件分页" />}
+    </section>
+  );
+}
+
+function Pagination({ page, pageCount, onPageChange, ariaLabel }: { page: number; pageCount: number; onPageChange: (page: number) => void; ariaLabel: string }) {
+  if (pageCount <= 1) return null;
+  return (
+    <nav className="pagination" aria-label={ariaLabel}>
+      <button type="button" onClick={() => onPageChange(page - 1)} disabled={page === 1}>上一页</button>
+      <span>第 {page} / {pageCount} 页</span>
+      <button type="button" onClick={() => onPageChange(page + 1)} disabled={page === pageCount}>下一页</button>
+    </nav>
   );
 }
 
@@ -937,7 +1165,7 @@ function HotWordCloud({ words, activeTerm, onSelect }: { words: HotWord[]; activ
       </div>
       {visibleWords.length ? (
         <>
-        <svg className="hotWordCloud" viewBox="0 0 920 320" role="img" aria-label="按热度排序的交互式热点词云">
+        <svg className="hotWordCloud" viewBox="0 0 920 320" role="img" aria-label="按内容出现次数排序的交互式热点词云">
           {visibleWords.map((word, index) => {
             const weight = heatRange > 0 ? (word.heat - minHeat) / heatRange : 1 - index / Math.max(visibleWords.length - 1, 1);
             const size = 13 + weight * 28;
@@ -980,7 +1208,7 @@ function HotWordCloud({ words, activeTerm, onSelect }: { words: HotWord[]; activ
         {hovered && (
           <div className="hotWordTooltip" style={{ left: hovered.x, top: hovered.y }}>
             <strong>{hovered.word.term}</strong>
-            <span>热度 {Math.round(hovered.word.heat)} · {hovered.word.count} 条</span>
+            <span>出现 {hovered.word.count} 条</span>
             <em>{hovered.word.industry} · {hovered.word.sources.slice(0, 3).join(" / ") || "未知来源"}</em>
           </div>
         )}
@@ -989,7 +1217,7 @@ function HotWordCloud({ words, activeTerm, onSelect }: { words: HotWord[]; activ
         <div className="emptyState">
           <Hash size={24} />
           <strong>暂无热点词</strong>
-          <span>同步数据源后会根据全量内容热度生成词云。</span>
+          <span>同步数据源后会根据内容出现次数生成词云。</span>
         </div>
       )}
     </section>
@@ -1003,7 +1231,6 @@ function RelationSummary({ article }: { article: Article }) {
       <RelationGroup label="地点" values={relations.locations} tone="location" />
       <RelationGroup label="品牌/关键词" values={relations.brands} tone="brand" />
       <RelationGroup label="人物" values={relations.people} tone="person" />
-      <SignalMeter label="文章热度" value={articleHeatValue(article)} min={0} max={100} />
       <SignalMeter label="正负情绪值" value={sentimentValue(article)} min={-10} max={10} signed />
     </div>
   );
@@ -1146,8 +1373,20 @@ function articleSourceTags(article: Article, sourceTagsById: Map<string, string[
 }
 
 function articleSearchText(article: Article, sourceNameById: Map<string, string>, sourceTagsById: Map<string, string[]>) {
-  return `${article.title} ${cleanText(article.summary)} ${articleSourceName(article, sourceNameById)} ${articleSourceTags(article, sourceTagsById).join(" ")} ${parseList(article.matched_keywords).join(" ")} ${parseList(article.matched_core_terms).join(" ")}`
+  return `${article.title} ${cleanText(article.summary)} ${articleSourceName(article, sourceNameById)} ${articleDisplayTags(article, sourceTagsById).join(" ")} ${parseList(article.matched_frequency_groups).join(" ")} ${parseList(article.matched_keywords).join(" ")} ${parseList(article.matched_core_terms).join(" ")}`
     .toLowerCase();
+}
+
+function articleBusinessTags(article: Article, sourceTagsById: Map<string, string[]>) {
+  return unique(
+    articleSourceTags(article, sourceTagsById).filter(
+      (tag) => tag !== fixedSourceTags.hotlist && tag !== fixedSourceTags.rss
+    )
+  );
+}
+
+function articleDisplayTags(article: Article, sourceTagsById: Map<string, string[]>) {
+  return unique(articleSourceTags(article, sourceTagsById));
 }
 
 function fixedTagForSource(source: SourceSettings) {
@@ -1198,31 +1437,17 @@ function pickMatches(text: string, candidates: string[]) {
   return candidates.filter((candidate) => text.includes(candidate)).slice(0, 5);
 }
 
-function articleHeatValue(article: Article) {
-  return Math.max(0, Math.min(100, Math.round(Number(article.heat_score ?? 0))));
-}
-
 function sentimentValue(article: Article) {
   if (article.sentiment === "positive") return 7;
   if (article.sentiment === "negative") return -7;
   return 0;
 }
 
-function displayReadCount(article: Article) {
-  return Number(article.read_count || parseMetricFromText(article, /阅读数[:：]\s*([0-9,]+)/));
-}
-
-function displayCommentCount(article: Article) {
-  return Number(article.comment_count || parseMetricFromText(article, /评论数[:：]\s*([0-9,]+)/));
-}
-
-function displayShareCount(article: Article) {
-  return Number(article.share_count || parseMetricFromText(article, /转发数[:：]\s*([0-9,]+)/));
-}
-
-function parseMetricFromText(article: Article, pattern: RegExp) {
-  const match = `${article.title} ${cleanText(article.summary)}`.match(pattern);
-  return match ? Number(match[1].replace(/,/g, "")) : 0;
+function SourceMetrics({ article }: { article: Article }) {
+  const metrics = Object.entries(article.source_metrics ?? {});
+  return metrics.length
+    ? metrics.map(([label, value]) => <span key={label}>{label} {value}</span>)
+    : <span>源未提供互动数据</span>;
 }
 
 function paragraphs(text: string) {

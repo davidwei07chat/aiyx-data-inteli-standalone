@@ -1,0 +1,102 @@
+{
+  "project_root": "D:\\Docker\\202607132101-aiyx-data-inteli-standalone",
+  "project_name": "202607132101-aiyx-data-inteli-standalone",
+  "software_name_candidate": "aiyx data inteli frontend",
+  "package": {
+    "name": "aiyx-data-inteli-frontend",
+    "path": "frontend/package.json",
+    "version": "0.1.0",
+    "scripts": {
+      "dev": "vite --port 5179",
+      "build": "tsc && vite build",
+      "preview": "vite preview --port 5179"
+    },
+    "dependency_names": [
+      "@types/react",
+      "@types/react-dom",
+      "@vitejs/plugin-react",
+      "lucide-react",
+      "react",
+      "react-dom",
+      "typescript",
+      "vite"
+    ]
+  },
+  "frameworks": [
+    "React",
+    "Vite"
+  ],
+  "language": "TypeScript、Python",
+  "source": {
+    "file_count": 31,
+    "line_count": 8337,
+    "total_file_count": 31,
+    "total_line_count": 8337,
+    "extension_counts": {
+      ".css": 1,
+      ".html": 1,
+      ".py": 27,
+      ".ts": 1,
+      ".tsx": 1
+    },
+    "category_counts": {
+      "api": 3,
+      "entry": 1,
+      "source": 26,
+      "style": 1
+    },
+    "categorized_files": {
+      "entry": [
+        "frontend/src/main.tsx"
+      ],
+      "api": [
+        "backend/ayx_growth_intel/api/config_center_view.py",
+        "backend/ayx_growth_intel/api/main.py",
+        "backend/ayx_growth_intel/api/__init__.py"
+      ],
+      "style": [
+        "frontend/src/styles/app.css"
+      ],
+      "source": [
+        "backend/ayx_growth_intel/config.py",
+        "backend/ayx_growth_intel/content_extractor.py",
+        "backend/ayx_growth_intel/content_quality.py",
+        "backend/ayx_growth_intel/models.py",
+        "backend/ayx_growth_intel/pipeline.py",
+        "backend/ayx_growth_intel/storage.py",
+        "backend/ayx_growth_intel/__init__.py",
+        "backend/ayx_growth_intel/analysis/report_generator.py",
+        "backend/ayx_growth_intel/analysis/scorer.py",
+        "backend/ayx_growth_intel/collectors/base.py",
+        "backend/ayx_growth_intel/collectors/hotlist_collector.py",
+        "backend/ayx_growth_intel/collectors/rss_collector.py",
+        "backend/ayx_growth_intel/collectors/social_intel_importer.py",
+        "backend/ayx_growth_intel/collectors/web_intel_collector.py",
+        "backend/ayx_growth_intel/collectors/__init__.py",
+        "backend/ayx_growth_intel/knowledge/chunker.py",
+        "backend/tests/test_config.py",
+        "backend/tests/test_content_quality.py",
+        "backend/tests/test_daily_report_api.py",
+        "backend/tests/test_scorer.py",
+        "crawler/app.py",
+        "crawler/__init__.py",
+        "crawler/tests/test_url_policy.py",
+        "frontend/index.html",
+        "frontend/src/vite-env.d.ts",
+        "scripts/sync_supabase.py"
+      ]
+    }
+  },
+  "routes": [
+    "/"
+  ],
+  "readme_excerpt": "﻿# AiYX DATA INTELI\n面向行业情报、舆情风险和市场动态的多源采集与分析平台。\n## 生产部署\n部署服务器需要：Docker Engine、Docker Compose、已解析到服务器公网 IP 的域名，以及可用的 AI API Key。\n```bash\ngit clone https://github.com/davidwei07chat/aiyx-data-inteli.git\ncd aiyx-data-inteli\ncp .env.example .env\n```\n生成管理入口密码哈希；粘贴到 `.env` 前，将输出中的每个 `$` 替换为 `$$`：\n```bash\ndocker run --rm caddy:2.10.2-alpine caddy hash-password --plaintext '替换为强密码'\n```\n在 `.env` 中填写：\n- `APP_DOMAIN`：服务器域名，例如 `intel.example.com`\n- `ACME_EMAIL`：用于 HTTPS 证书通知的邮箱\n- `APP_ADMIN_USER` 和 `APP_ADMIN_PASSWORD_HASH`：管理入口凭据\n- `AI_API_KEY`、`AI_API_BASE`、`AI_MODEL`：你的 AI 服务配置\n启动完整生产服务：\n```bash\ndocker compose -f docker-compose.prod.yml up -d --build\n```\n访问 `https://你的域名`。部署包会自动启动 Web 页面、API、内置浏览器爬虫和定时采集任务；对外仅开放 `80` 和 `443`。\n详细步骤、备份和故障排查见 `docs/production-deployment.md`。\n## 本地开发\n原有本地启动方式保持不变：\n```bash\ndocker compose up --build -d\n```\n本地开发使用 `docker-compose.yml`，生产服务器使用 `docker-compose.prod.yml`。\n## 安全\n不要提交 `.env` 或 `config/.env`。如果曾在任何位置暴露 API Key，请立即在对应服务商后台撤销并重新生成。",
+  "run_command_candidates": [
+    "npm run dev",
+    "npm run preview"
+  ],
+  "feature_candidates": [
+    "config center view",
+    "init"
+  ]
+}

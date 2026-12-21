@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from ayx_growth_intel.analysis.frequency_rules import FrequencyRules
 from ayx_growth_intel.models import Article, Metric
 
 
@@ -29,6 +30,8 @@ class ScoreResult:
     heat_score: float
     matched_keywords: list[str]
     matched_core_terms: list[str]
+    matched_frequency_groups: list[str]
+    matched_frequency_tags: list[str]
 
 
 def score_article(
@@ -36,12 +39,14 @@ def score_article(
     metric: Metric | None = None,
     keywords: list[str] | None = None,
     core_terms: list[str] | None = None,
+    frequency_rules: FrequencyRules | None = None,
 ) -> ScoreResult:
     keywords = keywords or []
     core_terms = core_terms or []
     text = f"{article.title} {article.summary} {article.content}".lower()
     matched_keywords = [item for item in keywords if item.lower() in text]
     matched_core_terms = [item for item in core_terms if item.lower() in text]
+    frequency_match = frequency_rules.match(text) if frequency_rules else None
 
     negative_hits = sum(1 for item in NEGATIVE_TERMS if item in text)
     positive_hits = sum(1 for item in POSITIVE_TERMS if item in text)
@@ -69,4 +74,6 @@ def score_article(
         heat_score=heat_score,
         matched_keywords=matched_keywords,
         matched_core_terms=matched_core_terms,
+        matched_frequency_groups=frequency_match.groups if frequency_match else [],
+        matched_frequency_tags=frequency_match.tags if frequency_match else [],
     )

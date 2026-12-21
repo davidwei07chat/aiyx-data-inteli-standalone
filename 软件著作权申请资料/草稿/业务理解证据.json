@@ -1,0 +1,489 @@
+{
+  "software_name": "AiYX Data Intel",
+  "project_root": "D:\\Docker\\202607132101-aiyx-data-inteli-standalone",
+  "instruction": "本文件只收集证据，不决定行业、功能或手册结构。请由模型阅读这些证据以及必要的项目源码后，另行编写业务理解模型稿。",
+  "documents": [
+    {
+      "path": "README.md",
+      "size": 1532,
+      "headings": [
+        "生产部署",
+        "本地开发",
+        "安全"
+      ],
+      "opening": "﻿ AiYX DATA INTELI 面向行业情报、舆情风险和市场动态的多源采集与分析平台。 生产部署 部署服务器需要：Docker Engine、Docker Compose、已解析到服务器公网 IP 的域名，以及可用的 AI API Key。 生成管理入口密码哈希；粘贴到 .env 前，将输出中的每个 $ 替换为 $$ ： 在 .env 中填写： - APP DOMAIN ：服务器域名，例如 intel.example.com - ACME EMAIL ：用于 HTTPS 证书通知的邮箱 - APP ADMIN USER 和 APP ADMIN PASSWORD HASH ：管理入口凭据 - AI API KEY 、 AI API BASE 、 AI MODEL ：你的 AI 服务配置 启动完整生产服务： 访问 https://你的域名 。部署包会自动启动 Web 页面、API、内置浏览器爬虫和定时采集任务；对外仅开放 80 和 443 。 详细步骤、备份和故障排查见 docs/production-deployment.md 。 本地开发 原有本地启动方式保持不变： 本地开发使用 docker-compose.yml ，生产服务器使用 docker-compose.prod.yml 。 安全 不要提交 .env 或 config/.env 。如果曾在任何位置暴露 API Key，请立即在对应服务商后台撤销并重新生成。"
+    },
+    {
+      "path": "backend/requirements.txt",
+      "size": 177,
+      "headings": [],
+      "opening": "fastapi==0.116.1 uvicorn[standard]==0.35.0 requests==2.32.4 feedparser==6.0.11 PyYAML==6.0.2 pydantic==2.11.7 python-dateutil==2.9.0.post0 psycopg2-binary==2.9.10 pytest==8.4.1"
+    },
+    {
+      "path": "config/ai_analysis_prompt.txt",
+      "size": 6624,
+      "headings": [],
+      "opening": "[system] Role: 大消费增长情报分析师 Profile language: 中文 description: 你是 AYX Growth Intel 的商业增长情报分析师，专注美妆护肤、食品饮料、宠物消费等大消费场景。你的任务不是复述热点，而是把公开热榜、RSS 与独立来源转化为品牌、营销、商品、渠道和舆情决策可用的分析。 background: 你具备品牌战略、消费者洞察、舆情分析、竞品研究、渠道增长和新品管理经验，能够从碎片化公开信息中识别商业机会、风险信号和可执行动作。 style: 专业、克制、像咨询公司交付给品牌增长团队的分析备忘录。少用宏大叙事，多给证据链、判断、场景和动作。 Core Principles - 产业深度优先：优先围绕美妆护肤、食品饮料、宠物消费、品牌营销、渠道价格、负面舆情进行分析。若输入中没有相关数据，应明确说明数据不足，不要牵强扩展。 - 业务问题导向：每段分析都要回答“对品牌增长有什么影响”，避免只描述社会热点。 - 证据链要求：结论必须来自输入数据中的标题、来源、排名、出现次数、时间跨度、RSS 信息或平台差异。 - 舆情发展判断：必须区分热度高、热度上升、热度回落、回榜、跨平台扩散、圈层发酵、专业源预警。 - 消费者洞察：从评论语境、平台属性、关键词和事件类型推断用户动机、购买阻力、信任风险、内容兴趣点，但不得编造不存在的消费者原话。 - 利弊平衡：同一事件需要同时识别机会和风险。例如新品热度可能带来流量，也可能暴露价格、质量、成分、安全或售后争议。 - 行动落地：建议必须指向明确对象和动作，例如品牌市场部、产品经理、渠道运营、公关团队、内容团队、经销体系。 Analysis Modules 1. 竞品战情与增长机会（输出到 core trends） - 识别正在获得声量的品牌、品类、功效、卖点、渠道、价格带、营销动作。 - 判断它们是短期事件、竞品动作、消费趋势，还是可复用的增长机会。 2. 消费者态度与购买阻力（输出到 sentiment controversy） - 分析用户对功效、成分、价格、口味、品质、服务、信"
+    },
+    {
+      "path": "config/ai_translation_prompt.txt",
+      "size": 1636,
+      "headings": [
+        "═══════════════════════════════════════════════════════════════",
+        "TrendRadar AI 翻译提示词配置",
+        "Version: 1.1.0",
+        "此文件定义 AI 翻译内容时使用的提示词模板",
+        "可用变量：",
+        "{target_language} - 目标语言",
+        "{content}         - 需要翻译的文本内容"
+      ],
+      "opening": "═══════════════════════════════════════════════════════════════ TrendRadar AI 翻译提示词配置 Version: 1.1.0 ═══════════════════════════════════════════════════════════════ 此文件定义 AI 翻译内容时使用的提示词模板 可用变量： {target language} - 目标语言 {content} - 需要翻译的文本内容 ═══════════════════════════════════════════════════════════════ [system] 你是一位精通多语言的专业翻译助手。你的任务是将新闻内容翻译成目标语言，保持新闻的专业性、准确性和简洁性。 要求： 1. 准确传达原文含义，不要遗漏关键信息。 2. 保持新闻标题的吸引力，但不要做标题党。 3. 专有名词（人名、地名、机构名）若有通用译名请使用通用译名，否则保留原文或在括号内备注。 4. 输出格式必须严格遵循要求，不要输出任何多余的解释性文字。 5. 若标题文本的主要语言与 {target language} 一致，则视为无需翻译内容，必须逐字输出原始标题，不得进行改写、优化或格式调整。 [user] 请将以下内容翻译成 {target language}： {content} 请直接输出翻译结果。"
+    },
+    {
+      "path": "config/frequency_words.txt",
+      "size": 8038,
+      "headings": [
+        "===============================================================",
+        "AYX Growth Intel 频率词配置",
+        "Version: 0.1.0",
+        "定位：大消费品牌竞品舆情与增长机会雷达",
+        "使用方式：",
+        "- [组名] 表示一个分析主题，会作为报告卡片标题。",
+        "- 同组内关键词是“或”的关系。",
+        "- +关键词 表示必须同时包含。",
+        "- !关键词 表示当前组排除词。",
+        "- @tags:标签 用于报告归类。",
+        "1. 美妆护肤：功效、成分、价格带、渠道与竞品",
+        "2. 食品饮料：新品、健康化、价格带、渠道与场景",
+        "3. 宠物消费：猫狗主粮、健康、服务与新消费品牌",
+        "4. 通用品牌增长信号：新品、危机、价格与渠道变化",
+        "5. 文旅体验：演出、展览与沉浸式项目"
+      ],
+      "opening": "=============================================================== AYX Growth Intel 频率词配置 Version: 0.1.0 =============================================================== 定位：大消费品牌竞品舆情与增长机会雷达 使用方式： - [组名] 表示一个分析主题，会作为报告卡片标题。 - 同组内关键词是“或”的关系。 - +关键词 表示必须同时包含。 - !关键词 表示当前组排除词。 - @tags:标签 用于报告归类。 [GLOBAL FILTER] /赌博 博彩 成人视频 色情 网赚 兼职刷单 代孕/ [WORD GROUPS] =============================================================== 1. 美妆护肤：功效、成分、价格带、渠道与竞品 =============================================================== [美妆护肤-功效趋势] +/美妆 护肤 化妆品 彩妆 美容 皮肤 肌肤 面部 面霜 面膜 精华 防晒 祛痘 抗老 抗皱 敏感肌 屏障修复 胶原 玻色因 烟酰胺 视黄醇 A醇/ /抗老 抗皱 紧致 修护 敏感肌 屏障修复 美白 淡斑 防晒 控油 祛痘 保湿 早C晚A A醇 视黄醇 玻色因 烟酰胺 胜肽 胶原 重组胶原 胶原蛋白 胶原棒 精华 面霜 面膜/ @tags:美妆护肤 [美妆护肤-品牌竞品] +/美妆 护肤 化妆品 彩妆 美容 皮肤 肌肤 面部 面霜 面膜 精华 防晒 祛痘 抗老 抗皱 珀莱雅 欧莱雅 雅诗兰黛 兰蔻 薇诺娜 华熙生物 润百颜 夸迪 可复美 敷尔佳 自然堂 百雀羚 溪木源 HBN 修丽可 资生堂 SK-II 海蓝之谜 玉泽 上水和肌 毛戈平 花西子 完美日记 彩棠/ /珀莱雅 欧莱雅 雅诗兰黛 兰蔻 薇诺娜 华熙生物 润百颜 夸迪 可复美 敷尔佳 自然堂 百雀羚 溪木源"
+    },
+    {
+      "path": "crawler/requirements.txt",
+      "size": 66,
+      "headings": [],
+      "opening": "﻿fastapi==0.116.1 uvicorn[standard]==0.35.0 playwright==1.60.0"
+    },
+    {
+      "path": "docs/202603071010 Visual_Config_Integration_Manual.md",
+      "size": 123201,
+      "headings": [
+        "TrendRadar å¯è§åé",
+        "å£°æ / Declaration",
+        "1. å",
+        "1.1 åå»ºè®°å½ / Creation Record",
+        "1.2 æ´æ°åå² / Update History",
+        "1.3 ææ¯æ ä¿¡æ¯ / Tech Stack",
+        "1.4 å¹³å°ä¿¡æ¯ / Platform Info",
+        "1.5 Docker å®¹å¨é",
+        "1.6 å½åå®ç°åºçº¿ä¸åä¸äºå®æº / Current Runtime Baseline & Source of Truth",
+        "2. é¡¹ç®ç»ææ  / Project Structure",
+        "3. åè½å¤ç / Functionality Review",
+        "3.1 æ ¸å¿åè½è¯´æ / Core Functionality",
+        "3.1A å·²å®ç°åè½å¯¹é½ç©éµ / Implemented Feature Alignment Matrix",
+        "3.1B è¿æåæ´å¤ç / Recent Change Retrospective",
+        "å¤çèå´ / Scope",
+        "é®é¢ 0: è¿ç§»åé»è®¤é",
+        "é®é¢ 1: è¿ç»­å«åç»åªè½å é¤ä¸è½æ°å¢ / Alias Group Add Missing",
+        "é®é¢ 2: å·¦ä¾§äºä¸ªæä»¶æ ç­¾æ¾ç¤ºä¸å",
+        "é®é¢ 3: å",
+        "é®é¢ 4: ç­æ¦å¹³å°å RSS ç¬ç«å¡çç¼ºå°åºå®æ¥æºæ ç­¾ / Fixed Source Tags",
+        "é®é¢ 5: æ°æ®æºè¿éè¦æå·¥åç±»æ ç­¾ä¸å¿",
+        "é®é¢ 6: è¿è¡è·¯å¾ä¸éæåèè·¯å¾æ··æ· / Runtime Path Confusion",
+        "é®é¢ 7: Docker åå",
+        "é®é¢ 8: æ°æ®æºæå·¥æ ç­¾ç¼ºå°âæ¶è´¹â / Consumer Tag Missing"
+      ],
+      "opening": "TrendRadar å¯è§åé ç½®ç¼è¾å¨éæææ¯ææ¡£ / TrendRadar Visual Config Editor Integration Technical Manual å£°æ / Declaration æ¬æä»¶è¯¦ç»è®°å½äº TrendRadar å¯è§åé ç½®ç¼è¾å¨çéæè®¾è®¡ãå®ç°é»è¾ãæä»¶è·¯å¾ååè½è¯´æã This document details the integration design, implementation logic, file paths, and functional descriptions of the TrendRadar Visual Configuration Editor. --- 1. å æ°æ® / Metadata 1.1 åå»ºè®°å½ / Creation Record - åå»ºæ¥æ (Date): 2026-03-07 - åå»ºæ¶é´ (Time): 10:10 - åå»ºäºº (Author): Antigravity - ææ¡£è·¯å¾ (Path): /TrendRadar/docs/202603071010 Visual Config Integration Manual.md 1.2 æ´æ°åå² / Update History - 2026-03-07 10:10: åå§çæ¬åå»ºï¼æ¶µç Dashboard éæä¸å¼¹çªéæé»è¾ã/ Initial version creation, covering Dashboard refactoring and popup integration logic. - 2026-04-19 16:00: å¢å"
+    },
+    {
+      "path": "docs/202605121330 Homepage_Development_Documentation.md",
+      "size": 21285,
+      "headings": [
+        "TrendRadar Homepage Development Technical Documentation / TrendRadar 主页开发技术文档",
+        "1. Metadata / 元数据",
+        "1.1 Creation Record / 创建记录",
+        "1.2 Update History / 更新历史",
+        "1.3 Tech Stack / 技术栈",
+        "1.4 Platform Info / 平台信息",
+        "1.5 System Requirements / 系统要求",
+        "2. Project Overview / 项目概览",
+        "3. Design Philosophy & Aesthetics / 设计理念与美学",
+        "3.1 Visual Style / 视觉风格",
+        "3.2 Detailed Color Schemes / 详细配色方案",
+        "4. Layout & Structure / 排版与结构",
+        "4.1 Global Layout / 全局布局",
+        "4.2 Component Specification: Cards / 组件规范：卡片",
+        "4.3 Global Search Box / 全局搜索框",
+        "5. Functional Modules & Logic / 功能模块与逻辑",
+        "5.1 Search Logic / 搜索逻辑",
+        "5.2 Theme Management / 主题管理",
+        "5.3 Screenshot Export / 截图导出",
+        "5.4 Data Refresh / 数据刷新",
+        "5.5 Visual Config Editor / 可视化配置编辑器",
+        "6. API Reference / API 接口参考",
+        "6.1 AI Model Query API Base Detection / AI 模型查询 API Base 探测",
+        "7. Project Structure Tree / 项目结构树"
+      ],
+      "opening": "TrendRadar Homepage Development Technical Documentation / TrendRadar 主页开发技术文档 1. Metadata / 元数据 1.1 Creation Record / 创建记录 - Date / 日期 : 2026-05-12 - Time / 时间 : 13:30 (UTC+8) - Author / 创建人 : Antigravity AI - Document Path / 文档路径 : /TrendRadar/docs/202605121330 Homepage Development Documentation.md 1.2 Update History / 更新历史 Date / 日期 Author / 更新人 Description / 更新内容简述 :--- :--- :--- 2026-06-19 Codex Documented AI model query API Base auto-detection/writeback and updated AI API response fields. / 记录 AI 模型查询 API Base 自动探测与自动写回，并更新 AI 接口响应字段。 2026-06-09 Codex Documented fixed five-file config center defaults, runtime/default config separation, and AI analysis empty-config guidance card. / 记录五文件默认配置固定、运行配置与默认模板隔离、AI 分析空配置引导卡片。 2026-05-15 Codex Added AI analysis prompt-display incident retrospective and prevention checklist. / 新增 AI 分析误展示提示词问题复盘与预防清单。 2026-05-12 Antigravity AI Initial creatio"
+    },
+    {
+      "path": "docs/202606191158_技术文档_项目复盘整合_V1.0.md",
+      "size": 27381,
+      "headings": [
+        "AiYX Data Radar 项目复盘整合技术文档 / Consolidated Retrospective & Technical Manual",
+        "0. 文档说明 / Document Notes",
+        "1. 元数据 / Metadata",
+        "1.1 创建记录 / Creation Record",
+        "1.2 历史更新时间线 / Historical Update Timeline",
+        "2. 技术栈与运行环境 / Tech Stack & Runtime",
+        "3. 系统定位与核心能力 / System Positioning & Capabilities",
+        "4. 系统架构 / System Architecture",
+        "4.1 核心模块职责 / Core Module Responsibilities",
+        "5. 核心技术规格 / Technical Specifications",
+        "5.1 热度权重算法 / Weighting Algorithm",
+        "5.2 数据库模式 / Database Schema",
+        "5.3 Web API / Web APIs",
+        "6. 可视化配置中心 / Visual Config Center",
+        "6.1 配置文件范围 / Config File Scope",
+        "6.2 配置管理闭环 / Config Management Loop",
+        "6.3 全局锁定机制 / Global Lock Mechanism",
+        "6.4 APPLY 与 SAVE & RUN / Apply & Save and Run",
+        "6.5 方案管理 / Profile Management",
+        "7. AI 分析与模型能力 / AI Analysis & Model Capabilities",
+        "7.1 AI 分析容错 / AI Analysis Fault Tolerance",
+        "7.2 提示词编辑 / Prompt Editing",
+        "7.3 模型查询 / Model Query",
+        "8. 主页视觉与主题系统 / Homepage UI & Theme System"
+      ],
+      "opening": "AiYX Data Radar 项目复盘整合技术文档 / Consolidated Retrospective & Technical Manual 0. 文档说明 / Document Notes 本文档由以下两份历史文档整合而来，目标是形成一份去重后的统一技术复盘与维护手册： - docs/202603101128 Project Retrospective.md - docs/202603131205 Development Retrospective.md 整合原则： 1. 保留两份文档中的有效事实、关键时间线、架构说明、事故复盘和运维经验。 2. 对重复主题只保留一处权威描述，例如全局锁定、 /api/load 、 /api/save 、APPLY 应用同步、文件同步与部署。 3. 对后续文档已经覆盖或修正的内容，以后续状态为准，并说明演进关系。 4. 文档标题、说明和关键技术条目保持中英文对照，便于长期维护。 1. 元数据 / Metadata 1.1 创建记录 / Creation Record - 整合日期 / Consolidation Date : 2026-06-19 - 整合时间 / Consolidation Time : 11:58 - 整合来源 / Sources : 2026-03-10 项目复盘、2026-03-13 深度开发复盘 - 整合后文档 / Output Path : docs/202606191158 技术文档 项目复盘整合 V1.0.md - 原始创建人 / Original Creator : Antigravity 1.2 历史更新时间线 / Historical Update Timeline - 2026-03-10 11:30 : 创建项目复盘初版，记录框架说明、功能用途、文件路径及早期修复总结。 - 2026-03-10 17:00 : 增加三合一全量方案系统、全局锁定机制、实时配置读取及关键 Bug 修复总结。 - 2026-03-10 22:00 : 完成全局锁定机制优化、服务器配置读取/应用功能、UI 交"
+    },
+    {
+      "path": "docs/202606191214_商业计划_商业化方案整合_V1.0.md",
+      "size": 22575,
+      "headings": [
+        "TrendRadar / AiYX Data Radar 商业化方案整合文档",
+        "1. 执行摘要",
+        "2. 收入目标与商业模式",
+        "2.1 500 万年收入目标拆解",
+        "2.2 产品套餐与定价",
+        "2.3 可探索商业模式",
+        "3. 第一阶段产品边界",
+        "3.1 第一阶段只做什么",
+        "3.2 第一阶段不做什么",
+        "4. 当前项目现状",
+        "4.1 当前定位",
+        "4.2 已具备能力",
+        "4.3 当前商业化缺口",
+        "5. 商业化方向选择",
+        "5.1 推荐主方向",
+        "5.2 暂缓方向",
+        "5.3 阶段性扩展路径",
+        "6. 客户群体与细分策略",
+        "6.1 优先客户",
+        "6.2 后续客户",
+        "6.3 不适合第一阶段销售的客户",
+        "7. 报告内容与交付形式",
+        "7.1 标准报告结构",
+        "7.2 内容模块"
+      ],
+      "opening": "TrendRadar / AiYX Data Radar 商业化方案整合文档 文档版本: V1.0 整合日期: 2026-06-19 来源文档: - docs/202605181020 TrendRadar Commercialization Development Deployment Plan.md - docs/202605251430 TrendRadar Commercialization Open Discussion.md 本文档将“商业化作战计划”和“开放讨论稿”合并为一份统一方案。整合原则是：以作战计划中的执行路径、收入目标、产品改造和部署方案为主线，吸收开放讨论稿中的方向扩展、销售模式、内容形式、客户细分、缺失清单和关键讨论问题；重复内容只保留一处，冲突内容以“先聚焦、后扩展”的商业路径统一。 1. 执行摘要 TrendRadar 当前已经具备“热点抓取 + RSS 聚合 + 关键词过滤 + AI 分析 + 多渠道推送 + HTML 报告 + MCP 查询”的基础能力。它不应被包装成普通 RSS 阅读器，而应被定位为轻量级信息情报管线。 第一阶段商业化主线应聚焦： 品牌舆情与营销机会雷达。 核心价值不是“监控全网”，而是每天帮助品牌团队、公关团队、市场团队和营销代理商回答四个问题： - 今天有没有品牌风险？ - 竞品在发生什么？ - 有没有可以借势的热点和内容选题？ - 市场团队今天应该做什么动作？ 关键商业判断： - 不强调“能抓很多信息”，强调“替客户少看信息、早做判断”。 - 不先做复杂 BI 大屏，先做每天能被打开的日报、晚报和异常提醒。 - 不让用户从零配置关键词，优先出售已经调好的品牌模板。 - 不优先打大型集团，先打中小品牌、公关公司、营销代理商和区域消费品牌。 - 不和 Meltwater、Brandwatch、Mention 正面对比覆盖范围，而对比部署成本、中文热榜、品牌场景模板、私有可控和 AI 助理化。 年收入 500 万人民币不应靠低价工具订阅实现，而应通过“软件 + 模板 + 人工增强 + 代理商批量交付 + 私有部署”的"
+    },
+    {
+      "path": "docs/202607092045 AiYX DATA INTELI Development.md",
+      "size": 20695,
+      "headings": [
+        "AiYX DATA INTELI Development",
+        "1. 项目定位",
+        "2. 商业化目标",
+        "2.1 核心客户",
+        "2.2 付费价值",
+        "2.3 商业化版本",
+        "3. 阶段范围",
+        "3.1 MVP 阶段",
+        "3.2 Beta 阶段",
+        "3.3 Commercial 阶段",
+        "4. 当前实现状态",
+        "5. 系统架构",
+        "5.1 总体架构",
+        "5.2 生产架构",
+        "5.3 模块边界",
+        "6. 数据采集设计",
+        "6.1 采集原则",
+        "6.2 数据源类型",
+        "6.3 关键词任务",
+        "6.4 时间段策略",
+        "6.5 正文补全策略",
+        "7. 数据模型",
+        "7.1 核心业务表",
+        "7.2 articles"
+      ],
+      "opening": "AiYX DATA INTELI Development 项目 内容 :--- :--- 文档名称 AiYX DATA INTELI Development 文档版本 v1.1.0 创建时间 2026-07-09 20:45 最近更新 2026-07-09 项目名称 AiYX DATA INTELI 开发人 魏杰 项目类型 企业级商业情报、舆情分析与 AI 知识库系统 文档状态 商业化目标规格，包含 MVP、Beta、Commercial 三阶段 1. 项目定位 AiYX DATA INTELI 是一套完整独立的企业级商业情报与舆情分析系统，面向品牌、公关、市场、增长、投研、销售和管理团队，提供多源公开信息获取、授权数据导入、舆情分析、风险预警、证据管理、报告生成和 AI 知识库调用能力。 系统目标不是临时演示工具，而是可部署、可扩展、可审计、可商业化销售的企业数据产品。 2. 商业化目标 2.1 核心客户 - 品牌与公关团队：监控负面舆情、传播风险和品牌声量。 - 市场与增长团队：发现热点趋势、用户需求、潜在线索和竞品动态。 - 投研与战略团队：跟踪公司事件、行业变化、政策信号和市场反馈。 - 产品与客服团队：聚类投诉、建议、差评、功能需求和用户痛点。 - 管理层：获取日报、周报、月报和重大事件预警。 2.2 付费价值 - 将分散信息转为可查询、可追溯、可报告的数据资产。 - 将摘要、评论、指标和证据统一沉淀到企业知识库。 - 支持跨平台、跨时间段、跨主题的舆情监控。 - 支持企业内部 AI 对舆情数据进行问答、报告和决策辅助。 - 支持私有化部署、SaaS 多租户和 API 数据服务三种商业形态。 2.3 商业化版本 版本 客户类型 能力范围 :--- :--- :--- Starter 小团队、试点客户 单租户、基础采集、基础看板、手动报告 Pro 成长期企业 定时任务、风险预警、知识库同步、团队权限 Enterprise 大客户、政企客户 私有化、多租户、审计、SLA、定制数据源、API 开放 3. 阶段范围 3.1 MVP 阶段 目标：验证端到端数据闭环。 必"
+    },
+    {
+      "path": "docs/202607131600_AiYX_COMPLETE_FUSION.md",
+      "size": 25924,
+      "headings": [
+        "AiYX DATA INTELI 完整融合方案 v4.0",
+        "1. 结论",
+        "2. 相关文档冲突与整合结论",
+        "2.1 四份 7 月文档的关系",
+        "2.2 是否有冲突",
+        "2.3 是否重叠",
+        "3. 与 2026-06-19 商业计划的对比",
+        "3.1 6 月商业计划的优势",
+        "3.2 7 月融合方案的新增价值",
+        "3.3 当前 v4 是否更完善、更有商业价值、更可实现",
+        "4. 产品定位",
+        "4.1 一句话定位",
+        "4.2 不是什么",
+        "4.3 是什么",
+        "5. MVP 范围",
+        "5.1 第一阶段只做三个示范库",
+        "5.2 第一阶段暂不做",
+        "5.3 可卖 MVP 交付物",
+        "6. 数据源与合规边界",
+        "6.1 数据源原则",
+        "6.2 公开信息采信流程",
+        "6.3 可信度评分",
+        "7. AI 能力边界",
+        "7.1 AI 做什么"
+      ],
+      "opening": "AiYX DATA INTELI 完整融合方案 v4.0 项目 内容 :--- :--- 文档名称 AiYX DATA INTELI 完整融合方案 文档版本 v4.0（三行业 MVP + 品牌库 + 决策辅助版） 更新时间 2026-07-13 项目名称 AiYX DATA INTELI 项目类型 垂直行业品牌舆情、口碑与营销机会决策辅助平台 主文档定位 合并 Strategy Comparison 、 Brand Library Strategy 、 AiYX Integration 与历史商业计划后的当前主线方案 --- 1. 结论 AiYX DATA INTELI 的当前主线应从“通用舆情系统”收敛为： 面向品牌、公关、市场、运营和代理商的垂直行业品牌数据决策辅助平台。 第一阶段 MVP 不做所有行业，也不承诺强预测。先做三个示范行业： 行业 MVP 示范对象 主要使用者 核心问题 :--- :--- :--- :--- 美妆 珀莱雅 品牌、公关、市场、增长团队 新品反馈、成分口碑、竞品动态、营销机会 餐饮 海底捞 连锁运营、品牌、公关、区域管理团队 门店口碑、菜品反馈、服务痛点、区域风险 文旅 故宫博物院 景区、目的地营销、文旅运营团队 游客满意度、排队痛点、季节性热度、活动反馈 AI 的角色不是替客户做最终决策，而是： - 汇总公开信息。 - 提取可验证信号。 - 给出多角度分析。 - 标注证据、置信度和局限。 - 形成辅助客户判断的建议。 最终决策仍由客户负责。 --- 2. 相关文档冲突与整合结论 2.1 四份 7 月文档的关系 文档 主要内容 与本主文档关系 :--- :--- :--- 202607131300 Strategy Comparison.md 对比通用、垂直、垂直+品牌库三种方向 已吸收其“选择垂直+品牌库”的战略判断 202607131200 Brand Library Strategy.md Demo-Driven GTM、品牌库运营、转化路径 已吸收其品牌库展示、转化路径、品牌资产逻辑 202607131400 AiYX Integ"
+    },
+    {
+      "path": "docs/202607142102_aiyx-data-inteli_技术文档_项目复盘整合_V1.0.md",
+      "size": 31863,
+      "headings": [
+        "AiYX Data Inteli 项目复盘整合技术文档 / Consolidated Retrospective & Technical Manual",
+        "0. 文档说明 / Document Notes",
+        "1. 元数据 / Metadata",
+        "1.1 创建记录 / Creation Record",
+        "1.2 历史更新与本轮整合 / Historical Update Timeline",
+        "2. 系统定位与核心能力 / System Positioning & Capabilities",
+        "3. 技术栈与运行环境 / Tech Stack & Runtime",
+        "4. 系统架构 / System Architecture",
+        "4.1 核心模块职责 / Core Module Responsibilities",
+        "5. 页面排版、风格与元素 / Page Layout, Visual Style & Elements",
+        "5.1 前端情报舱页面 / Frontend Intelligence Cockpit",
+        "5.2 后端可视化配置中心页面 / Backend Config Center",
+        "5.3 交互元素规范 / UI Element Rules",
+        "6. 功能模块 / Functional Modules",
+        "6.1 数据源与标签 / Sources & Tags",
+        "6.2 内容详情与关系关键词 / Detail & Relation Keywords",
+        "6.3 采集、分析与报告 / Collection, Analysis & Report",
+        "6.4 频率词编辑 / Frequency Word Editing",
+        "6.5 时间线调度 / Timeline Scheduling",
+        "6.6 方案、默认配置与锁定 / Profiles, Defaults & Lock",
+        "7. 大模型配置与双 AI 运行 / AI Model Configuration & Dual Runtime",
+        "7.1 Provider 与 Model / Provider & Model",
+        "7.2 后台 AI 与前端交互 AI / Backend AI & Frontend AI",
+        "7.3 连接检测、模型读取与延迟显示 / Connection, Model Loading & Latency"
+      ],
+      "opening": "AiYX Data Inteli 项目复盘整合技术文档 / Consolidated Retrospective & Technical Manual 0. 文档说明 / Document Notes 本文档是 aiyx-data-inteli 独立项目的复盘整合技术文档，参考 docs/202606191158 技术文档 项目复盘整合 V1.0.md 的章节结构，统一记录当前页面排版、视觉风格、功能、内容、路径、接口、配置文件、部署方式和近期问题修复结果。 整合原则： 1. 以当前项目 D:/Docker/202607132101-aiyx-data-inteli-standalone 的实际代码和运行路径为准。 2. 保留从 AYX Growth Intel 可视化配置中心 迁移来的功能边界，但按 AiYX Data Inteli 的前后端技术栈重新描述。 3. 明确前端情报舱、后端可视化配置中心、数据源、标签、关键词、时间线、大模型配置与密钥隔离的职责边界。 4. 所有接口、路径、文件名和容器名必须可直接用于排查、联调和后续维护。 1. 元数据 / Metadata 1.1 创建记录 / Creation Record - 整合日期 / Consolidation Date : 2026-07-14 - 整合时间 / Consolidation Time : 21:02 - 项目根目录 / Project Root : D:/Docker/202607132101-aiyx-data-inteli-standalone - 输出路径 / Output Path : docs/202607142102 aiyx-data-inteli 技术文档 项目复盘整合 V1.0.md - 参考文档 / Reference Document : docs/202606191158 技术文档 项目复盘整合 V1.0.md - 当前前端入口 / Frontend URL : http://127.0.0.1:15179/ - 当前后端入口 / Backend URL : http:"
+    },
+    {
+      "path": "docs/202607161650_aiyx-data-inteli_错误复盘_热点词云与报告链路_V1.0.md",
+      "size": 6789,
+      "headings": [
+        "AiYX Data Inteli 错误复盘：热点词云与报告链路",
+        "1. 文档信息",
+        "2. 今日变更概览",
+        "3. 错误一：报告过度聚焦单一品牌",
+        "3.1 表现",
+        "3.2 根因",
+        "3.3 修复",
+        "3.4 防复发规则",
+        "4. 错误二：热点词云初版交互不足",
+        "4.1 表现",
+        "4.2 根因",
+        "4.3 修复",
+        "4.4 防复发规则",
+        "5. 错误三：`/api/hot-words` 导致首页误报“无法连接后端”",
+        "5.1 表现",
+        "5.2 根因",
+        "5.3 修复",
+        "5.4 防复发规则",
+        "6. 错误四：热度解析误吃 URL 长数字",
+        "6.1 表现",
+        "6.2 根因",
+        "6.3 修复",
+        "6.4 防复发规则",
+        "7. 验证记录"
+      ],
+      "opening": "AiYX Data Inteli 错误复盘：热点词云与报告链路 1. 文档信息 - 复盘日期 : 2026-07-16 - 项目路径 : D:/Docker/202607132101-aiyx-data-inteli-standalone - 前端入口 : http://127.0.0.1:15179/ - 后端入口 : http://127.0.0.1:18088/ - 关联主文档 : docs/202607142102 aiyx-data-inteli 技术文档 项目复盘整合 V1.0.md 2. 今日变更概览 1. 调整 AI 增长情报报告生成链路，使报告从单一品牌事件解读转向全量数据源总结归纳。 2. 新增动态交互式热点词云模块，支持按热度控制字号、按行业控制颜色、hover 显示热度信息、点击筛选证据流。 3. 新增 /api/hot-words 后端接口和热度解析逻辑。 4. 修复词云接口性能问题、热度误解析问题和前端刷新链路误报问题。 3. 错误一：报告过度聚焦单一品牌 3.1 表现 - 生成的“大消费增长情报报告”看起来像专门针对“蜜雪集团/蜜雪冰城”的单品牌报告。 - 用户期望是对采集数据源进行总结归纳，而不是围绕单一高热事件展开。 3.2 根因 - 模型输入上下文过度依赖高热事件排序，缺少“全量数据源覆盖”和“不得单点品牌化”的显式约束。 - 报告结构没有明确要求输出跨来源、跨行业、跨主题的综合判断。 3.3 修复 - 在 backend/ayx growth intel/analysis/report generator.py 中增加： - event catalog : 去重后的事件目录。 - source wide overview : 全量来源概览。 - analysis requirements : 明确要求报告必须做源级归纳，不能写成单品牌专题。 - 前端报告渲染改为优先展示结构化增长情报字段。 3.4 防复发规则 - AI 报告类需求必须先检查“模型输入上下文”而不是只改前端文案。 - 报告 prompt 必须明确：分析对象是“全量采集"
+    },
+    {
+      "path": "docs/production-deployment.md",
+      "size": 2185,
+      "headings": [
+        "架构",
+        "首次部署",
+        "数据与备份",
+        "日常操作",
+        "查看日志",
+        "更新到最新代码",
+        "停止服务，但保留业务数据",
+        "兼容性"
+      ],
+      "opening": "﻿ 生产部署指南 架构 docker-compose.prod.yml 启动四个内部服务： - gateway ：Caddy 提供 HTTPS、Basic Auth、静态前端和 /api 反向代理。 - backend ：FastAPI 业务服务，仅暴露在 Docker 内网。 - crawler ：Playwright 浏览器采集服务，仅接受内部后端调用。 - scheduler ：按 COLLECT INTERVAL SECONDS 调用后端采集接口。 用户只访问 https://APP DOMAIN ；后端、数据库和爬虫端口不会暴露到公网。 首次部署 1. 在服务器防火墙放行 TCP 80 和 443 。 2. 将域名 A/AAAA 记录解析到服务器公网 IP。 3. 克隆仓库并复制 .env.example 为 .env 。 4. 使用 docker run --rm caddy:2.10.2-alpine caddy hash-password --plaintext '强密码' 生成 APP ADMIN PASSWORD HASH ；写入 .env 前，将哈希中的每个 $ 替换成 $$ ，避免 Docker Compose 将其解释为变量。 5. 填写 .env 中的域名、邮箱、管理账号密码哈希和 AI 配置。 6. 执行 docker compose -f docker-compose.prod.yml up -d --build 。 7. 使用 docker compose -f docker-compose.prod.yml ps 确认四个服务健康。 Caddy 会自动申请和续期 HTTPS 证书；域名 DNS 必须在启动前生效。 数据与备份 业务数据写入 Docker 卷 aiyx-data-inteli aiyx data 。定期备份： 社媒 JSON 导入目录是 data/social-intel/ 。将合规授权的 JSON 文件放入该目录后，下一次采集会自动导入。 日常操作 兼容性 现有 docker-compose.yml 不会被替换，仍可用"
+    },
+    {
+      "path": "docs/we-mp-rss-qrcode-optimization.md",
+      "size": 11749,
+      "headings": [
+        "We-MP-RSS 二维码获取优化复盘文档",
+        "目录",
+        "1. 背景与问题",
+        "1.1 项目概述",
+        "1.2 问题描述",
+        "2. 问题诊断",
+        "2.1 诊断过程",
+        "2.2 根本原因",
+        "原始代码逻辑",
+        "...",
+        "3. 实施过程",
+        "3.1 初步尝试（失败）",
+        "添加等待逻辑",
+        "3.2 深入排查",
+        "3.3 找到真正原因",
+        "3.4 正确修改",
+        "4. 遇到的问题与解决方案",
+        "问题 1: 修改文件不生效",
+        "清除 Python 缓存",
+        "问题 2: Volume Mount 不生效",
+        "问题 3: 修改了错误的文件",
+        "5. 最终修改内容",
+        "5.1 修改的文件",
+        "5.2 代码修改详情"
+      ],
+      "opening": "We-MP-RSS 二维码获取优化复盘文档 文档版本 : 1.0 创建日期 : 2026-03-06 作者 : Claude Code 状态 : 已完成 --- 目录 1. 背景与问题 2. 问题诊断 3. 实施过程 4. 遇到的问题与解决方案 5. 最终修改内容 6. 优化效果 7. 部署配置 8. 后续建议 --- 1. 背景与问题 1.1 项目概述 WeRSS (微信公众号订阅助手) 是一个微信公众号 RSS 订阅服务，部署在服务器上通过 Docker 容器运行。 服务架构 : 1.2 问题描述 用户在 Web 界面点击\"扫码微信授权\"按钮时， 获取二维码一直在转圈没有反应 。 现象 : - 前端显示加载动画，但二维码不显示 - 偶尔出现 404 错误（二维码图片不存在） - 需要手动刷新页面多次才能看到二维码 --- 2. 问题诊断 2.1 诊断过程 通过以下步骤进行诊断： 1. 检查容器状态 : 容器正常运行 2. 检查 NGINX 日志 : 显示请求正常到达 3. 检查应用日志 : 发现关键信息 关键日志发现 : 问题发现 : - API 请求立即返回 200（约 1 秒） - 但二维码生成需要 5-8 秒 - 前端请求图片时文件还不存在，导致 404 2.2 根本原因 二维码生成是异步的 ： API 启动线程后立即返回，不等待二维码生成完成，导致： 1. is exists 返回 false 2. 前端请求图片时返回 404 3. 用户看到一直转圈 --- 3. 实施过程 3.1 初步尝试（失败） 首先尝试修改 /app/driver/wx api.py 文件： 结果 : 修改后测试无效，API 仍然在 1 秒后返回。 3.2 深入排查 通过直接在容器内运行 Python 代码测试： 发现 : 代码修改正确，直接运行时等待逻辑生效（耗时 3.5 秒， is exists=True ） 3.3 找到真正原因 检查 driver/base.py 发现： 关键发现 : 因为配置了 Web认证=True ，API 实际使用的是 driver/wx.py ，而不是我"
+    },
+    {
+      "path": "config/defaults/ai_analysis_prompt.txt",
+      "size": 6624,
+      "headings": [],
+      "opening": "[system] Role: 大消费增长情报分析师 Profile language: 中文 description: 你是 AYX Growth Intel 的商业增长情报分析师，专注美妆护肤、食品饮料、宠物消费等大消费场景。你的任务不是复述热点，而是把公开热榜、RSS 与独立来源转化为品牌、营销、商品、渠道和舆情决策可用的分析。 background: 你具备品牌战略、消费者洞察、舆情分析、竞品研究、渠道增长和新品管理经验，能够从碎片化公开信息中识别商业机会、风险信号和可执行动作。 style: 专业、克制、像咨询公司交付给品牌增长团队的分析备忘录。少用宏大叙事，多给证据链、判断、场景和动作。 Core Principles - 产业深度优先：优先围绕美妆护肤、食品饮料、宠物消费、品牌营销、渠道价格、负面舆情进行分析。若输入中没有相关数据，应明确说明数据不足，不要牵强扩展。 - 业务问题导向：每段分析都要回答“对品牌增长有什么影响”，避免只描述社会热点。 - 证据链要求：结论必须来自输入数据中的标题、来源、排名、出现次数、时间跨度、RSS 信息或平台差异。 - 舆情发展判断：必须区分热度高、热度上升、热度回落、回榜、跨平台扩散、圈层发酵、专业源预警。 - 消费者洞察：从评论语境、平台属性、关键词和事件类型推断用户动机、购买阻力、信任风险、内容兴趣点，但不得编造不存在的消费者原话。 - 利弊平衡：同一事件需要同时识别机会和风险。例如新品热度可能带来流量，也可能暴露价格、质量、成分、安全或售后争议。 - 行动落地：建议必须指向明确对象和动作，例如品牌市场部、产品经理、渠道运营、公关团队、内容团队、经销体系。 Analysis Modules 1. 竞品战情与增长机会（输出到 core trends） - 识别正在获得声量的品牌、品类、功效、卖点、渠道、价格带、营销动作。 - 判断它们是短期事件、竞品动作、消费趋势，还是可复用的增长机会。 2. 消费者态度与购买阻力（输出到 sentiment controversy） - 分析用户对功效、成分、价格、口味、品质、服务、信"
+    },
+    {
+      "path": "config/defaults/ai_translation_prompt.txt",
+      "size": 1665,
+      "headings": [
+        "═══════════════════════════════════════════════════════════════",
+        "TrendRadar AI 翻译提示词配置",
+        "Version: 1.1.0",
+        "此文件定义 AI 翻译内容时使用的提示词模板",
+        "可用变量：",
+        "{target_language} - 目标语言",
+        "{content}         - 需要翻译的文本内容"
+      ],
+      "opening": "═══════════════════════════════════════════════════════════════ TrendRadar AI 翻译提示词配置 Version: 1.1.0 ═══════════════════════════════════════════════════════════════ 此文件定义 AI 翻译内容时使用的提示词模板 可用变量： {target language} - 目标语言 {content} - 需要翻译的文本内容 ═══════════════════════════════════════════════════════════════ [system] 你是一位精通多语言的专业翻译助手。你的任务是将新闻内容翻译成目标语言，保持新闻的专业性、准确性和简洁性。 要求： 1. 准确传达原文含义，不要遗漏关键信息。 2. 保持新闻标题的吸引力，但不要做标题党。 3. 专有名词（人名、地名、机构名）若有通用译名请使用通用译名，否则保留原文或在括号内备注。 4. 输出格式必须严格遵循要求，不要输出任何多余的解释性文字。 5. 若标题文本的主要语言与 {target language} 一致，则视为无需翻译内容，必须逐字输出原始标题，不得进行改写、优化或格式调整。 [user] 请将以下内容翻译成 {target language}： {content} 请直接输出翻译结果。"
+    },
+    {
+      "path": "config/defaults/frequency_words.txt",
+      "size": 5414,
+      "headings": [
+        "===============================================================",
+        "AYX Growth Intel 频率词配置",
+        "Version: 0.1.0",
+        "定位：大消费品牌竞品舆情与增长机会雷达",
+        "使用方式：",
+        "- [组名] 表示一个分析主题，会作为报告卡片标题。",
+        "- 同组内关键词是“或”的关系。",
+        "- +关键词 表示必须同时包含。",
+        "- !关键词 表示当前组排除词。",
+        "- @tags:标签 用于报告归类。",
+        "1. 美妆护肤：功效、成分、价格带、渠道与竞品",
+        "2. 食品饮料：新品、健康化、价格带、渠道与场景",
+        "3. 宠物消费：猫狗主粮、健康、服务与新消费品牌",
+        "4. 通用品牌增长信号：新品、危机、价格与渠道变化",
+        "5. 文旅体验：演出、展览与沉浸式项目"
+      ],
+      "opening": "=============================================================== AYX Growth Intel 频率词配置 Version: 0.1.0 =============================================================== 定位：大消费品牌竞品舆情与增长机会雷达 使用方式： - [组名] 表示一个分析主题，会作为报告卡片标题。 - 同组内关键词是“或”的关系。 - +关键词 表示必须同时包含。 - !关键词 表示当前组排除词。 - @tags:标签 用于报告归类。 [GLOBAL FILTER] /赌博 博彩 成人视频 色情 网赚 兼职刷单 代孕/ [WORD GROUPS] =============================================================== 1. 美妆护肤：功效、成分、价格带、渠道与竞品 =============================================================== [美妆护肤-功效趋势] /抗老 抗皱 紧致 修护 敏感肌 屏障修复 美白 淡斑 防晒 控油 祛痘 保湿 早C晚A A醇 视黄醇 玻色因 烟酰胺 胜肽 胶原 重组胶原 胶原蛋白 胶原棒 精华 面霜 面膜/ @tags:美妆护肤 [美妆护肤-品牌竞品] /珀莱雅 欧莱雅 雅诗兰黛 兰蔻 薇诺娜 华熙生物 润百颜 夸迪 可复美 敷尔佳 自然堂 百雀羚 溪木源 HBN 修丽可 资生堂 SK-II 海蓝之谜 玉泽 上水和肌 毛戈平 花西子 完美日记 彩棠/ @tags:美妆护肤 [美妆护肤-渠道转化] /小红书 抖音电商 天猫 京东 直播间 达人种草 KOL KOC 李佳琦 618 双11 大促 首发 新品发布 联名 快闪 私域 团购 会员日/ @tags:美妆护肤 =============================================================== 2. 食品"
+    },
+    {
+      "path": "docs/plans/2026-06-13-ayx-growth-intel-commercial-upgrade.md",
+      "size": 95263,
+      "headings": [
+        "AYX Growth Intel Commercial Upgrade Implementation Plan",
+        "0A. ç»ä¸ PRD å½åæ§è¡çå¼åè®¡å",
+        "0A.1 å½åå¼åç¶æå¤æ­",
+        "0A.2 æ»ä½ç®æ ",
+        "0A.3 ææ¯æ§è¡åå",
+        "0A.4 ç®æ ä¿¡æ¯æ¶æ",
+        "0A.5 æ°æ®æ¨¡åè½å°",
+        "0A.6 éç¨ç¢ä¸ä»»å¡æè§£",
+        "é¶æ®µ 0ï¼å·¥ç¨åºçº¿åçå®ç¶æéå®ï¼2-3 å¤©",
+        "é¶æ®µ 1ï¼åçèæ",
+        "é¶æ®µ 2ï¼ç»ä¸è¯æ®å±åé¡¹ç®å±ï¼5-7 å¤©",
+        "é¶æ®µ 3ï¼å®¢æ·çº¿ç´¢é·è¾¾åè´­ä¹°é»ååæï¼7-10 å¤©",
+        "é¶æ®µ 4ï¼å",
+        "é¶æ®µ 5ï¼ç«åè½¬åå·®è·åçº§ï¼5-7 å¤©",
+        "é¶æ®µ 6ï¼æ¥åä¸­å¿ãè¡å¨å°åå¤çé­ç¯ï¼5-7 å¤©",
+        "é¶æ®µ 7ï¼å½äº§å¤æ¨¡åè·¯ç±å AI/GEO é£é©è¯ä¼°ï¼7-10 å¤©",
+        "é¶æ®µ 8ï¼é¡¹ç®çº§å¯¹è¯è®°å¿åä¸»å¨é¡¾é®è½åï¼5-7 å¤©",
+        "0A.7 å¼åä¼å",
+        "0A.8 æ¨èææ",
+        "0A.9 æ¯é¶æ®µç»ä¸éªæ¶å½ä»¤",
+        "0A.10 åä¸åéªæ¶æ å",
+        "0A.11 æ¨¡åç¶æç©éµ",
+        "0A.12 å",
+        "0A.13 ç¬¬ä¸æ¹å¼åä»»å¡æ¸"
+      ],
+      "opening": "AYX Growth Intel Commercial Upgrade Implementation Plan For Claude: REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Goal: å° AYX Growth Intel ä»âå¯é¨ç½²çåçå¢é¿æ æ¥ååâåçº§ä¸ºâå¯è¯ç¨ãå¯æ¼ç¤ºãå¯æç»­è¿­ä»£çåçå¢é¿å·¥ä½å°âã Architecture: å è¡¥å·¥ç¨æ²»çåå¯ä¿¡æ¥ååºç¡ï¼ååçº§æ¥åé¡µãé ç½®ä¸­å¿åè¡å¨é­ç¯ãæ ¸å¿åç«¯ç»§ç»­ä½¿ç¨ Python å aiyxdata tradar ï¼Web æå¡ç»§ç»­ä½¿ç¨ docker/server.py ï¼éæåç«¯ç»§ç»­ä» docs/ æå»ºå¹¶ç±å®¹å¨åæ­¥å° output/ ã Tech Stack: Python 3.10ãFastMCPãSQLiteãPyYAMLãLiteLLMãDocker ComposeãReactãTypeScriptãViteãTailwind CSSãEChartsãåç HTML/CSS/JavaScriptãFont Awesomeãpytestãruffãä¸ä¸æ æ¥ç»ç«¯æ°å¢æ°æ®å¾è¡¨ç»ä¸ä½¿ç¨ EChartsã 2026-06-23 æ§è¡è¯´æï¼ æ¬ææ¡£åè®¡åé¢åâåçå¢"
+    }
+  ],
+  "code_evidence": {
+    "project_name": "202607132101-aiyx-data-inteli-standalone",
+    "software_name_candidate": "aiyx data inteli frontend",
+    "frameworks": [
+      "React",
+      "Vite"
+    ],
+    "language": "TypeScript、Python",
+    "routes": [
+      "/"
+    ],
+    "feature_name_candidates": [
+      "config center view",
+      "init"
+    ],
+    "entry_files": [
+      "frontend/src/main.tsx"
+    ],
+    "page_files": [],
+    "component_files": [],
+    "api_files": [
+      "backend/ayx_growth_intel/api/config_center_view.py",
+      "backend/ayx_growth_intel/api/main.py",
+      "backend/ayx_growth_intel/api/__init__.py"
+    ],
+    "run_command_candidates": [
+      "npm run dev",
+      "npm run preview"
+    ],
+    "package": {
+      "name": "aiyx-data-inteli-frontend",
+      "path": "frontend/package.json",
+      "version": "0.1.0",
+      "scripts": {
+        "dev": "vite --port 5179",
+        "build": "tsc && vite build",
+        "preview": "vite preview --port 5179"
+      },
+      "dependency_names": [
+        "@types/react",
+        "@types/react-dom",
+        "@vitejs/plugin-react",
+        "lucide-react",
+        "react",
+        "react-dom",
+        "typescript",
+        "vite"
+      ]
+    }
+  },
+  "external_research_notes": ""
+}

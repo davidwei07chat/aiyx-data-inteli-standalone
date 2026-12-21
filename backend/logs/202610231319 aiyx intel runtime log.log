@@ -1,0 +1,4 @@
+2026-10-23 13:19:16 [INFO] aiyx.runtime - 运行日志系统已启动，日志文件：logs\202610231319 aiyx intel runtime log.log
+2026-10-23 13:19:16 [INFO] aiyx.runtime - 测试信息日志
+2026-10-23 13:19:16 [WARNING] aiyx.runtime - 测试警告日志
+2026-10-23 13:19:16 [ERROR] aiyx.runtime - 测试错误日志

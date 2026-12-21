@@ -99,11 +99,28 @@ def fetch_article_content(url: str, timeout: int = 8) -> str:
     content_type = response.headers.get("content-type", "").lower()
     if content_type and not any(kind in content_type for kind in ("html", "text", "xml")):
         return ""
-    html = response.text
+    html = decode_response_html(response)
     marker_text = html.lower()
     if any(marker.lower() in marker_text for marker in BLOCKED_PAGE_MARKERS):
         return ""
     return extract_html_content(html)
+
+
+def decode_response_html(response: requests.Response) -> str:
+    """Prefer the detected page encoding when a server declares a legacy fallback."""
+    html = response.text
+    # Requests falls back to ISO-8859-1 for some pages that omit an explicit
+    # charset. That produces the familiar ``å¯¼è¯­`` style mojibake for UTF-8
+    # Chinese content, even when the response bytes themselves are correct.
+    if response.encoding and response.encoding.lower() != "iso-8859-1":
+        return html
+    detected = response.apparent_encoding
+    if not detected:
+        return html
+    try:
+        return response.content.decode(detected)
+    except (LookupError, UnicodeDecodeError):
+        return html
 
 
 def extract_html_content(html: str) -> str:
@@ -122,6 +139,14 @@ def extract_html_content(html: str) -> str:
 def first_content_region(html: str) -> str:
     for tag in ("article", "main"):
         match = re.search(rf"<{tag}\b[^>]*>(.*?)</{tag}>", html, flags=re.IGNORECASE | re.DOTALL)
+        if match:
+            return match.group(1)
+    for marker in ("article-content", "articleContent", "article_body", "article-body", "post-content", "post_content"):
+        match = re.search(
+            rf"<(?:div|section)\b[^>]*(?:id|class)=[\"'][^\"']*{re.escape(marker)}[^\"']*[\"'][^>]*>(.*?)</(?:div|section)>",
+            html,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
         if match:
             return match.group(1)
     match = re.search(r"<body\b[^>]*>(.*?)</body>", html, flags=re.IGNORECASE | re.DOTALL)

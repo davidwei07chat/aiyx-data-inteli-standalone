@@ -28,7 +28,9 @@ class SocialIntelImporter(Collector):
                 if article is None:
                     continue
                 batch.articles.append(article)
-                batch.metrics.append(self._metric_from_record(article, record))
+                metric = self._metric_from_record(article, record)
+                if metric:
+                    batch.metrics.append(metric)
                 for comment in record.get("comments", []) or []:
                     batch.comments.append(self._comment_from_record(article, comment))
         return batch
@@ -60,15 +62,25 @@ class SocialIntelImporter(Collector):
             raw=record,
         )
 
-    def _metric_from_record(self, article: Article, record: dict[str, Any]) -> Metric:
-        return Metric(
-            article_url=article.url,
-            platform=article.platform,
-            read_count=to_int(first(record, "read_count", "view_count", "play_count")),
-            like_count=to_int(first(record, "like_count", "liked_count", "digg_count")),
-            comment_count=to_int(first(record, "comment_count", "comments_count")),
-            share_count=to_int(first(record, "share_count", "forward_count", "repost_count")),
+    def _metric_from_record(self, article: Article, record: dict[str, Any]) -> Metric | None:
+        fields = (
+            (("read_count", "view_count", "play_count"), "阅读", "read_count"),
+            (("like_count", "liked_count", "digg_count"), "点赞", "like_count"),
+            (("comment_count", "comments_count"), "评论", "comment_count"),
+            (("share_count", "forward_count", "repost_count"), "转发", "share_count"),
         )
+        values: dict[str, int] = {}
+        normalized: dict[str, int] = {}
+        for keys, label, attribute in fields:
+            source_value = first(record, *keys)
+            if source_value in (None, ""):
+                continue
+            count = to_int(source_value)
+            values[label] = count
+            normalized[attribute] = count
+        if not values:
+            return None
+        return Metric(article_url=article.url, platform=article.platform, values=values, **normalized)
 
     def _comment_from_record(self, article: Article, record: dict[str, Any]) -> Comment:
         return Comment(

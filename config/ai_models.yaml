@@ -38,3 +38,7 @@ providers:
   api_base: https://vcrppsmofoyv.cloud.sealos.io/v1
   models:
   - glm-5
+- name: yhgs
+  api_base: https://ai.yhgs.cloud
+  models:
+  - qwen3.8-27b
